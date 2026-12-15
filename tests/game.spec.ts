@@ -90,10 +90,26 @@ for (const [i, w] of worlds.entries())
       await page.getByText(/Run experiment/).click();
     }
     await expect(page.locator("tbody tr")).toHaveCount(3);
+    if (i === 1) {
+      await page
+        .getByRole("button", { name: "Residuals", exact: true })
+        .click();
+      await expect(page.getByText("A residual", { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "Readings", exact: true }).click();
+    }
     if (i === 0 || i === 1) await scan(page);
     const dl = page.waitForEvent("download");
     await page.getByText("CSV").click();
     expect((await dl).suggestedFilename()).toContain(".csv");
+    if (i === 4 || i === 6) {
+      await page.getByRole("button", { name: "Step 1/16 cycle" }).click();
+      await expect(page.locator("output")).toContainText(" s");
+    }
+    await page.getByLabel("Graph type").selectOption("errors");
+    await expect(page.locator(".plot")).toHaveAccessibleName(
+      /Standardized residual/,
+    );
+    await page.getByLabel("Graph type").selectOption("response");
     await page.getByText("2. Model test").click();
     await x.press("ArrowLeft");
     await page
@@ -106,18 +122,55 @@ for (const [i, w] of worlds.entries())
     await page.getByText(/Test models ·/).click();
     await expect(page.getByText(/Frozen test/)).toBeVisible();
     await page.getByLabel("Evidence favors").selectOption("Both plausible");
+    await page.getByLabel("Revised model").selectOption("B");
     await page
       .getByPlaceholder("What changed?", { exact: false })
       .fill("Small separation leaves open curvature.");
     if (i === 0) await scan(page);
     await page.getByRole("button", { name: "Blind prediction" }).click();
+    await page.getByText("Freeze models and reveal cases").click();
+    await expect(page.getByText("1. Experiment")).toBeDisabled();
+    if (i === 1) {
+      await page.reload();
+      await page.getByRole("button", { name: "Notebook", exact: true }).click();
+      await page.locator(".log").first().click();
+      await expect(page.getByText("2. Model test")).toBeDisabled();
+      await scan(page);
+    }
     await page.getByText("Use model A").click();
+    for (const prediction of await page
+      .getByLabel("Prediction", { exact: true })
+      .all()) {
+      if (
+        (await prediction.inputValue()) === "" ||
+        Number(await prediction.inputValue()) <= 0 ||
+        (i >= 7 && i < 9)
+      )
+        await prediction.fill("0.45");
+    }
+    await page
+      .getByLabel("Interval reasoning")
+      .fill("The last setting extrapolates beyond the calibration range.");
     for (const width of await page.getByLabel("± Half-width").all())
       await width.fill("0.25");
     await fits(page);
     await page.getByText("Submit predictions").click();
+    if (i === 0) {
+      await page.getByText("Keep editing").click();
+      await expect(page.getByLabel("Interval reasoning")).toHaveValue(
+        /extrapolates/,
+      );
+      await page.getByText("Submit predictions").click();
+    }
+    await page.getByText("Seal report").click();
+    await page.getByText("Reveal governing law").click();
+    await expect(page.locator(".debrief code")).toBeVisible();
     await expect(page.getByText("Assessment", { exact: true })).toBeVisible();
     await expect(page.locator(".metric")).toHaveCount(6);
+    const caption = await page.locator(".comparison caption").boundingBox();
+    expect(caption!.height).toBeLessThan(44);
+    expect(caption!.width).toBeGreaterThan(160);
+    await expect(page.locator(".metric").nth(2)).toContainText("Model B");
     await expect(page.locator(".score")).toContainText(/\d+\s*\/ 100/);
     await fits(page);
     if (i === 0 || i === 1) await scan(page);
@@ -128,3 +181,33 @@ for (const [i, w] of worlds.entries())
     await expect(page.getByText(/1 \/ 10 universes completed/)).toBeVisible();
     expect(errors).toEqual([]);
   });
+test("student can dial values, restore a setting, finish a mission and fit their own terms", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 865 });
+  await page.goto("./?lab=1&mode=Standard&seed=lab-review");
+  const numeric = page.locator("#num-x");
+  const run = page.getByText(/Run experiment/);
+  for (const x of ["1", "2", "4", "4"]) {
+    await numeric.fill(x);
+    await numeric.press("Enter");
+    await run.click();
+  }
+  await expect(page.locator(".objective")).toContainText("Local log slope");
+  await expect(page.getByText(/weighted mean/)).toBeVisible();
+  await page
+    .getByRole("button", { name: "Restore setting 1", exact: true })
+    .click();
+  await expect(numeric).toHaveValue("1");
+  await page.getByLabel("Graph type").selectOption("log");
+  await page.getByLabel("Graph slice").selectOption("2");
+  await page.getByText("2. Model test").click();
+  await page.locator(".model select").first().selectOption("Fit terms");
+  await page.getByLabel("Terms A").fill("log(y) ~ 1, log(x)");
+  await expect(page.locator(".model code").first()).toContainText("log(y)");
+  await expect(page.locator(".diagnostic").first()).toContainText(
+    "Held-out MAE",
+  );
+  await fits(page);
+  await scan(page);
+});

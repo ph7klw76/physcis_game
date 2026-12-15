@@ -41,7 +41,7 @@ export const worlds: World[] = [
     description:
       "A steady push has a surprising effect. Find what controls a moving probe’s resistance to acceleration.",
     question:
-      "Apply a brief force along the direction of travel. Does the same impulse always change speed equally?",
+      "Apply the same force along the direction of travel. Does the initial acceleration depend on launch speed?",
     hint: "Compare acceleration per unit force at slow and fast starting speeds.",
     x: ["Launch speed", "m/s", 0, 8, 0.1, 2],
     z: ["Applied force", "N", 1, 8, 0.1, 3],
@@ -114,7 +114,7 @@ export const worlds: World[] = [
     title: "Dispersive Waves",
     topic: "Wave mechanics",
     description:
-      "Crests of different sizes travel out of step. Map the spectrum of a strange elastic medium.",
+      "Waves of different wavelengths travel out of step. Map the spectrum of a strange elastic medium.",
     question:
       "Which angular frequencies propagate at each wavenumber and tension in this unit-density guide?",
     hint: "Estimate phase speed at both ends of the spectrum. Test whether tension has the same effect at each end.",
@@ -164,7 +164,7 @@ export const worlds: World[] = [
       "Predict initial inward acceleration at a point on the radial axis, with signed tangential launch velocity. Can a single interaction explain every result?",
     hint: "At each radius pair opposite velocities. Use averages to isolate the even part and differences to probe the odd part.",
     x: ["Radius", "m", 1, 7, 0.1, 2],
-    z: ["Tangential speed", "m/s", -5, 5, 0.1, 1],
+    z: ["Tangential velocity", "m/s", -5, 5, 0.1, 1],
     y: "Inward acceleration",
     unit: "m/s²",
     floor: 0.14,
@@ -249,6 +249,35 @@ export function truth(i: number, seed: string, x: number, z: number) {
       throw Error("Unknown universe");
   }
 }
+// Dimensionless release shape sampled over one cycle by RK4 integration.
+// Display time is obtained separately from the instrument, never from the ideal period.
+export function release(
+  seed: string,
+  A: number,
+  m: number,
+  phase: number,
+  substeps = 192,
+) {
+  const [a, b] = constants(4, seed),
+    k = 2 + 3 * a,
+    beta = 0.6 + 2 * b;
+  const dt = (period(A, m, k, beta) * phase) / substeps;
+  let q = A,
+    v = 0;
+  const acc = (s: number) => -(k * s + beta * s ** 3) / m;
+  for (let j = 0; j < substeps; j++) {
+    const a1 = acc(q),
+      v2 = v + (dt * a1) / 2;
+    const a2 = acc(q + (dt * v) / 2),
+      v3 = v + (dt * a2) / 2;
+    const a3 = acc(q + (dt * v2) / 2),
+      v4 = v + dt * a3;
+    const a4 = acc(q + dt * v3);
+    q += (dt * (v + 2 * v2 + 2 * v3 + v4)) / 6;
+    v += (dt * (a1 + 2 * a2 + 2 * a3 + a4)) / 6;
+  }
+  return q;
+}
 export type Point = { x: number; z: number };
 export type Reading = Point & { y: number; sigma: number; precision: boolean };
 export function measure(
@@ -259,18 +288,25 @@ export function measure(
   level: number,
   precision: boolean,
   calibrated: boolean,
+  legacy = false,
 ): Reading {
   const y = truth(i, seed, p.x, p.z),
     r = random("sensor/" + i + "/" + seed + "/" + index);
   const normal =
     Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
-  const sigma =
-    ((Math.abs(y) + worlds[i].floor) * [0.012, 0.026, 0.045][level]) /
-    (precision ? 3 : 1);
+  // Auto-ranging reports a noise band, never a precise encoding of the hidden response.
+  const signal = Math.abs(y) + worlds[i].floor;
+  const range = legacy ? signal : 2 ** (Math.floor(Math.log2(signal)) + 0.5);
+  const sigma = (range * [0.012, 0.026, 0.045][level]) / (precision ? 3 : 1);
   const gain = calibrated
     ? 1
     : 1 + (random("bias/" + i + "/" + seed)() - 0.5) * 0.12;
-  return { ...p, y: y * gain + sigma * normal, sigma, precision };
+  return {
+    ...p,
+    y: y * gain + sigma * normal * (legacy ? 1 : gain),
+    sigma,
+    precision,
+  };
 }
 export function targets(i: number, seed: string): Point[] {
   const { x, z } = worlds[i],

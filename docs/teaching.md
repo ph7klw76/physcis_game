@@ -25,16 +25,24 @@ Use 5 minutes for a sketch, 15 minutes to investigate, 10 minutes to challenge a
 
 ## Reading a report
 
-All measurement bars denote one instrument standard deviation. An initial unknown gain affects every reading. Calibration costs one credit and corrects the series retrospectively. A frozen test retains what the learner actually saw. Precision costs two credits and reduces random noise by a factor of three. At least three distinct primary settings and one unseen pair are required. A two-sigma screen checks each frozen prediction. Both plausible and neither are legitimate outcomes. This deliberately simple screen omits parameter uncertainty and multiple-testing corrections.
+A frozen test preserves the two pre-registered forecasts and the actual reading, even if the class later corrects the instrument. A standard reading costs one credit. Precision costs two and reduces random scatter threefold. Calibration costs one, removes the common gain from the series and does not erase random noise.
 
-- Experiment design earns up to 15 from distinct input settings and remaining budget. Diversity saturates at four x values and three z values.
-- Hypothesis earns up to 15 from the preferred precommitted model’s absolute test miss in sigma units, d. Its score is 15/(1+d/4).
-- Mathematical fit earns up to 15 from the revised model by 15 exp(−4 RMS), using residuals scaled by absolute observation plus a world-specific floor. The fit uses B for a B verdict and A otherwise. Refit A after an inconclusive test.
-- Falsification earns 8 for a split of four sigma or larger, proportional below that, and 7 for classifying both frozen predictions consistently with the two-sigma screen.
+In new investigations the screen compares each miss with twice the quadrature sum of the new reading's nominal random σ and the standard error of that fitted prediction. This is a diagnostic under the fitted model. It excludes model inadequacy, shared gain, hand-tuned parameter error and selection effects. Both models can survive, or both can fail. Have students justify their verdict, explicitly select the revised fit to assess and explain their 80% intervals. Revealing the cases freezes the experiment and models. They can still edit predictions and notes. Once the report is sealed, students may reveal the law and compare it with their own explanation. The law is omitted from downloads.
+
+For a pre-test fit with n readings and p fitted parameters, define r as the square root of the sum of squared residuals in units of instrument σ divided by max(1,n−p). Support is min(1,2/r), capped at 0.5 if distinct settings do not outnumber parameters. It measures compatibility with the preliminary observations, not a probability. A manually specified formula is treated as fixed.
+
+- Experiment design awards 5 for the world's research task, 2 for changing x alone, 3 for changing z alone and 2 for an exact replicate. Up to 3 more reward budget efficiency, with full credit through seven credits spent and a linear decline to zero at exhaustion.
+- Hypothesis earns six times the preferred model's prior support plus 9/(1+d/4), where d is its absolute frozen miss in combined σ units.
+- Mathematical fit earns 15 exp(−4 RMS) for the explicitly chosen revised model. RMS uses residuals divided by absolute observation plus a world-specific floor. This measures fit to observed data. Consult the held-out MAE for generalization.
+- Falsification earns 7 for a verdict consistent with the two-sigma screen. For design it earns up to 8 times the weaker prior support. Full separation credit requires a split of at least four times the larger combined σ. Smaller splits receive proportional credit.
 - Uncertainty earns 3 for calibration and 12/(1+mean interval score). The 80% interval score adds full width to ten times the distance outside the interval and divides by absolute truth plus the world floor. Very wide intervals lose credit.
-- Blind prediction earns up to 25. Each case contributes exp(−3 absolute error / (absolute truth + floor)) to the mean predictive index expressed as a percentage. The final point is beyond the x domain. The AI chooses the valid ordinary regression with least leave-one-out absolute error, or the training mean if none qualifies. It has no access to the answers. The duel does not alter the grade.
+- Blind prediction earns up to 25. Each case contributes exp(−3 absolute error / (absolute truth + floor)) to the mean predictive index expressed as a percentage. The final point is beyond the x domain. The AI selects among eight built-in regressions that are defined and physically admissible at the targets. It minimizes mean absolute error holding out each distinct setting together with all its repeats. If none qualifies it uses a training mean constrained to the physical domain. It has no access to the answers. The duel does not alter the grade.
 
 Components are rounded. The floors are defined in src/physics.ts and prevent singular relative errors near zero. Credits are reserved so repeated readings cannot exhaust the mandatory test budget. A high score can still reflect a lucky guess or a weak rival. Examine the claim, experiment and revision together.
+
+### Returning learners
+
+Previously sealed investigations retain the original rubric and opponent. Existing drafts retain their original sensor stream and design rubric. Already frozen tests keep their original verdict rule. Start a fresh seed to use the full new rubric. The graph can isolate a single z value without changing the fitting data. Ask students to compare the response and residual views and to explain the difference between in-sample RMSE and held-out MAE.
 
 ## Human review
 

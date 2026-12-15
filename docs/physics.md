@@ -23,9 +23,21 @@ The two controls are x and z in that order. Values below are numerical magnitude
 
 For world 05, substituting q=A sin u in the quarter-period energy integral gives 4√m times the integral from 0 to π/2 of 1/√[k+βA²(1+sin²u)/2]. Composite Simpson integration uses 64 equal subintervals including both endpoints. For world 09, bisection on [0,1] uses 54 steps, where rounding dominates. Other responses are closed forms. The Python checks use finite differences of potentials, momentum and dissipation, an initial-value integration, a vector force component, a discretized spatial eigenvalue, backward wave matching with independent reflected flux, and free energy minimization. See tests/oracle.py. The shared constants are inputs to these checks. Thirty configurations per world must agree within 10⁻⁶ times (1+absolute reference magnitude). The suite also checks refinement, zero-amplitude timing, symmetry, signs, probability ranges, streams and off-grid targets.
 
-Synthetic noise is Gaussian from a separate deterministic stream per reading index. Its standard deviation equals (absolute ideal response + floor) times .012, .026 or .045, divided by three for precision mode. Uncorrected gain is uniform within ±6% and remains fixed. The instrument can report values outside ideal physical bounds, as a noisy estimator can. Do not interpret those as exact probabilities. Ordinary least squares uses reorthogonalized QR with a rank check. Transformed fits minimize errors in their transformed coordinate. The graph plots all readings but slices curves at the current z. Display precision is limited and scoring uses stored values.
+### Instruments and motion
 
-## Further reading
+Synthetic Gaussian noise comes from a deterministic stream indexed by seed, universe and run. A nominal standard deviation is shared by a range of responses. For s = |true signal| + floor, the range scale is 2^(floor(log₂ s) + 0.5). Multiply by .012, .026 or .045 according to difficulty and divide by three for precision mode. An uncorrected fixed gain drawn within ±6% scales the entire noisy signal. The displayed σ is nominal in calibrated units. Noise may carry a measurement outside physical bounds. A blind point forecast must respect the known physical domain. Existing investigations keep their original streams, which used s directly and applied the gain to the ideal signal alone.
+
+The oscillator and wave controls advance by one sixteenth of the measured cycle. A fourth-order Runge–Kutta integration of the oscillator equation at 192 subdivisions per requested phase models the normalized release shape. Elapsed time is scaled by the noisy measured period. The traveling wave uses measured angular frequency to convert phase to time. No extra noiseless timing signal is available. Barrier graphics illustrate amplitude envelopes without asserting phase. The spin array is a rounded rendering of one collective observation, not 60 independent observations.
+
+### Models and uncertainty
+
+Linear least squares uses reorthogonalized QR with rank rejection. Ordinary families fit unweighted in their chosen coordinate. Fit terms takes one to five user-defined basis functions, for example `y ~ 1, x, x*z`. It uses inverse-variance weighting. The responses `log(y)`, `1/y` and `y^2` use first-order propagated errors and the square transform takes the positive branch. Results can be biased for large relative noise and near singularities.
+
+For design QR and a new basis vector b, the linear influence weights on transformed observations are Q R^(−T) b. The prediction variance combines the squared influences times the variances, then applies the inverse transformation by the delta method. Whitened fits use unit noise in their weighted coordinates. Fixed custom expressions have no automatically fitted parameters. Grouped validation removes an entire (x,z) setting at a time, computes mean absolute prediction error for the held group and averages groups equally. It is unavailable if any refit fails. Grouping reduces leakage from replicates but does not account for tuning on these same data.
+
+Use the graph controls to filter z, inspect decimal-log responses or show (observed − predicted)/σ. Log view counts observations whose lower error bar is nonpositive and omits them. Graph controls do not change the fitting sample. Reported formulas round coefficients. Stored values drive computation.
+
+## Further reading## Further reading
 
 - [MIT, The Ising Model — mean-field theory](https://web.mit.edu/ceder/publications/Ising%20Model.pdf)
 - [Clark University, Mean-field Ising simulation](https://stp.clarku.edu/simulations/ising/meanfield/index.html)

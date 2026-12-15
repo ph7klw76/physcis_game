@@ -123,6 +123,7 @@ function App() {
             l={l}
             set={set}
             back={() => navigate("Universes")}
+            advance={() => enter(i + 1)}
             again={() => {
               open("Settings");
               randomSeed();

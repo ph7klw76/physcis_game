@@ -1,3 +1,4 @@
+import { investigate, domain } from "./inquiry.ts";
 import {
   fmt,
   measure,
@@ -16,6 +17,7 @@ export const models = [
   "Power × z",
   "Two inputs",
   "Interaction",
+  "Fit terms",
   "Custom",
 ];
 export type Fit = {
@@ -23,6 +25,8 @@ export type Fit = {
   formula: string;
   predict: (p: Point) => number;
   rmse: number;
+  se: Fn;
+  parameters: number;
 };
 type Fn = (p: Point) => number;
 // Deliberately small expression grammar. Nothing from the notebook executes as JavaScript.
@@ -116,15 +120,81 @@ function leastSquares(rows: number[][], y: number[]) {
     c[j] /= R[j][j];
     for (let k = 0; k < j; k++) c[k] -= R[k][j] * c[j];
   }
-  return c;
+  // Influence of each response on the forecast, Q R^(-T) b.
+  function noise(b: number[], errors: number[]) {
+    const v = [...b];
+    for (let j = 0; j < v.length; j++) {
+      for (let k = 0; k < j; k++) v[j] -= R[k][j] * v[k];
+      v[j] /= R[j][j];
+    }
+    return Math.hypot(
+      ...errors.map(
+        (e, j) =>
+          e *
+          dot(
+            v,
+            Q.map((q) => q[j]),
+          ),
+      ),
+    );
+  }
+  return { c, noise };
 }
 export function fit(name: string, rows: Reading[], custom = ""): Fit | null {
   if (!rows.length) return null;
   try {
-    let predict: Fn, formula: string;
+    let predict: Fn,
+      formula: string,
+      se: Fn = () => 0,
+      parameters = 0;
     if (name === "Custom") {
       predict = parse(custom);
       formula = custom;
+    } else if (name === "Fit terms") {
+      const halves = custom.split("~");
+      if (halves.length !== 2) return null;
+      const response = halves[0].replaceAll(" ", "").toLowerCase();
+      const terms = halves[1].split(",").map((t) => t.trim());
+      if (!["y", "1/y", "y^2", "log(y)"].includes(response) || terms.length > 5)
+        return null;
+      const funcs = terms.map(parse);
+      const basis = (p: Point) => funcs.map((f) => f(p));
+      const reciprocal = response === "1/y",
+        square = response === "y^2",
+        log = response === "log(y)";
+      const inv = (u: number) =>
+        reciprocal ? 1 / u : square ? Math.sqrt(u) : log ? Math.exp(u) : u;
+      const transform = (y: number) =>
+        reciprocal ? 1 / y : square ? y * y : log ? Math.log(y) : y;
+      const derivative = (y: number) =>
+        reciprocal ? -1 / (y * y) : square ? 2 * y : log ? 1 / y : 1;
+      if (
+        rows.some(
+          (p) => ((log || square) && p.y <= 0) || (reciprocal && p.y === 0),
+        )
+      )
+        return null;
+      const weights = rows.map(
+        (p) => 1 / (p.sigma * Math.abs(derivative(p.y))),
+      );
+      const { c, noise } = leastSquares(
+        rows.map((p, j) => basis(p).map((v) => v * weights[j])),
+        rows.map((p, j) => transform(p.y) * weights[j]),
+      );
+      predict = (p) => inv(basis(p).reduce((s, v, j) => s + c[j] * v, 0));
+      se = (p) =>
+        noise(
+          basis(p),
+          rows.map(() => 1),
+        ) / Math.abs(derivative(predict(p)));
+      formula =
+        response +
+        " = " +
+        terms
+          .map((t, j) => fmt(c[j]) + "·(" + t + ")")
+          .join(" + ")
+          .replaceAll("+ -", "− ");
+      parameters = c.length;
     } else {
       const power = name.startsWith("Power"),
         exp = name === "Exponential",
@@ -157,7 +227,7 @@ export function fit(name: string, rows: Reading[], custom = ""): Fit | null {
         (power && rows.some((p) => p.x <= 0))
       )
         return null;
-      const c = leastSquares(
+      const { c, noise } = leastSquares(
         rows.map(basis),
         power || exp ? y.map(Math.log) : y,
       );
@@ -165,6 +235,13 @@ export function fit(name: string, rows: Reading[], custom = ""): Fit | null {
         const val = basis(p).reduce((s, t, k) => s + t * c[k], 0);
         return (power || exp ? Math.exp(val) : val) * (factor ? p.z : 1);
       };
+      parameters = c.length;
+      const errors = rows.map(
+        (p) => p.sigma / Math.abs(power || exp ? p.y : factor ? p.z : 1),
+      );
+      se = (p) =>
+        noise(basis(p), errors) *
+        Math.abs(power || exp ? predict(p) : factor ? p.z : 1);
       formula =
         power || exp
           ? fmt(Math.exp(c[0])) +
@@ -182,34 +259,74 @@ export function fit(name: string, rows: Reading[], custom = ""): Fit | null {
     }
     const rmse =
       Math.hypot(...rows.map((p) => predict(p) - p.y)) / Math.sqrt(rows.length);
-    return rmse < 1e12 ? { name, predict, formula, rmse } : null;
+    return rmse < 1e12
+      ? { name, predict, formula, rmse, se, parameters }
+      : null;
   } catch {
     return null;
   }
 }
-export function opponent(data: Reading[], points: Point[]) {
-  // Model selection by leave-one-out prediction error on the player's data only.
+export function validation(
+  name: string,
+  data: Reading[],
+  custom = "",
+  legacy = false,
+) {
+  if (name === "Custom" || !data.length) return null;
+  const batches = new Map<string, Reading[]>();
+  data.forEach((p, j) => {
+    const key = legacy ? String(j) : [p.x, p.z].join(",");
+    if (!batches.has(key)) batches.set(key, []);
+    batches.get(key)!.push(p);
+  });
+  let sum = 0;
+  for (const held of batches.values()) {
+    const f = fit(
+      name,
+      data.filter((p) => !held.includes(p)),
+      custom,
+    );
+    if (!f) return null;
+    const errors = held.map((p) => Math.abs(f.predict(p) - p.y));
+    if (!errors.every(valid)) return null;
+    sum += errors.reduce((a, b) => a + b, 0) / held.length;
+  }
+  return sum / batches.size;
+}
+export function opponent(
+  data: Reading[],
+  points: Point[],
+  legacy = false,
+  world?: number,
+) {
   const usable = models
-    .slice(0, -1)
+    .slice(0, -2)
     .map((name) => {
       const full = fit(name, data);
-      if (!full || points.some((p) => !valid(full.predict(p)))) return null;
-      const errors = data.map((p, j) => {
-        const f = fit(
-          name,
-          data.filter((_, k) => k !== j),
-        );
-        return f ? Math.abs(f.predict(p) - p.y) : Infinity;
-      });
-      return { full, loss: errors.reduce((a, b) => a + b, 0) };
+      if (
+        !full ||
+        points.some(
+          (p) =>
+            !valid(full.predict(p)) ||
+            (!legacy && world !== undefined && domain(world, full.predict(p))),
+        )
+      )
+        return null;
+      const loss = validation(name, data, "", legacy);
+      return loss === null ? null : { full, loss };
     })
-    .filter((v) => v && Number.isFinite(v.loss));
+    .filter((v) => v !== null);
   const best = usable.sort((a, b) => a!.loss - b!.loss)[0]?.full;
+  let mean = data.reduce((s, r) => s + r.y, 0) / data.length;
+  if (!legacy && world !== undefined && domain(world, mean)) {
+    mean =
+      world === 7 || world === 8
+        ? Math.min(1, Math.max(0, mean))
+        : Number.EPSILON;
+  }
   return {
     name: best?.name ?? "Mean",
-    values: points.map((p) =>
-      best ? best.predict(p) : data.reduce((s, r) => s + r.y, 0) / data.length,
-    ),
+    values: points.map((p) => (best ? best.predict(p) : mean)),
   };
 }
 export type Trial = {
@@ -222,8 +339,17 @@ export type Trial = {
   index: number;
   preferred: string;
   observed?: Reading;
+  seA?: number;
+  seB?: number;
+  qualityA?: number;
+  qualityB?: number;
 };
 export type Lab = {
+  edition?: number;
+  revised?: "A" | "B";
+  locked?: boolean;
+  intervalReason?: string;
+  tab?: number;
   i: number;
   seed: string;
   level: number;
@@ -256,6 +382,7 @@ export function init(i: number, seed: string, level: number): Lab {
     i,
     seed,
     level,
+    edition: 2,
     budget: 18 + Math.floor(i / 3) - level * 3,
     spent: 0,
     calAt: null,
@@ -280,7 +407,11 @@ export function init(i: number, seed: string, level: number): Lab {
 }
 export function sample(l: Lab, trial?: Trial): Lab {
   const cost = l.precision ? 2 : 1;
-  if (l.final || l.spent + cost + (l.trial || trial ? 0 : 1) > l.budget)
+  if (
+    l.locked ||
+    l.final ||
+    l.spent + cost + (l.trial || trial ? 0 : 1) > l.budget
+  )
     return l;
   const row = measure(
     l.i,
@@ -290,6 +421,7 @@ export function sample(l: Lab, trial?: Trial): Lab {
     l.level,
     l.precision,
     l.calAt !== null,
+    !l.edition,
   );
   return {
     ...l,
@@ -299,22 +431,49 @@ export function sample(l: Lab, trial?: Trial): Lab {
   };
 }
 export function calibrate(l: Lab): Lab {
-  if (l.final || l.calAt !== null || l.budget - l.spent < (l.trial ? 1 : 2))
+  if (
+    l.locked ||
+    l.final ||
+    l.calAt !== null ||
+    l.budget - l.spent < (l.trial ? 1 : 2)
+  )
     return l;
   return {
     ...l,
     calAt: l.data.length,
     spent: l.spent + 1,
     data: l.data.map((p, j) =>
-      measure(l.i, l.seed, { x: p.x, z: p.z }, j, l.level, p.precision, true),
+      measure(
+        l.i,
+        l.seed,
+        { x: p.x, z: p.z },
+        j,
+        l.level,
+        p.precision,
+        true,
+        !l.edition,
+      ),
     ),
   };
+}
+// Approximate parameter-only standard errors. Model misspecification is assessed separately.
+export function quality(f: Fit, rows: Reading[]) {
+  const rms =
+    Math.hypot(...rows.map((p) => (f.predict(p) - p.y) / p.sigma)) /
+    Math.sqrt(Math.max(1, rows.length - f.parameters));
+  const independent = new Set(rows.map((p) => [p.x, p.z].join(","))).size;
+  return Math.min(independent > f.parameters ? 1 : 0.5, 2 / Math.max(rms, 1));
+}
+export function revisedModel(l: Lab) {
+  return l.revised ?? (l.conclusion === "Favor B" ? "B" : "A");
 }
 export function verdict(l: Lab) {
   const t = l.trial!,
     row = t.observed ?? l.data[t.index],
-    da = Math.abs(row.y - t.a) / row.sigma,
-    db = Math.abs(row.y - t.b) / row.sigma;
+    sa = Math.hypot(row.sigma, t.seA ?? 0),
+    sb = Math.hypot(row.sigma, t.seB ?? 0),
+    da = Math.abs(row.y - t.a) / sa,
+    db = Math.abs(row.y - t.b) / sb;
   const best =
     da > 2 && db > 2
       ? "Neither"
@@ -323,7 +482,7 @@ export function verdict(l: Lab) {
         : da < db
           ? "Favor A"
           : "Favor B";
-  return { da, db, best, sep: Math.abs(t.a - t.b) / row.sigma };
+  return { da, db, best, sa, sb, sep: Math.abs(t.a - t.b) / Math.max(sa, sb) };
 }
 export const valid = (n: number) => Number.isFinite(n) && Math.abs(n) < 1e12;
 export function assess(l: Lab) {
@@ -331,7 +490,7 @@ export function assess(l: Lab) {
     { da, db, best, sep } = verdict(l),
     w = worlds[l.i],
     pts = targets(l.i, l.seed);
-  const ai = opponent(l.data, pts),
+  const ai = opponent(l.data, pts, !l.edition, l.i),
     actual = pts.map((p) => truth(l.i, l.seed, p.x, p.z));
   const scale = (n: number) => Math.abs(n) + w.floor;
   const score = (v: number[]) =>
@@ -356,36 +515,73 @@ export function assess(l: Lab) {
     uz = new Set(l.data.map((p) => p.z)).size;
   const f = fit(l.A, l.data, l.ca),
     g = fit(l.B, l.data, l.cb);
-  const finalFit = l.conclusion === "Favor B" ? g : f;
+  const finalFit = revisedModel(l) === "B" ? g : f;
   const err = finalFit
     ? Math.hypot(
         ...l.data.map((p) => (p.y - finalFit.predict(p)) / scale(p.y)),
       ) / Math.sqrt(l.data.length)
     : Infinity;
+  const pairX = l.data.some((p) =>
+    l.data.some((q) => q.z === p.z && q.x !== p.x),
+  );
+  const pairZ = l.data.some((p) =>
+    l.data.some((q) => q.x === p.x && q.z !== p.z),
+  );
+  const repeat = l.data.some((p, j) =>
+    l.data.slice(j + 1).some((q) => q.x === p.x && q.z === p.z),
+  );
+  const mission = investigate(l.i, l.data);
+  const design =
+    Number(pairX) * 2 +
+    Number(pairZ) * 3 +
+    Number(repeat) * 2 +
+    Number(!!mission.evidence) * 5 +
+    3 * Math.min(1, (l.budget - l.spent) / (l.budget - 7));
+  const credibility = Math.min(t.qualityA ?? 1, t.qualityB ?? 1);
+  const support = t.preferred === "A" ? t.qualityA : t.qualityB;
   const rows: [string, number, number, string][] = [
     [
       "Experiment design",
       Math.round(
-        10 * Math.min(1, ux / 4) * Math.min(1, 0.55 + 0.225 * (uz - 1)) +
-          5 * Math.min(1, (l.budget - l.spent) / (l.budget - 6)),
+        l.edition
+          ? design
+          : 10 * Math.min(1, ux / 4) * Math.min(1, 0.55 + 0.225 * (uz - 1)) +
+              5 * Math.min(1, (l.budget - l.spent) / (l.budget - 6)),
       ),
       15,
-      ux +
-        " distinct x and " +
-        uz +
-        " distinct z settings. " +
-        (uz < 3
-          ? "Repeat a sweep at other z values."
-          : "Both controls were explored.") +
-        " " +
-        (l.budget - l.spent) +
-        " credits saved.",
+      l.edition
+        ? [
+            pairX ? "Controlled x." : "Vary x alone.",
+            pairZ ? "Controlled z." : "Vary z alone.",
+            repeat
+              ? "Repeated a setting."
+              : "Repeat a setting to estimate scatter.",
+            mission.evidence ? "Mission complete." : "Mission incomplete.",
+            l.budget - l.spent + " credits saved.",
+          ].join(" ")
+        : ux +
+          " distinct x and " +
+          uz +
+          " distinct z settings. " +
+          (uz < 3
+            ? "Repeat a sweep at other z values."
+            : "Both controls were explored.") +
+          " " +
+          (l.budget - l.spent) +
+          " credits saved.",
     ],
     [
       "Hypothesis",
-      Math.round(15 / (1 + chosen / 4)),
+      Math.round(
+        support === undefined
+          ? 15 / (1 + chosen / 4)
+          : 6 * support + 9 / (1 + chosen / 4),
+      ),
       15,
-      "Your original choice missed the independent reading by " +
+      (support === undefined
+        ? ""
+        : "Prior fit support " + fmt(100 * support) + "%. ") +
+        "Your original choice missed the independent reading by " +
         fmt(chosen) +
         "σ. " +
         (chosen > 2
@@ -397,7 +593,7 @@ export function assess(l: Lab) {
       Math.round(15 * Math.exp(-4 * err)),
       15,
       "Model " +
-        (l.conclusion === "Favor B" ? "B" : "A") +
+        revisedModel(l) +
         " after revision has " +
         (Number.isFinite(err)
           ? fmt(100 * err) + "% scaled RMS error."
@@ -406,9 +602,18 @@ export function assess(l: Lab) {
     ],
     [
       "Falsification",
-      Math.round(8 * Math.min(1, sep / 4) + (best === l.conclusion ? 7 : 0)),
+      Math.round(
+        8 * credibility * Math.min(1, sep / 4) +
+          (best === l.conclusion ? 7 : 0),
+      ),
       15,
-      "Models differed by " +
+      (t.qualityA === undefined
+        ? ""
+        : "Weaker rival support " + fmt(100 * credibility) + "%. ") +
+        (credibility < 0.5
+          ? "Improve the prior fits before seeking a wider split. "
+          : "") +
+        "Models differed by " +
         fmt(sep) +
         "σ. The two-sigma screen suggests “" +
         best +
@@ -429,7 +634,7 @@ export function assess(l: Lab) {
         (l.calAt === null
           ? "Uncorrected gain can bias a sweep. "
           : "Gain corrected. ") +
-        "Narrow misses cost more than modest extra width.",
+        "Wider intervals cost points. Each unit outside a bound costs ten times a unit of full width.",
     ],
     [
       "Blind prediction",
@@ -437,7 +642,7 @@ export function assess(l: Lab) {
       25,
       "Predictive index " +
         skill +
-        "/100. Compare the extrapolation error with your two interpolation cases.",
+        "/100. Compare case 3 with the two in-range cases. Which forecasts went beyond your own sample?",
     ],
   ];
   return {

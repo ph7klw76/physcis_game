@@ -114,8 +114,10 @@ export function Guide({ instructor }: { instructor: () => void }) {
   return (
     <>
       <p>
-        Find a law that survives a new experiment. Every universe is a
-        simulation with its own rules. The art is illustrative.
+        Find a law that survives a new experiment. Each mission highlights a
+        specific comparison. Change one variable at a time and repeat a reading.
+        Every universe is a simulation with its own rules. The art is
+        illustrative.
       </p>
       {[
         [
@@ -128,11 +130,11 @@ export function Guide({ instructor }: { instructor: () => void }) {
         ],
         [
           "Test before revising",
-          "Commit both predictions with Test models. Compare each miss with twice the reported standard deviation (σ). Both models can survive or both can fail. Explain your decision and refine the fit.",
+          "Commit both predictions with Test models. Compare each miss with twice its combined uncertainty (σ). Your original test stays frozen while you revise either fit. Both models can survive or both can fail. Explain your decision and refine the fit.",
         ],
         [
           "Predict three blind cases",
-          "Enter your best forecasts and symmetric 80% interval half-widths. For 5 ± 0.4, enter 5 and 0.4. Include sensor and model uncertainty. Submit once to see the answers and AI score.",
+          "Enter your best forecasts and symmetric 80% interval half-widths. For 5 ± 0.4, enter 5 and 0.4. Include sensor and model uncertainty. Revealing the cases closes the lab to new readings. Submit once for a report and an optional explanation of the law.",
         ],
         [
           "Keep your research",

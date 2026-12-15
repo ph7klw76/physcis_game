@@ -1,3 +1,13 @@
+import {
+  Mission,
+  Rubric,
+  Diagnostic,
+  Repeat,
+  Contrast,
+  Frozen,
+  Debrief,
+} from "./Research.tsx";
+import { domain, investigate } from "./inquiry.ts";
 import { lazy, Suspense, useState } from "react";
 import {
   ChevronLeft,
@@ -21,10 +31,12 @@ import {
   sample,
   calibrate,
   verdict,
+  quality,
+  revisedModel,
   assess,
 } from "./analysis.ts";
 import { worlds, fmt, targets, type Axis } from "./physics.ts";
-import { num, levels } from "./home.tsx";
+import { num, levels, Modal } from "./home.tsx";
 import { Plot } from "./Plot.tsx";
 const Stage = lazy(() => import("./Stage.tsx"));
 type Update = (d: Partial<Lab>) => void;
@@ -46,9 +58,12 @@ function csv(l: Lab) {
         w.x[0] + " " + w.x[1],
         w.z[0] + " " + w.z[1],
         w.y + " " + w.unit,
-        "sigma",
+        "nominal_sigma",
         "precision",
         "gain_corrected",
+        "reading",
+        "universe",
+        "instrument_edition",
       ],
       ...l.data.map((p) => [
         p.x,
@@ -57,6 +72,9 @@ function csv(l: Lab) {
         p.sigma,
         p.precision,
         l.calAt !== null,
+        l.data.indexOf(p) + 1,
+        l.i + 1,
+        l.edition ?? 1,
       ]),
     ]
       .map((a) => a.join(","))
@@ -76,6 +94,9 @@ function report(l: Lab) {
     "Science score " + s.total + "/100",
     ...s.rows.map(([a, b, c, d]) => a + " " + b + "/" + c + "   " + d),
     "",
+    "Research task   " + investigate(l.i, l.data).task,
+    investigate(l.i, l.data).evidence || "Task incomplete",
+    "Instrument edition " + (l.edition ?? 1),
     "Pre-registered hypothesis",
     t.claim,
     t.plan,
@@ -92,11 +113,14 @@ function report(l: Lab) {
       t.observed?.y +
       " ± " +
       t.observed?.sigma,
+    "Screen σ for A and B   " + v.sa + " and " + v.sb,
     "Errors in sigma   " + fmt(v.da) + " and " + fmt(v.db),
     "Verdict   " + l.conclusion,
     l.revision,
-    "Final A   " + fit(l.A, l.data, l.ca)?.formula,
-    "Final B   " + fit(l.B, l.data, l.cb)?.formula,
+    "Assessed revision   " + revisedModel(l),
+    "Final A   " + (fit(l.A, l.data, l.ca)?.formula ?? "unavailable"),
+    "Final B   " + (fit(l.B, l.data, l.cb)?.formula ?? "unavailable"),
+    "Interval reasoning   " + (l.intervalReason || "Not recorded"),
     "",
     "Blind predictions    Human " +
       s.skill +
@@ -113,6 +137,10 @@ function report(l: Lab) {
         l.widths[j] +
         "    actual " +
         s.actual[j] +
+        "   signed error " +
+        (+l.forecasts[j] - s.actual[j]) +
+        "   covered " +
+        (Math.abs(+l.forecasts[j] - s.actual[j]) <= +l.widths[j]) +
         (l.duel ? "   AI " + s.ai.values[j] : ""),
     ),
     "",
@@ -154,30 +182,51 @@ function Slider({
   set: Update;
 }) {
   const [a, u, min, max, step] = axis;
+  const [draft, type] = useState<string | null>(null);
+  function commit() {
+    if (draft !== null && draft.trim() && Number.isFinite(+draft)) {
+      const bounded = Math.max(min, Math.min(max, +draft));
+      set({
+        [k]: +(min + Math.round((bounded - min) / step) * step).toFixed(6),
+      });
+    }
+    type(null);
+  }
   return (
-    <label className="slider">
-      <span className="row">
-        <span>
-          {a} <small>({k})</small>
-        </span>
-        <b>
-          {l[k]} {u}
-        </b>
-      </span>
-      <input
-        aria-label={a}
-        type="range"
-        value={l[k]}
-        min={min}
-        max={max}
-        step={step}
-        onChange={(e) => set({ [k]: +e.target.value })}
-      />
-      <span className="row small">
-        <span>{min}</span>
-        <span>{max}</span>
-      </span>
-    </label>
+    <div className="slider">
+      <label htmlFor={"num-" + k}>
+        {a} ({k}) {u}
+      </label>
+      <div className="control-line">
+        <input
+          id={"num-" + k}
+          type="number"
+          inputMode="decimal"
+          min={min}
+          max={max}
+          step={step}
+          value={draft ?? l[k]}
+          onChange={(e) => type(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+            if (e.key === "Escape") type(null);
+          }}
+        />
+        <input
+          aria-label={a}
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={l[k]}
+          onChange={(e) => set({ [k]: +e.target.value })}
+        />
+      </div>
+      <div className="small">
+        {min} to {max} · step {step}
+      </div>
+    </div>
   );
 }
 function FitControl({ l, set, k }: { l: Lab; set: Update; k: "A" | "B" }) {
@@ -188,7 +237,17 @@ function FitControl({ l, set, k }: { l: Lab; set: Update; k: "A" | "B" }) {
     <div className="model">
       <label>
         Model {k}
-        <select value={name} onChange={(e) => set({ [k]: e.target.value })}>
+        <select
+          value={name}
+          onChange={(e) =>
+            set({
+              [k]: e.target.value,
+              ...(e.target.value === "Fit terms" && !l[key]
+                ? { [key]: "y ~ 1, x" }
+                : {}),
+            })
+          }
+        >
           {models.map((m) => (
             <option key={m}>{m}</option>
           ))}
@@ -205,28 +264,53 @@ function FitControl({ l, set, k }: { l: Lab; set: Update; k: "A" | "B" }) {
           />
         </label>
       )}
+      {name === "Fit terms" && (
+        <label>
+          Regression terms
+          <input
+            aria-label={"Terms " + k}
+            maxLength={200}
+            value={l[key]}
+            onChange={(e) => set({ [key]: e.target.value })}
+          />
+          <small>Use y ~ 1, x, z or see formula help.</small>
+        </label>
+      )}
       {f ? (
         <>
-          <code>y = {f.formula}</code>
-          <p>
-            RMSE {fmt(f.rmse)} · at controls{" "}
-            <strong>{fmt(f.predict(l))}</strong>
-          </p>
+          <code>
+            {name === "Fit terms" ? "" : "y = "}
+            {f.formula}
+          </code>
+          <Diagnostic f={f} l={l} k={k} />
         </>
       ) : (
         <p>
-          Fit unavailable. Check input domain, formula and independent settings.
+          {!l.data.length
+            ? "Run a measurement first."
+            : name === "Custom"
+              ? "Check operators and undefined values. Write 2*x for multiplication."
+              : name === "Fit terms"
+                ? "Check syntax, independent terms and the response domain."
+                : name.includes("×") && l.data.some((p) => !p.z)
+                  ? "Cannot divide by zero z. Use Fit terms with z and x*z instead."
+                  : name.startsWith("Power")
+                    ? "Power fits need positive x and positive transformed readings."
+                    : name === "Exponential"
+                      ? "All readings must be positive."
+                      : "Vary each input independently or add more distinct settings."}
         </p>
       )}
     </div>
   );
 }
-function Data({ l }: { l: Lab }) {
+function Data({ l, recall }: { l: Lab; recall?: Update }) {
+  const [errors, toggle] = useState(false);
   const w = worlds[l.i],
     a = fit(l.A, l.data, l.ca),
     b = fit(l.B, l.data, l.cb);
   return (
-    <div className="panel data">
+    <div id="evidence" className="panel data" tabIndex={-1}>
       <div className="row">
         <h2>
           <Activity /> Evidence
@@ -236,50 +320,103 @@ function Data({ l }: { l: Lab }) {
           CSV
         </button>
       </div>
+      {recall && (
+        <button
+          className="jump"
+          onClick={() => document.getElementById("num-x")?.focus()}
+        >
+          Back to controls ↑
+        </button>
+      )}
       <Plot l={l} a={a} b={b} />
       <div className="legend">
-        <span>A ━ {l.A}</span>
-        <span>B ┄ {l.B}</span>
+        <span>
+          A ━ {l.A}
+          {!a ? " · unavailable" : ""}
+        </span>
+        <span>
+          B ┄ {l.B}
+          {!b ? " · unavailable" : ""}
+        </span>
       </div>
       {l.data.length > 0 && (
-        <div
-          className="tableWrap"
-          tabIndex={0}
-          role="region"
-          aria-label="Measurements"
-        >
-          <table>
-            <caption>
-              Readings · {w.y} {w.unit}
-            </caption>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>x {w.x[1]}</th>
-                <th>z {w.z[1]}</th>
-                <th>y</th>
-                <th>±σ</th>
-                <th>A residual</th>
-                <th>B residual</th>
-              </tr>
-            </thead>
-            <tbody>
-              {l.data
-                .map((p, j) => (
-                  <tr key={j}>
-                    <td>{j + 1}</td>
-                    <td>{p.x}</td>
-                    <td>{p.z}</td>
-                    <td>{fmt(p.y)}</td>
-                    <td>{fmt(p.sigma)}</td>
-                    <td>{a ? fmt(p.y - a.predict(p)) : "—"}</td>
-                    <td>{b ? fmt(p.y - b.predict(p)) : "—"}</td>
-                  </tr>
-                ))
-                .reverse()}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <div className="row table-tools">
+            <span className="small">
+              {w.y} {w.unit} {recall ? " · select # to restore settings" : ""}
+            </span>
+            <button onClick={() => toggle(!errors)}>
+              {errors ? "Readings" : "Residuals"}
+            </button>
+          </div>
+          <div
+            className="tableWrap"
+            tabIndex={0}
+            role="region"
+            aria-label="Measurements"
+          >
+            <table>
+              <caption className="srOnly">
+                {errors ? "Residuals" : "Readings"} · {w.y} {w.unit}
+              </caption>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>x {w.x[1]}</th>
+                  <th>z {w.z[1]}</th>
+                  {errors ? (
+                    <>
+                      <th>A residual</th>
+                      <th>B residual</th>
+                    </>
+                  ) : (
+                    <>
+                      <th>y</th>
+                      <th>±σ</th>
+                    </>
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {l.data
+                  .map((p, j) => (
+                    <tr key={j}>
+                      <td>
+                        {recall ? (
+                          <button
+                            className="reload"
+                            aria-label={"Restore setting " + (j + 1)}
+                            onClick={() => {
+                              recall({ x: p.x, z: p.z });
+                              document.getElementById("num-x")?.focus();
+                            }}
+                          >
+                            #{j + 1}
+                          </button>
+                        ) : (
+                          j + 1
+                        )}
+                      </td>
+                      <td>{p.x}</td>
+                      <td>{p.z}</td>
+                      {errors ? (
+                        <>
+                          <td>{a ? fmt(p.y - a.predict(p)) : "—"}</td>
+                          <td>{b ? fmt(p.y - b.predict(p)) : "—"}</td>
+                        </>
+                      ) : (
+                        <>
+                          <td>{fmt(p.y)}</td>
+                          <td>{fmt(p.sigma)}</td>
+                        </>
+                      )}
+                    </tr>
+                  ))
+                  .reverse()}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </div>
   );
@@ -288,9 +425,11 @@ function Report({
   l,
   again,
   back,
+  advance,
 }: {
   l: Lab;
   again: () => void;
+  advance: () => void;
   back: () => void;
 }) {
   const { rows, total, ai, actual, bot, skill, pts } = assess(l),
@@ -338,12 +477,12 @@ function Report({
               </h3>
             )}
             <div
-              className="tableWrap"
+              className="tableWrap compareWrap"
               tabIndex={0}
               role="region"
               aria-label="Blind comparison"
             >
-              <table>
+              <table className="comparison">
                 <caption>
                   {w.y} {w.unit}
                 </caption>
@@ -353,35 +492,54 @@ function Report({
                     <th>z</th>
                     <th>Your range</th>
                     <th>Actual</th>
+                    <th>Error</th>
+                    <th>Covered?</th>
                     {l.duel && <th>AI</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {pts.map((p, j) => (
                     <tr key={j}>
-                      <td>{p.x}</td>
-                      <td>{p.z}</td>
-                      <td>
+                      <td data-key="x">{p.x}</td>
+                      <td data-key="z">{p.z}</td>
+                      <td data-key="Prediction">
                         {fmt(+l.forecasts[j])} ± {fmt(+l.widths[j])}
                       </td>
-                      <td>{fmt(actual[j])}</td>
-                      {l.duel && <td>{fmt(ai.values[j])}</td>}
+                      <td data-key="Actual">{fmt(actual[j])}</td>
+                      <td data-key="Error">
+                        {fmt(+l.forecasts[j] - actual[j])}
+                      </td>
+                      <td data-key="Covered">
+                        {Math.abs(+l.forecasts[j] - actual[j]) <= +l.widths[j]
+                          ? "Yes"
+                          : "No"}
+                      </td>
+                      {l.duel && <td data-key="AI">{fmt(ai.values[j])}</td>}
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             <p>
-              Case 3 tests extrapolation. This report is sealed. Change the seed
-              for a fresh challenge.
+              Error is prediction minus truth. Case 3 tests extrapolation. This
+              report is sealed. Change the seed for a fresh challenge.
             </p>
-            <button className="primary" onClick={again}>
+            {l.i < 9 && (
+              <button className="primary" onClick={advance}>
+                Next universe · {worlds[l.i + 1].title}
+                <ArrowRight />
+              </button>
+            )}
+            <button className="secondary" onClick={again}>
               <RotateCcw />
               New challenge
             </button>
           </div>
           <div className="panel">
             <h2>Assessment</h2>
+            {!l.edition && (
+              <small>Original investigation · legacy scoring</small>
+            )}
             {rows.map(([a, b, c, d]) => (
               <section className="metric" key={a}>
                 <div className="row">
@@ -399,18 +557,26 @@ function Report({
           </div>
         </div>
         <div className="stack">
+          <Debrief l={l} />
+          <Mission l={l} />
           <Data l={l} />
           <div className="panel">
             <h2>
               <NotebookPen /> Research record
             </h2>
-            {[l.claim, l.plan, l.conclusion, l.revision, l.notes].map(
-              (v, i) => (
-                <p className="prose" key={i}>
-                  {v}
-                </p>
-              ),
-            )}
+            <Frozen l={l} />
+            <p>
+              Verdict · {l.conclusion} · revised model {revisedModel(l)}
+            </p>
+            <code>
+              A · {fit(l.A, l.data, l.ca)?.formula ?? "Unavailable"}
+              <br />B · {fit(l.B, l.data, l.cb)?.formula ?? "Unavailable"}
+            </code>
+            {[l.revision, l.intervalReason, l.notes].map((v, i) => (
+              <p className="prose" key={i}>
+                {v}
+              </p>
+            ))}
           </div>
         </div>
       </div>
@@ -422,19 +588,27 @@ export function Laboratory({
   set,
   back,
   again,
+  advance,
   brief,
 }: {
   l: Lab;
   set: Update;
   back: () => void;
   again: () => void;
+  advance: () => void;
   brief: () => void;
 }) {
-  const [tab, choose] = useState(0),
+  const [confirm, ask] = useState(false);
+  const tab = l.locked ? 2 : (l.tab ?? 0),
+    choose = (tab: number) => {
+      set({ tab });
+      window.scrollTo(0, 0);
+    },
     w = worlds[l.i],
     last = l.data.at(-1),
     t = l.trial;
-  if (l.final) return <Report l={l} back={back} again={again} />;
+  if (l.final)
+    return <Report l={l} back={back} again={again} advance={advance} />;
   const tabs = ["Experiment", "Model test", "Predict"],
     left = l.budget - l.spent,
     cost = l.precision ? 2 : 1;
@@ -450,7 +624,7 @@ export function Laboratory({
   const errors =
     n < 3
       ? "Measure at three distinct x values first."
-      : !a || !b || !valid(A) || !valid(B)
+      : !a || !b || !valid(A) || !valid(B) || !valid(a.se(l)) || !valid(b.se(l))
         ? "Choose two valid fits."
         : Math.abs(A - B) < 1e-9
           ? "Make the predictions differ at the test setting."
@@ -465,11 +639,11 @@ export function Laboratory({
     t &&
     l.conclusion &&
     l.revision.trim().length >= 10 &&
-    !!(l.conclusion === "Favor B" ? b : a);
+    !!l.revised &&
+    !!(revisedModel(l) === "B" ? b : a);
   const pts = targets(l.i, l.seed);
   function next(j: number) {
     choose(j);
-    window.scrollTo(0, 0);
   }
   function record() {
     if (!errors && a && b)
@@ -477,6 +651,10 @@ export function Laboratory({
         sample(l, {
           a: A,
           b: B,
+          seA: a.se(l),
+          seB: b.se(l),
+          qualityA: quality(a, l.data),
+          qualityB: quality(b, l.data),
           fa: a.formula,
           fb: b.formula,
           index: l.data.length,
@@ -496,7 +674,8 @@ export function Laboratory({
       });
   }
   const allValid =
-    l.forecasts.every((s) => s.trim() && valid(+s)) &&
+    l.forecasts.every((s) => s.trim() && valid(+s) && !domain(l.i, +s)) &&
+    (l.intervalReason?.trim().length ?? 0) >= 10 &&
     l.widths.every((s) => valid(+s) && +s > 0);
   return (
     <>
@@ -527,17 +706,31 @@ export function Laboratory({
         </div>
       </div>
       <p className="mission">{w.question}</p>
-      <div className="tabs">
-        {tabs.map((s, j) => (
-          <button key={j} aria-pressed={j === tab} onClick={() => choose(j)}>
-            {j + 1}. {s}
-          </button>
-        ))}
+      <div className="row lab-tabs">
+        <div className="tabs">
+          {tabs.map((s, j) => (
+            <button
+              key={j}
+              disabled={l.locked && j !== 2}
+              aria-pressed={j === tab}
+              onClick={() => choose(j)}
+            >
+              {j + 1}. {s}
+            </button>
+          ))}
+        </div>
+        <button
+          className="jump"
+          onClick={() => document.getElementById("evidence")?.focus()}
+        >
+          Evidence ↓
+        </button>
       </div>
       <div className="labGrid">
         <div className="stack">
+          {tab === 0 && <Mission l={l} />}
           {tab !== 2 && (
-            <div className="panel rig">
+            <div className="panel rig" id="controls">
               <div className="row">
                 <h2>
                   <SlidersHorizontal /> Controls
@@ -548,7 +741,7 @@ export function Laboratory({
               </div>
               {tab === 0 && (
                 <Suspense fallback={<p>Loading instrument…</p>}>
-                  <Stage i={l.i} x={l.x} z={l.z} last={last} />
+                  <Stage seed={l.seed} i={l.i} x={l.x} z={l.z} last={last} />
                 </Suspense>
               )}
               <div className="pair">
@@ -577,7 +770,7 @@ export function Laboratory({
               {tab === 0 && (
                 <>
                   <button
-                    className="primary wide"
+                    className="primary wide run"
                     disabled={!can}
                     onClick={() => set(sample(l))}
                   >
@@ -588,7 +781,8 @@ export function Laboratory({
                     {last && (
                       <div className="readout">
                         <span>
-                          #{l.data.length} · x {last.x} · z {last.z}
+                          Last reading · #{l.data.length} · x {last.x} · z{" "}
+                          {last.z}
                         </span>
                         <b>
                           {fmt(last.y)} ± {fmt(last.sigma)} {w.unit}
@@ -596,6 +790,23 @@ export function Laboratory({
                       </div>
                     )}
                   </div>
+                  <Repeat l={l} />
+                  <details className="small">
+                    <summary>Instrument help</summary>
+                    <p>
+                      Type a value or use the sliders. Typed values snap to the
+                      nearest available step. Each reading costs one credit, or
+                      two for precision. Error bars show one nominal standard
+                      deviation (σ) of random noise. Calibration costs one
+                      credit and corrects a shared gain error on past and future
+                      readings. It cannot change a frozen test.
+                    </p>
+                    <p>
+                      Rotate the scene with a drag or the arrow keys. Use the
+                      readings for calculations. An estimate can fall outside
+                      physical bounds because of noise.
+                    </p>
+                  </details>
                   {!can && (
                     <p>
                       {t
@@ -624,15 +835,38 @@ export function Laboratory({
             <div className="panel">
               <h2>Competing models</h2>
               <p>
-                Fits use all readings. Single-input models ignore z. Select
-                Custom to write a formula.
+                {t
+                  ? "These revised fits include the test reading."
+                  : "Fits use all readings."}{" "}
+                Single-input models ignore z. Select Fit terms to estimate
+                coefficients for your own variables, or Custom to test a fixed
+                formula.
               </p>
+              {t && <Frozen l={l} />}
               <div className="pair">
                 <FitControl l={l} set={set} k="A" />
                 <FitControl l={l} set={set} k="B" />
               </div>
               <details>
                 <summary>Fit and formula help</summary>
+                <p>
+                  Fit terms estimates up to five coefficients. Write y ~ 1, x,
+                  z, x*z for an intercept and three terms. Try 1/y, log(y) or
+                  y^2 on the left to transform the response. Use positive y for
+                  the last two. Transformed errors are approximate. Weights use
+                  the inverse variance in the chosen coordinates.
+                </p>
+                <p>
+                  RMSE measures fit on your samples. Held-out MAE is the average
+                  absolute prediction error when each x,z setting and all its
+                  repeats are left out together. Lower is better. No result
+                  means a refit failed or the formula is fixed.
+                </p>
+                <p>
+                  SE estimates the uncertainty contributed by the fitted
+                  coefficients assuming independent random errors. A good fit at
+                  three settings alone can still extrapolate badly.
+                </p>
                 <p>
                   Linear and quadratic fits minimize squared residuals. Two
                   inputs includes x and z, interaction adds xz. Power and
@@ -648,6 +882,7 @@ export function Laboratory({
                   Residuals are observed minus predicted.
                 </p>
               </details>
+              {!t && a && b && <Contrast a={a} b={b} l={l} />}
               {!t ? (
                 <>
                   <label>
@@ -691,19 +926,10 @@ export function Laboratory({
               ) : (
                 v && (
                   <>
-                    <div role="status" className="tip">
-                      <strong>Frozen test · reading {t.index + 1}</strong>
-                      <p>
-                        A predicted {fmt(t.a)} · missed by {fmt(v.da)}σ<br />B
-                        predicted {fmt(t.b)} · missed by {fmt(v.db)}σ<br />
-                        Observed {fmt(t.observed!.y)} ± {fmt(t.observed!.sigma)}
-                      </p>
-                    </div>
                     <p>
-                      Using ±2σ of instrument noise, decide which original
-                      forecasts survived. This screen ignores model uncertainty.
-                      The fits above now include the test point. Revise them as
-                      needed.
+                      Compare each frozen miss with 2σ. Inside the band means
+                      this test cannot rule that model out. A larger miss
+                      challenges it. Consider both models independently.
                     </p>
                     <label>
                       Evidence favors
@@ -723,6 +949,21 @@ export function Laboratory({
                       </select>
                     </label>
                     <label>
+                      Revised model
+                      <select
+                        value={l.revised ?? ""}
+                        onChange={(e) =>
+                          set({ revised: e.target.value as "A" | "B" })
+                        }
+                      >
+                        <option value="" disabled>
+                          Choose your revised fit
+                        </option>
+                        <option>A</option>
+                        <option>B</option>
+                      </select>
+                    </label>
+                    <label>
                       Revised theory
                       <textarea
                         value={l.revision}
@@ -731,10 +972,17 @@ export function Laboratory({
                       />
                     </label>
                     <p>
-                      Use {l.conclusion === "Favor B" ? "B" : "A"} above for
-                      your revised fit. Write at least 10 characters to explain
-                      your revision.
+                      The revised fit is graded independently of your verdict.
+                      Explain your revision in at least 10 characters. You can
+                      still take more measurements before revealing the blind
+                      cases.
                     </p>
+                    {l.revised && !(l.revised === "A" ? a : b) && (
+                      <p className="warning">
+                        Your revised fit is unavailable. Change it above or take
+                        additional readings.
+                      </p>
+                    )}
                     <button
                       disabled={!ready}
                       className="primary"
@@ -752,11 +1000,30 @@ export function Laboratory({
               <h2>
                 <Target /> Blind prediction
               </h2>
-              {!ready ? (
+              {ready && !l.locked ? (
                 <>
                   <p>
-                    Complete the model test, select a verdict and explain your
-                    revision first.
+                    Revealing the three cases freezes your readings, revised
+                    model {revisedModel(l)} and verdict. You have {left} credits
+                    left. You can still write notes and edit your predictions
+                    afterward.
+                  </p>
+                  <Mission l={l} />
+                  <button
+                    className="primary"
+                    onClick={() => set({ locked: true, tab: 2 })}
+                  >
+                    Freeze models and reveal cases <ArrowRight />
+                  </button>
+                  <button className="secondary" onClick={() => choose(1)}>
+                    Review models
+                  </button>
+                </>
+              ) : !ready ? (
+                <>
+                  <p>
+                    Complete the model test, choose a verdict and revised fit,
+                    then explain your revision first.
                   </p>
                   <button className="secondary" onClick={() => next(1)}>
                     Model test
@@ -768,7 +1035,30 @@ export function Laboratory({
                     Predict true {w.y.toLowerCase()} {w.unit} and enter a
                     positive half-width for each 80% interval. The last case
                     goes beyond the instrument range. Model buttons replace your
-                    estimates.
+                    estimates. Model {revisedModel(l)} is your frozen revision.
+                    Explain any departures from its forecasts.
+                  </p>
+                  <details>
+                    <summary>How wide should an interval be?</summary>
+                    <p>
+                      Choose bounds that would cover the true value about four
+                      times in five across similar problems. A normal estimate
+                      might start at ±1.28 times the standard error, then widen
+                      for bias, poor fit and extrapolation. The target is a true
+                      response, so do not add noise from a future measurement.
+                    </p>
+                  </details>
+                  <details>
+                    <summary>Frozen revision and original test</summary>
+                    <p>
+                      Revised {l.revised} ·{" "}
+                      {(l.revised === "A" ? a : b)?.formula}
+                    </p>
+                    <p>{l.revision}</p>
+                    <Frozen l={l} />
+                  </details>
+                  <p className="small">
+                    The held-out settings cannot be measured.
                   </p>
                   <div className="actions">
                     {(["A", "B"] as const).map((k) => (
@@ -787,6 +1077,17 @@ export function Laboratory({
                       <strong>
                         {j + 1}. x = {p.x} {w.x[1]} · z = {p.z} {w.z[1]}
                       </strong>
+                      <p className="small">
+                        A {a ? fmt(a.predict(p)) : "—"} · B{" "}
+                        {b ? fmt(b.predict(p)) : "—"} ·{" "}
+                        {j === 2 ? "extrapolation" : "inside instrument range"}
+                      </p>
+                      <p className="small">
+                        Revised fit SE ·{" "}
+                        {(l.revised === "A" ? a : b)?.parameters
+                          ? fmt((l.revised === "A" ? a : b)!.se(p))
+                          : "fixed formula"}
+                      </p>
                       <div className="pair">
                         {(["forecasts", "widths"] as const).map((k) => (
                           <label key={k}>
@@ -794,6 +1095,7 @@ export function Laboratory({
                             <input
                               type="number"
                               step="any"
+                              required
                               value={l[k][j]}
                               onChange={(e) =>
                                 set({
@@ -806,8 +1108,24 @@ export function Laboratory({
                           </label>
                         ))}
                       </div>
+                      {l.forecasts[j] && domain(l.i, +l.forecasts[j]) && (
+                        <p className="warning">
+                          {domain(l.i, +l.forecasts[j])} Revise the estimate.
+                        </p>
+                      )}
+                      {l.widths[j] && +l.widths[j] <= 0 && (
+                        <p className="warning">Half-width must be positive.</p>
+                      )}
                     </div>
                   ))}
+                  <label>
+                    Interval reasoning
+                    <textarea
+                      value={l.intervalReason ?? ""}
+                      placeholder="Which case is least certain? Use a residual or a model difference."
+                      onChange={(e) => set({ intervalReason: e.target.value })}
+                    />
+                  </label>
                   <label className="check">
                     <input
                       type="checkbox"
@@ -817,28 +1135,59 @@ export function Laboratory({
                     <Bot /> Challenge the AI
                   </label>
                   <p>
-                    The AI selects a regression by leave-one-out error on your
-                    evidence. Lowest blind errors win. Submission seals this
-                    seed’s report.
+                    The AI selects a regression by holding out whole settings
+                    from your evidence. Lowest blind errors win. Submission
+                    seals this seed’s report.
                   </p>
+                  {!allValid && (
+                    <p role="status">
+                      Enter three physical predictions, three positive widths
+                      and at least 10 characters explaining your intervals.
+                    </p>
+                  )}
                   <button
                     className="primary wide"
                     disabled={!allValid}
                     onClick={() => {
-                      set({ final: true });
-                      window.scrollTo(0, 0);
+                      ask(true);
                     }}
                   >
                     <CheckCircle2 />
                     Submit predictions
                   </button>
+                  {confirm && (
+                    <Modal title="Submit this report?" close={() => ask(false)}>
+                      <p>
+                        This permanently seals this seed’s predictions and field
+                        notes on this device. Check each interval before
+                        submitting.
+                      </p>
+                      {pts.map((_, j) => (
+                        <strong key={j}>
+                          Case {j + 1} · {l.forecasts[j]} ± {l.widths[j]}
+                        </strong>
+                      ))}
+                      <button
+                        className="primary"
+                        onClick={() => {
+                          set({ final: true });
+                          window.scrollTo(0, 0);
+                        }}
+                      >
+                        Seal report
+                      </button>
+                      <button className="secondary" onClick={() => ask(false)}>
+                        Keep editing
+                      </button>
+                    </Modal>
+                  )}
                 </>
               )}
             </div>
           )}
         </div>
         <div className="stack">
-          <Data l={l} />
+          <Data l={l} recall={tab !== 2 ? set : undefined} />
           <div className="panel">
             <h2>
               <NotebookPen /> Field notes
@@ -849,7 +1198,10 @@ export function Laboratory({
               value={l.notes}
               onChange={(e) => set({ notes: e.target.value })}
             />
-            <small>Saved locally with this investigation</small>
+            <small>
+              Local notebook · export your report before clearing site data
+            </small>
+            <Rubric />
           </div>
         </div>
       </div>

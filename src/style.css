@@ -777,7 +777,7 @@ caption {
 .viewport:focus-visible {
   outline-offset: -3px;
 }
-.stage button {
+.stage > button {
   position: absolute;
   right: 12px;
   top: 5px;
@@ -1193,5 +1193,374 @@ th {
   *:after {
     transition: none !important;
     animation: none !important;
+  }
+}
+.objective,
+.contrast,
+.debrief {
+  background: linear-gradient(112deg, #102638, #101a2a);
+  border: 1px solid #22445a;
+  border-radius: 14px;
+  padding: 16px 19px;
+}
+.objective > div,
+.phase,
+.control-line,
+.chartControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.objective > div {
+  color: var(--cyan);
+}
+.objective.earned > div {
+  color: #73e6c4;
+}
+.objective > div span {
+  margin-left: auto;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 550;
+}
+.objective p,
+.contrast p,
+.frozen p {
+  font-size: 14px;
+  margin-top: 7px;
+  line-height: 1.5;
+}
+.objective details,
+.frozen details {
+  margin-top: 7px;
+}
+.control-line input[type="number"] {
+  padding: 7px;
+  margin: 0;
+  width: 76px;
+  min-width: 65px;
+  flex-shrink: 0;
+  cursor: text;
+  background: #0d1d2c;
+  border-color: #294960;
+  color: #86e0ff;
+  height: 36px;
+  font-variant-numeric: tabular-nums;
+}
+.control-line {
+  margin: 8px 0;
+}
+.control-line input[type="range"] {
+  margin: 0;
+}
+.slider .small {
+  font-size: 12px;
+}
+.chartControls select {
+  margin: 0;
+  font-size: 14px;
+  padding: 8px;
+}
+.chartControls select + select {
+  max-width: 40%;
+}
+.phase {
+  flex-wrap: wrap;
+  background: #0a1220;
+  padding: 8px 14px 12px;
+  font-size: 13px;
+}
+.phase button {
+  position: static;
+  color: var(--cyan);
+  border: 1px solid #29485b;
+  padding: 5px 9px;
+  border-radius: 6px;
+}
+.legend {
+  font-size: 13px;
+}
+.data:focus {
+  outline: 2px solid var(--cyan);
+}
+.reload {
+  color: var(--cyan);
+  padding: 0 6px;
+  min-height: 24px;
+}
+.model {
+  border-top: 2px solid var(--cyan);
+  padding-top: 12px;
+  min-width: 0;
+}
+.model + .model {
+  border-color: #ffbe73;
+}
+.model code,
+.debrief code,
+.panel code {
+  color: #bde7ff;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.diagnostic strong {
+  color: white;
+}
+.diagnostic small,
+.diagnostic p {
+  display: block;
+  margin: 5px 0;
+}
+.warning,
+.model .warning {
+  color: #ffca8d;
+  font-size: 14px;
+}
+.panel p {
+  font-size: 14px;
+}
+.jump {
+  display: none;
+}
+.rig {
+  gap: 15px;
+}
+@media (min-width: 1050px) {
+  .data .tableWrap {
+    max-height: 245px;
+  }
+}
+@media (max-width: 800px) {
+  .jump {
+    display: inline-flex;
+    color: var(--cyan);
+    font-size: 13px;
+  }
+  .lab-tabs {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tabs {
+    flex: 1;
+    white-space: nowrap;
+  }
+  .tabs button {
+    padding: 9px 7px;
+  }
+  .panel.data > .jump {
+    align-self: start;
+  }
+  .labGrid {
+    margin-top: 13px;
+  }
+  .control-line {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .control-line input[type="number"] {
+    width: 100%;
+  }
+  .chartControls select {
+    font-size: 13px;
+  }
+  .plot {
+    font-size: 15px;
+  }
+  .objective {
+    padding: 14px;
+  }
+  .tableWrap {
+    background: linear-gradient(90deg, transparent 98%, #28456355);
+  }
+  .bar button {
+    min-height: 38px;
+  }
+}
+@media (max-width: 480px) {
+  .lab-tabs .jump {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 7px;
+  }
+  .lab-tabs .tabs {
+    gap: 0;
+  }
+  .tabs button {
+    padding: 9px 4px;
+    font-size: 12px;
+  }
+  .tabs {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .pair .slider label {
+    font-size: 13px;
+  }
+  .model select {
+    padding: 9px 4px;
+  }
+  .model .diagnostic p {
+    font-size: 13px;
+  }
+  .model .diagnostic {
+    overflow-wrap: anywhere;
+  }
+  .pair .slider input[type="number"] {
+    font-size: 16px;
+  }
+  .model code {
+    font-size: 13px;
+  }
+  .panel input:not([type="checkbox"]),
+  .panel textarea {
+    font-size: 16px;
+  }
+  .panel {
+    padding: 14px;
+  }
+  .data .small {
+    font-size: 12px;
+  }
+  .labTitle h1 {
+    font-size: 31px;
+  }
+}
+@media (max-width: 360px) {
+  .lab-tabs {
+    display: block;
+  }
+  .lab-tabs .jump {
+    margin-top: 6px;
+  }
+  .rig .pair {
+    grid-template-columns: 1fr 1fr;
+  }
+  .slider {
+    min-width: 0;
+  }
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.table-tools button {
+  font-size: 13px;
+  color: var(--cyan);
+}
+.table-tools + .tableWrap {
+  margin-top: -12px;
+}
+
+@media (min-width: 801px) {
+  .rig:has(.stage) .stage {
+    margin: 0 -5px;
+  }
+  .rig:has(.stage) .viewport {
+    height: clamp(155px, 14vw, 225px);
+  }
+  .labGrid {
+    margin-top: 16px;
+  }
+  .toolbar {
+    margin: 16px 0;
+  }
+  .rig:has(.stage) {
+    gap: 12px;
+  }
+}
+@media (max-width: 1170px) {
+  .data th,
+  .data td {
+    padding: 8px 4px;
+  }
+}
+@media (max-width: 640px) {
+  .compareWrap {
+    max-height: none;
+    overflow: visible;
+  }
+  .comparison caption {
+    display: block;
+    width: 100%;
+    margin-bottom: 5px;
+  }
+  .comparison thead {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+  }
+  .comparison,
+  .comparison tbody {
+    display: block;
+  }
+  .comparison tr {
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 8px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-top: 10px;
+  }
+  .comparison td {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 5px 3px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .comparison td::before {
+    content: attr(data-key);
+    color: var(--soft);
+    font-size: 12px;
+  }
+  .comparison td:nth-child(3) {
+    grid-column: 1/-1;
+  }
+  .data th,
+  .data td {
+    font-size: 12px;
+    padding: 7px 3px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .data table {
+    table-layout: fixed;
+  }
+  .data :is(th, td):first-child {
+    width: 13%;
+  }
+  .data :is(th, td):is(:nth-child(2), :nth-child(3)) {
+    width: 16%;
+  }
+  .data .reload {
+    padding: 0;
+  }
+  .data .tableWrap {
+    background: none;
+  }
+  .chartControls {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chartControls select {
+    padding: 7px 3px;
+    flex: 1;
+  }
+  .chartControls select + select {
+    max-width: 36%;
+  }
+  .tabs button {
+    min-height: 35px;
   }
 }

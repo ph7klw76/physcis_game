@@ -1,14 +1,21 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { SVGRenderer } from "three/examples/jsm/renderers/SVGRenderer.js";
-import { worlds, type Reading } from "./physics.ts";
+import { worlds, release, fmt, type Reading } from "./physics.ts";
 import { RotateCcw } from "lucide-react";
 const cyan = 0x63dcff,
   amber = 0xffbe73,
   violet = 0xb090ff;
 const vec = (x: number, y = 0, z = 0) => new T.Vector3(x, y, z);
-function apparatus(i: number, x: number, z: number, last?: Reading) {
+function apparatus(
+  i: number,
+  x: number,
+  z: number,
+  seed: string,
+  phase: number,
+  last?: Reading,
+) {
   const group = new T.Group();
   function ball(p: T.Vector3, r: number, color: number) {
     const sphere = new T.Mesh(
@@ -107,7 +114,7 @@ function apparatus(i: number, x: number, z: number, last?: Reading) {
         );
       break;
     case 4: {
-      const end = 0.4 + u * 2.25;
+      const end = 0.56 * (phase ? release(seed, x, z, phase) : x);
       box(vec(-3), 0.12, 2, 1, amber);
       path(
         series(250, (t) =>
@@ -136,7 +143,7 @@ function apparatus(i: number, x: number, z: number, last?: Reading) {
           series(180, (t) =>
             vec(
               7 * t - 3.5,
-              0.8 * Math.sin(x * (7 * t - 3.5)),
+              0.8 * Math.sin(x * (7 * t - 3.5) - 2 * Math.PI * phase),
               k * 0.17 - 0.68,
             ),
           ),
@@ -145,30 +152,28 @@ function apparatus(i: number, x: number, z: number, last?: Reading) {
       break;
     case 7:
       box(vec(0), x, 2.6, 1, violet);
-      path(
-        series(140, (t) =>
-          vec(
-            -3 + (3 - x / 2) * t,
-            0.42 * Math.cos(2 * Math.sqrt(z) * t * (3 - x / 2) * Math.PI),
-          ),
-        ),
-        cyan,
-      );
-      if (y !== undefined)
-        path(
-          series(140, (t) =>
-            vec(
-              x / 2 + (3 - x / 2) * t,
-              0.42 *
-                Math.sqrt(Math.max(0, y)) *
-                Math.cos(2 * Math.sqrt(z) * t * (3 - x / 2) * Math.PI),
-            ),
-          ),
-          amber,
-        );
+      // Amplitude envelopes only. Phase cannot be inferred from transmission.
+      for (const direction of [-1, 1]) {
+        const height = 0.68 * direction;
+        path([vec(-3, height), vec(-x / 2, height)], cyan);
+        if (y !== undefined && y >= 0)
+          path(
+            [vec(x / 2, height * Math.sqrt(y)), vec(3, height * Math.sqrt(y))],
+            amber,
+          );
+      }
+      line(vec(-3), 3 - x / 2, false, cyan);
       break;
     case 8:
       for (let j = 0; j < 60; j++) {
+        if (y === undefined) {
+          ball(
+            vec(((j % 12) - 5.5) * 0.48, 0, (Math.floor(j / 12) - 2) * 0.72),
+            0.07,
+            0x75849a,
+          );
+          continue;
+        }
         const up = (((j * 37) % 60) + 0.5) / 60 < ((y ?? 0) + 1) / 2;
         line(
           vec(
@@ -190,11 +195,11 @@ const description = [
   "Speed in cyan · push in amber · response in violet",
   "Medium and speed · drag in violet",
   "Pair separation · force in cyan",
-  "Release point · violet marks rest",
+  "Release from rest · violet marks equilibrium",
   "Charge and velocity · force in violet",
-  "Wave profile at launch",
-  "Incident and transmitted amplitude schematic",
-  "60 representative spins · balanced before reading",
+  "Wave profile · amber marks the center line",
+  "Amplitude envelopes · transmitted magnitude in amber",
+  "60 representative sites · cyan up, amber down",
   "Launch in violet · inward response in cyan",
 ];
 export default function Stage({
@@ -202,12 +207,20 @@ export default function Stage({
   x,
   z,
   last,
+  seed,
 }: {
   i: number;
   x: number;
   z: number;
   last?: Reading;
+  seed: string;
 }) {
+  const [frame, step] = useState(0);
+  const showTime =
+    (i === 4 || i === 6) && last && last.x === x && last.z === z && last.y > 0;
+  const phase = showTime ? frame / 16 : 0;
+  useEffect(() => step(0), [x, z, last]);
+
   const mount = useRef<HTMLDivElement>(null),
     reset = useRef(() => {});
   const update = useRef<(g: T.Group) => void>(() => {});
@@ -289,7 +302,10 @@ export default function Stage({
       el.replaceChildren();
     };
   }, [i]);
-  useEffect(() => update.current(apparatus(i, x, z, last)), [i, x, z, last]);
+  useEffect(
+    () => update.current(apparatus(i, x, z, seed, phase, last)),
+    [i, x, z, last, seed, phase],
+  );
   return (
     <div className="stage">
       <div
@@ -303,6 +319,21 @@ export default function Stage({
         <RotateCcw />
       </button>
       <span>{description[i]} · schematic</span>
+      {showTime && (
+        <div className="phase">
+          <button onClick={() => step((frame + 1) % 17)}>
+            Step 1/16 cycle
+          </button>
+          <button onClick={() => step(0)}>Rewind</button>
+          <output>
+            t ≈ {fmt((i === 4 ? last.y : (2 * Math.PI) / last.y) * phase)} s
+          </output>
+          <small>
+            Time scaled to measured {i === 4 ? "period" : "frequency"}. The
+            shape is illustrative.
+          </small>
+        </div>
+      )}
     </div>
   );
 }

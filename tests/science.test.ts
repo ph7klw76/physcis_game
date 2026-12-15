@@ -156,3 +156,168 @@ test("budgets, frozen predictions, calibration and assessment", () => {
   assert.equal(sample(l), l);
   assert.equal(sample({ ...l, final: true }).spent, l.spent);
 });
+import { investigate, domain } from "../src/inquiry.ts";
+import { release } from "../src/physics.ts";
+import { validation, quality, revisedModel } from "../src/analysis.ts";
+test("all ten missions require the corresponding controlled evidence", () => {
+  const cases = [
+    [
+      [1, 2, 4],
+      [2, 2, 1],
+    ],
+    [
+      [0, 3, 2],
+      [5, 3, 0.8],
+    ],
+    [
+      [2, 0.5, 0.4],
+      [2, 1, 0.8],
+    ],
+    [
+      [1, 1, 2],
+      [2, 1, -1],
+    ],
+    [
+      [0.2, 1, 3],
+      [2, 1, 2],
+    ],
+    [
+      [-2, 1, 4],
+      [2, 1, -2],
+    ],
+    [
+      [1, 1, 1],
+      [3, 1, 6],
+    ],
+    [
+      [0.5, 1, 0.3],
+      [1, 1, 0.1],
+    ],
+    [
+      [0.5, 0.04, 0.9],
+      [1, 0.04, 0.8],
+      [2, 0.04, 0.3],
+    ],
+    [
+      [1, -2, 4],
+      [1, 2, 6],
+      [2, -2, 2],
+      [2, 2, 4],
+    ],
+  ];
+  cases.forEach((set, i) => {
+    const rows = set.map(([x, z, y]) => ({
+      x,
+      z,
+      y,
+      sigma: 0.01,
+      precision: false,
+    }));
+    assert.equal(investigate(i, rows.slice(0, -1)).evidence, "");
+    assert.match(investigate(i, rows).evidence, /#/);
+    assert.equal(investigate(i, [rows[0], rows[0], rows[0]]).evidence, "");
+  });
+});
+test("RK4 stepped oscillator converges to release and zero crossing", () => {
+  for (const A of [0.1, 2, 4]) {
+    near(release("spring", A, 1, 0.25), 0, 1e-7);
+    near(release("spring", A, 1, 0.5), -A, 1e-7);
+    near(release("spring", A, 1, 1), A, 1e-7);
+    assert.ok(
+      Math.abs(release("spring", A, 1, 1, 96) - A) <
+        Math.abs(release("spring", A, 1, 1, 48) - A),
+    );
+  }
+});
+test("propagation, weighted transformed fits, rank guard and grouped validation", () => {
+  const d = [0, 1, 2, 3, 4].map((x) => ({
+    x,
+    z: 1,
+    y: 2 * x + 1,
+    sigma: 2,
+    precision: false,
+  }));
+  const f = fit("Linear", d)!;
+  near(f.se({ x: 2, z: 1 }), 2 / Math.sqrt(5));
+  near(f.se({ x: 7, z: 1 }), 2 * Math.sqrt(0.2 + 25 / 10));
+  near(fit("Fit terms", d, "y ~ 1, x")!.se({ x: 2, z: 1 }), 2 / Math.sqrt(5));
+  for (const resp of ["1/y", "log(y)", "y^2"]) {
+    const g = (y: number) =>
+      resp === "1/y" ? 1 / y : resp === "log(y)" ? Math.exp(y) : Math.sqrt(y);
+    near(
+      fit(
+        "Fit terms",
+        d.map((p) => ({ ...p, y: g(p.y) })),
+        resp + " ~ 1, x",
+      )!.predict({ x: 2, z: 4 }),
+      g(5),
+    );
+  }
+  assert.equal(fit("Fit terms", d, "y ~ 1,z"), null);
+  assert.equal(fit("Fit terms", d, "y ~ log(x)"), null);
+  assert.equal(validation("Linear", [d[0], d[1], d[0], d[1]]), null);
+  near(validation("Linear", d)!, 0);
+  assert.ok(quality(fit("Custom", d, "999")!, d) < 0.01);
+  assert.equal(quality(f, d), 1);
+  assert.equal(quality(fit("Linear", d.slice(0, 2))!, d.slice(0, 2)), 0.5);
+});
+test("screen freezes fit uncertainty, rejects straw rivals and honors revised B", () => {
+  let l = init(3, "locked", 1);
+  for (const x of [1, 2, 3, 4]) l = sample({ ...l, x });
+  l = sample(
+    { ...l, x: 5 },
+    {
+      a: 1,
+      b: 900,
+      fa: "1",
+      fb: "900",
+      claim: "test",
+      plan: "test",
+      preferred: "A",
+      seA: 1,
+      seB: 0,
+      qualityA: 1,
+      qualityB: 0,
+      index: 4,
+    },
+  );
+  l = {
+    ...l,
+    conclusion: "Favor A",
+    revised: "B",
+    widths: ["1", "2", "3"],
+    forecasts: ["1", "2", "3"],
+    locked: true,
+  };
+  assert.equal(revisedModel(l), "B");
+  assert.equal(sample(l), l);
+  assert.equal(calibrate(l), l);
+  assert.equal(verdict(l).best, "Favor A");
+  assert.equal(assess(l).rows[3][1], 7);
+  assert.match(assess(l).rows[2][3], /Model B/);
+  const good = { ...l, trial: { ...l.trial!, qualityB: 1 } };
+  assert.equal(assess(good).rows[3][1], 15);
+  const old = {
+    ...l,
+    edition: undefined,
+    revised: undefined,
+    trial: {
+      ...l.trial!,
+      seA: undefined,
+      seB: undefined,
+      qualityA: undefined,
+      qualityB: undefined,
+    },
+  };
+  assert.equal(verdict(old).best, "Neither");
+  assert.equal(revisedModel(old), "A");
+});
+test("range-based uncertainty is not a continuous readout of the hidden law", () => {
+  const data = Array.from({ length: 90 }, (_, j) =>
+    measure(0, "test", { x: 1 + j / 10, z: 1 }, j, 1, false, true),
+  );
+  assert.ok(new Set(data.map((p) => p.sigma)).size < 12);
+  assert.equal(new Set(data.map((p) => p.y)).size, 90);
+  assert.ok(domain(7, -0.1) && domain(7, 1.2) && domain(8, -0.1));
+  assert.equal(domain(3, -0.2), "");
+});

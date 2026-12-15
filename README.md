@@ -1,6 +1,6 @@
 # The Unknown Universe
 
-[Open the game](https://ph7klw76.github.io/physcis_game/) · [Instructor guide](docs/teaching.md) · [Model specifications and references — spoilers](docs/physics.md)
+[Open the game](https://ph7klw76.github.io/physcis_game/) · [Student walkthrough and changes](docs/student-review.md) · [Instructor guide](docs/teaching.md) · [Model specifications and references — spoilers](docs/physics.md)
 
 An undergraduate investigation game for one learner per browser profile. Choose any of ten worlds. Adjust two inputs, measure a synthetic response with a limited budget, propose a mathematical model and a rival, commit a discriminating experiment, then revise the explanation and submit three blind predictions. The in-browser AI competes on the same evidence.
 
@@ -27,7 +27,8 @@ The Playwright suite launches its own production preview at 127.0.0.1:4279. Set 
 ## Design
 
 - src/physics.ts defines calibrated domains, units, deterministic law constants, measurement streams and off-grid validation cases.
-- src/analysis.ts implements regression, a restricted mathematical expression parser, blind evaluation, evidence scoring and the cross-validated opponent.
+- src/inquiry.ts and src/Research.tsx connect each mission to actual readings, show fit diagnostics and explain the law after submission.
+- src/analysis.ts implements regression, a restricted mathematical expression parser, blind evaluation, evidence scoring and the cross-validated opponent. New investigations use grouped validation and range-based noise.
 - src/Stage.tsx renders schematic apparatus with Three.js and an SVG fallback. src/Plot.tsx draws fitted slices, samples and error bars. All observations and residuals have tabular equivalents.
 - src/Lab.tsx manages test commitments, revisions, data and report downloads. src/main.tsx and src/home.tsx provide the atlas, tutorial, settings, assignment links and local research records.
 - tests/oracle.py independently calculates reference responses. tests/science.test.ts checks agreement, convergence, physical limits, seeding, budgets and scoring. tests/game.spec.ts plays every lab, tests mobile layouts, keyboard actions, persistence, SVG fallback, downloads and selected axe WCAG A/AA rules. Automated scans are limited to representative states. Screen reader and student evaluations remain separate.
