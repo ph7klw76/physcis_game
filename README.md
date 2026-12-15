@@ -1,0 +1,40 @@
+# The Unknown Universe
+
+[Open the game](https://ph7klw76.github.io/physcis_game/) · [Instructor guide](docs/teaching.md) · [Model specifications and references — spoilers](docs/physics.md)
+
+An undergraduate investigation game for one learner per browser profile. Choose any of ten worlds. Adjust two inputs, measure a synthetic response with a limited budget, propose a mathematical model and a rival, commit a discriminating experiment, then revise the explanation and submit three blind predictions. The in-browser AI competes on the same evidence.
+
+## Local development
+
+Use Node 24, pnpm 11.25.0, Python 3.12 on PATH as python and stable Google Chrome. Python uses only its standard library. Run these from the repository root.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open the printed URL with the path /physcis_game/. For production testing run the following in order.
+
+```sh
+pnpm test
+pnpm build
+pnpm browser
+pnpm preview
+```
+
+The Playwright suite launches its own production preview at 127.0.0.1:4279. Set LIVE_URL to the absolute Pages URL including the trailing slash to exercise the same tests in temporary browser contexts against a published build. The suite uses no learner account. Run the science and browser tests before recording a release with tests/manifest.mjs.
+
+## Design
+
+- src/physics.ts defines calibrated domains, units, deterministic law constants, measurement streams and off-grid validation cases.
+- src/analysis.ts implements regression, a restricted mathematical expression parser, blind evaluation, evidence scoring and the cross-validated opponent.
+- src/Stage.tsx renders schematic apparatus with Three.js and an SVG fallback. src/Plot.tsx draws fitted slices, samples and error bars. All observations and residuals have tabular equivalents.
+- src/Lab.tsx manages test commitments, revisions, data and report downloads. src/main.tsx and src/home.tsx provide the atlas, tutorial, settings, assignment links and local research records.
+- tests/oracle.py independently calculates reference responses. tests/science.test.ts checks agreement, convergence, physical limits, seeding, budgets and scoring. tests/game.spec.ts plays every lab, tests mobile layouts, keyboard actions, persistence, SVG fallback, downloads and selected axe WCAG A/AA rules. Automated scans are limited to representative states. Screen reader and student evaluations remain separate.
+- Artwork was generated for this project with OpenAI image generation. The atlas is a single texture sheet. Scientific schematics are constructed from controls and readings in code. See [third-party notices](public/NOTICE.txt) for the locally bundled fonts, libraries and icons.
+
+## Deployment
+
+The repository Pages source is GitHub Actions. Pull requests run verification. A push to main verifies, builds an artifact with SHA-256 hashes and a revision identifier, deploys to Pages, then checks the public release.json. To revert a release, revert the relevant commit on main and run the same pipeline. Vite's base must match the repository name.
+
+All laws and records are client-side. Nothing is submitted to a grade server. Local records may be lost if a profile is cleared, shared or out of storage. Use one tab at a time and export reports. This is a formative teaching tool. It does not provide exam security, validated intelligence measurement or automated evaluation of written originality.
