@@ -61,6 +61,13 @@ const locationIndex = () =>
 function ScreeningRoom() {
   const [index, select] = useState(locationIndex);
   const [continuous, queue] = useState(false);
+  const [sequence, setSequence] = useState("all");
+  const settings = useRef<{
+    volume: number;
+    muted: boolean;
+    rate: number;
+    captions?: TextTrackMode;
+  } | null>(null);
   const [failure, fail] = useState(false);
   const [requested, request] = useState(false);
   const [blocked, block] = useState(false);
@@ -69,6 +76,14 @@ function ScreeningRoom() {
   const playlist = useRef<HTMLElement>(null);
   const clip = list[index];
   const { i, id, variant } = clip;
+  const included = (k: number) =>
+    !continuous ||
+    sequence === "all" ||
+    list[k].variant === 0 ||
+    (sequence === "story" && list[k].variant === 2);
+  const following = list.findIndex((_, k) => k > index && included(k));
+  let preceding = index - 1;
+  while (preceding >= 0 && !included(preceding)) preceding--;
   const episode = films[i];
   const kind = i ? labels[variant] : "Prologue";
   const title = kind + " · " + clip.title;
@@ -108,6 +123,17 @@ function ScreeningRoom() {
       v.parentElement?.scrollIntoView({ block: "nearest" });
     }
     let active = true;
+    // Retain this viewer's volume, captions and speed through cuts, including
+    // automatic advances. These choices stay in memory only.
+    const saved = settings.current;
+    if (saved) {
+      v.muted = saved.muted;
+      v.volume = saved.volume;
+      v.defaultPlaybackRate = saved.rate;
+      v.playbackRate = saved.rate;
+      if (v.textTracks[0] && saved.captions)
+        v.textTracks[0].mode = saved.captions;
+    }
     if (requested)
       void v.play().catch((err: unknown) => {
         if (
@@ -119,6 +145,12 @@ function ScreeningRoom() {
       });
     return () => {
       active = false;
+      settings.current = {
+        volume: v.volume,
+        muted: v.muted,
+        rate: v.playbackRate,
+        captions: v.textTracks[0]?.mode,
+      };
       v.pause();
       v.removeAttribute("src");
       v.load();
@@ -215,7 +247,7 @@ function ScreeningRoom() {
             }}
             onPlay={() => block(false)}
             onEnded={() => {
-              if (continuous && index + 1 < list.length) open(index + 1, true);
+              if (continuous && following !== -1) open(following, true);
               else queue(false);
             }}
           />
@@ -240,16 +272,16 @@ function ScreeningRoom() {
             <button
               aria-label="Previous film"
               title="Previous film"
-              disabled={!index}
-              onClick={() => open(index - 1)}
+              disabled={preceding === -1}
+              onClick={() => open(preceding)}
             >
               <ChevronLeft />
             </button>
             <button
               aria-label="Next film"
               title="Next film"
-              disabled={index + 1 === list.length}
-              onClick={() => open(index + 1)}
+              disabled={following === -1}
+              onClick={() => open(following)}
             >
               <ChevronRight />
             </button>
@@ -261,6 +293,17 @@ function ScreeningRoom() {
               />{" "}
               Play next automatically
             </label>
+            {continuous && (
+              <select
+                aria-label="Play order"
+                value={sequence}
+                onChange={(e) => setSequence(e.target.value)}
+              >
+                <option value="all">All 31 films</option>
+                <option value="story">Story · skip holds</option>
+                <option value="lessons">Opening &amp; briefings</option>
+              </select>
+            )}
             <div className="downloads">
               <a download href={filmUrl(id, "mp4")}>
                 <Download />

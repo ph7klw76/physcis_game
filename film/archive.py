@@ -78,7 +78,9 @@ Cleared for the two possible consequences. Use the CC control for English
 captions. There is a transcript under every film. In the briefings, choose
 a chapter time to jump directly to the experiment or orders.
 
-Play next automatically continues through both branches of every story.
+Play next automatically offers three viewing orders. All 31 films plays
+both endings. Story follows the rescue and skips the unsuccessful attempts.
+Opening & briefings leaves out the outcomes.
 The collection includes spoilers. It works without an internet connection.
 Back to game opens the online labs, which are separate from this player.
 No grades or student accounts are stored in this edition.

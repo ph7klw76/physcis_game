@@ -159,3 +159,43 @@ test("Every screening room link selects the right print, poster, transcript and 
   await page.getByRole("link", { name: "Back to game" }).click();
   await expect(page.locator(".card")).toHaveCount(10);
 });
+
+test("Continuous screening follows the chosen story and keeps the viewer's controls", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("./screening.html#last-light-01");
+  const v = page.locator("video");
+  const order = page.getByRole("combobox", { name: "Play order" });
+  await expect(order).toHaveCount(0);
+  await page.getByLabel("Play next automatically").check();
+  await order.selectOption("story");
+  await v.evaluate(async (video: HTMLVideoElement) => {
+    video.muted = true;
+    video.volume = 0.4;
+    video.playbackRate = 1.5;
+    await video.play();
+    video.textTracks[0].mode = "disabled";
+    video.currentTime = video.duration - 0.75;
+  });
+  await expect(page).toHaveURL(/#end-01-clear$/, { timeout: 20000 });
+  await expect(v).toHaveJSProperty("paused", false);
+  await v.evaluate((video: HTMLVideoElement) => video.pause());
+  await expect(v).toHaveJSProperty("muted", true);
+  await expect(v).toHaveJSProperty("volume", 0.4);
+  await expect(v).toHaveJSProperty("playbackRate", 1.5);
+  expect(
+    await v.evaluate((video: HTMLVideoElement) => video.textTracks[0].mode),
+  ).toBe("disabled");
+  await page.getByRole("button", { name: "Previous film" }).click();
+  await expect(page).toHaveURL(/#last-light-01$/);
+  await order.selectOption("lessons");
+  await page.getByRole("button", { name: "Next film" }).click();
+  await expect(page).toHaveURL(/#last-light-02$/);
+  await expect(v).toHaveJSProperty("muted", true);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    ),
+  ).toBeLessThanOrEqual(1);
+});
