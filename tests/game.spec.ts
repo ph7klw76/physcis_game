@@ -47,6 +47,9 @@ test("atlas navigation, keyboard, filters, resources and storage", async ({
   );
   await page.locator("dialog").getByText("Instructor resources").click();
   await expect(page.getByLabel("Assignment link")).toHaveValue(/mode=Standard/);
+  await expect(
+    page.getByRole("link", { name: /screening room for Universe 01/ }),
+  ).toHaveAttribute("href", "./screening.html#last-light-01");
   await page.keyboard.press("Escape");
   await page.getByText("Enter lab").click();
   await page.getByText("Go to lab 02").click();

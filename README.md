@@ -1,16 +1,16 @@
 # The Unknown Universe
 
-[Open the game](https://ph7klw76.github.io/physcis_game/) · [Last Light campaign films](film/README.md) · [Student guide](docs/student-guide.md) · [Quick puzzles, AI opponents and ranks](docs/replay.md) · [First-visit simulation](docs/first-visit.md) · [Student walkthrough and changes](docs/student-review.md) · [Simulated pilot and accessibility review](docs/simulated-pilot.md) · [Instructor guide](docs/teaching.md) · [Model specifications and references — spoilers](docs/physics.md)
+[Open the game](https://ph7klw76.github.io/physcis_game/) · [Screening room with both endings](https://ph7klw76.github.io/physcis_game/screening.html) · [Last Light campaign films](film/README.md) · [Student guide](docs/student-guide.md) · [Quick puzzles, AI opponents and ranks](docs/replay.md) · [First-visit simulation](docs/first-visit.md) · [Student walkthrough and changes](docs/student-review.md) · [Simulated pilot and accessibility review](docs/simulated-pilot.md) · [Instructor guide](docs/teaching.md) · [Model specifications and references — spoilers](docs/physics.md)
 
 An undergraduate investigation game for one learner per browser profile. Choose any of ten worlds. Adjust two inputs, measure a synthetic response with a limited budget, propose a mathematical model and a rival, commit a discriminating experiment, then revise the explanation and submit three blind predictions. The in-browser AI competes on the same evidence.
 
-## Last Light · Director’s cut
+## Last Light · Restored edition
 
 Select **Opening film** for the distress call, or open any universe for its own briefing. The lab opens automatically when the film ends. You can skip, change speed, read the transcript or return to the flight orders. Use the two suggested settings in the lab for a first comparison. Inspect the readings with the graph cursor or its previous and next controls.
 
 Each sealed report plays one of two outcomes. A forecast index of 70 or more and coverage of at least two of the three blind values clear the route. After a hold, use **Try a course correction** for an optional practice prediction. The outcome and the retry leave the grade and access to all ten labs unchanged.
 
-See the [episode guide and production notes](film/README.md) for the eleven films, twenty outcomes, synthetic performances, upscaled footage and independent checks on the scientific displays.
+The [episode guide](film/README.md) lists all eleven films, the twenty possible endings and the independent checks on the scientific displays. The [picture and sound review](film/restoration-review.md) explains how the live-action look was created, which scenes changed and where synthetic performances or upscaled imagery can still show limitations.
 
 ## Local development
 

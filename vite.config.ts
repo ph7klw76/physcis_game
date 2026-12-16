@@ -15,5 +15,10 @@ for (const file of readdirSync("public/films").sort()) {
 export default defineConfig({
   define: { __FILM_REVISIONS__: JSON.stringify(versions) },
   base: "/physcis_game/",
-  build: { rollupOptions: { output: { manualChunks: { space: ["three"] } } } },
+  build: {
+    rollupOptions: {
+      input: { game: "index.html", screening: "screening.html" },
+      output: { manualChunks: { space: ["three"] } },
+    },
+  },
 });

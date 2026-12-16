@@ -169,6 +169,19 @@ export function Instructor({ seed }: { seed: string }) {
         intelligence or prevent inspection of client code. Collect downloaded
         reports separately. A returning assignment resumes existing work.
       </p>
+      <h3>Screen the films</h3>
+      <p>
+        The{" "}
+        <a
+          href={"./screening.html#last-light-" + num(id)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          screening room for Universe {num(id)} (new tab)
+        </a>{" "}
+        includes the briefing and both endings. It contains story spoilers. It
+        leaves student progress unchanged.
+      </p>
     </>
   );
 }

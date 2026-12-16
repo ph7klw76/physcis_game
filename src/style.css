@@ -1935,6 +1935,10 @@ summary {
   }
 }
 
+.dialog-body p a {
+  color: var(--cyan);
+  text-underline-offset: 0.15em;
+}
 a.guideLink {
   display: inline-flex;
   align-items: center;

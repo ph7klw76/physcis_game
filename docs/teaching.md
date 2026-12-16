@@ -6,6 +6,12 @@ Students should know dimensional analysis, curves, residuals and the meaning of 
 
 Adaptive starts world 01 with guidance. For new worlds it uses up to three completed lower-numbered worlds on this seed, nearest first. It selects Guided if their mean is below 55 or the nearest predictive index is below 35. Expert requires at least two reports, mean ≥80 and each predictive index ≥65. Otherwise it chooses Standard. These are provisional gameplay thresholds. Guided adds a hint. Levels change noise and credit limits. Choose Standard and a fresh seed for common assessments.
 
+## Using the films in class
+
+The [screening room](https://ph7klw76.github.io/physcis_game/screening.html) includes both endings of every mission. Select a universe and choose **Briefing**, **On hold** or **Cleared**. The address is a link to that clip. Keep the outcome videos for the debrief if students are playing for the first time. You can use captions, open a transcript or download the video and English subtitle track. The library does not open a student's lab.
+
+One discussion prompt is to pause the film just after an instrument reading and ask what the scene suggests, what the instrument measures, and what additional evidence could distinguish competing explanations. The equipment and crew shots illustrate a fictional story. The numerical diagrams use a separate demonstration seed. A successful ending reflects the game's forecast and coverage criteria, which do not by themselves establish scientific validity.
+
 ## Seminar plan
 
 Use 5 minutes for a sketch, 15 minutes to investigate, 10 minutes to challenge a model, 10 minutes for transfer predictions and 10 minutes to exchange critiques. Ask for an exported report and CSV. Compare learners using identical versions, seeds and difficulty. Ask students to justify which data would change their minds.
