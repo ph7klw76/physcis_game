@@ -4,9 +4,17 @@
 
 An undergraduate investigation game for one learner per browser profile. Choose any of ten worlds. Adjust two inputs, measure a synthetic response with a limited budget, propose a mathematical model and a rival, commit a discriminating experiment, then revise the explanation and submit three blind predictions. The in-browser AI competes on the same evidence.
 
+## Last Light · Director’s cut
+
+Select **Opening film** for the distress call, or open any universe for its own briefing. The lab opens automatically when the film ends. You can skip, change speed, read the transcript or return to the flight orders. Use the two suggested settings in the lab for a first comparison. Inspect the readings with the graph cursor or its previous and next controls.
+
+Each sealed report plays one of two outcomes. A forecast index of 70 or more and coverage of at least two of the three blind values clear the route. After a hold, use **Try a course correction** for an optional practice prediction. The outcome and the retry leave the grade and access to all ten labs unchanged.
+
+See the [episode guide and production notes](film/README.md) for the eleven films, twenty outcomes, synthetic performances, upscaled footage and independent checks on the scientific displays.
+
 ## Local development
 
-Use Node 24, pnpm 11.25.0, Python 3.12 on PATH as python and stable Google Chrome. Python uses only its standard library. Run these from the repository root.
+Use Node 24, pnpm 11.25.0, Python 3.12 on PATH as python and stable Google Chrome. The game tests use only the Python standard library. Rebuilding the optional movie masters requires the additional production dependencies in the episode guide. Run these from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile
