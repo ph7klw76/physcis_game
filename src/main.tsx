@@ -89,7 +89,9 @@ function App() {
     document.querySelector("main")?.focus({ preventScroll: true });
   }, [page, key]);
   const [episode, selectEpisode] = useState(0);
+  const [mission, setMission] = useState(false);
   const watch = (n: number) => {
+    setMission(false);
     selectEpisode(n);
     show("Last Light");
   };
@@ -105,6 +107,11 @@ function App() {
   const enter = (j: number) => {
     select(j);
     navigate("Lab");
+  };
+  const startMission = (j: number) => {
+    selectEpisode(j + 1);
+    setMission(true);
+    show("Last Light");
   };
   const set = (patch: Partial<Lab>) =>
     save({ ...store, history: { ...history, [key]: { ...l, ...patch } } });
@@ -180,7 +187,8 @@ function App() {
                 play={() => play(standalone ?? start(i, seed, false))}
               />
             }
-            enter={enter}
+            enter={startMission}
+            report={enter}
             brief={() => open("Mission brief")}
             labs={worlds.map((_, j) => history[id(seed, j)])}
           />
@@ -199,7 +207,7 @@ function App() {
               later: () => record(linked ?? start(i, seed, true)),
             }}
             back={() => navigate("Universes")}
-            advance={() => enter(i + 1)}
+            advance={() => startMission(i + 1)}
             again={() => {
               save({ ...store, seed: newSeed() });
             }}
@@ -227,10 +235,17 @@ function App() {
         </button>
       </footer>
       {modal && (
-        <Modal key={modal} title={modal} close={() => show("")}>
+        <Modal
+          key={modal}
+          title={modal}
+          close={() =>
+            modal === "Last Light" && mission ? enter(episode - 1) : show("")
+          }
+        >
           {modal === "Last Light" ? (
             <Campaign
               key={episode}
+              mission={mission}
               episode={episode}
               play={watch}
               enter={enter}
@@ -251,7 +266,14 @@ function App() {
               <FilmLink episode={i + 1} play={watch} />
               <Brief l={l} />
               <div className="actions">
-                <button className="primary" onClick={() => enter(i)}>
+                <button
+                  className="primary"
+                  onClick={() =>
+                    page === "Universes" && !l.final
+                      ? startMission(i)
+                      : enter(i)
+                  }
+                >
                   {l.final
                     ? "View report"
                     : page === "Lab"

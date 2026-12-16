@@ -63,6 +63,12 @@ def mix(i,e):
    f=rootHz*[8,12,16][k]
    add(t+.10+k*.19,1.4,lambda s:.033*(1-np.exp(-s*110))*np.exp(-s*4)*np.sin(2*np.pi*f*s))
   add(t,1.2,lambda s:.065*np.exp(-s*4)*np.sin(2*np.pi*(38*s+42*(1-np.exp(-s*6)))))
+  # Engine pass, airlock and radio noise. Leave speech frequencies clear.
+  if j in (0,1,5):
+   rumble=sosfilt(butter(2,[38,310],fs=sr,btype='bandpass',output='sos'),rng.normal(size=round(duration*sr)))
+   add(t,duration,lambda s:.14*rumble[:len(s)]*np.exp(-((s-duration*.41)/1.5)**2))
+  if j==0:
+   add(t+.68,.35,lambda s:.018*rng.standard_normal(len(s))*np.sin(np.pi*s/.35)**2)
   for q in np.arange(1,duration-1,.84):
    add(t+q,.36,lambda s:.017*np.exp(-s*13)*np.sin(2*np.pi*(rootHz*2*s+2*np.sin(4*s))))
  mix[-sr:]*=np.linspace(1,0,sr)

@@ -51,6 +51,7 @@ async function visit(i, extended, follow = false) {
     await page.goto(url, { timeout: 45000 });
     const atlas = button(new RegExp("^" + String(i).padStart(2, "0") + " "));
     await atlas.click();
+    await click("Go to lab " + String(i).padStart(2, "0"));
     if (!(await button("Mission brief").count())) throw Error("No mission");
     await click("Mission brief");
     const dialog = page.getByRole("dialog");

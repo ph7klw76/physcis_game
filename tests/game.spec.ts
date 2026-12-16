@@ -48,6 +48,7 @@ test("atlas navigation, keyboard, filters, resources and storage", async ({
   await expect(page.getByLabel("Assignment link")).toHaveValue(/mode=Standard/);
   await page.keyboard.press("Escape");
   await page.getByText("Enter lab").click();
+  await page.getByText("Go to lab 02").click();
   await page.getByLabel("Field notes").fill("Check inertia at rest");
   await page.getByRole("button", { name: "Notebook", exact: true }).click();
   await page.reload();

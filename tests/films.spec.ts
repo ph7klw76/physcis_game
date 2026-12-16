@@ -22,6 +22,10 @@ for (const width of [390, 1280])
         if (i === 1)
           await page.getByRole("button", { name: "Watch briefing 01" }).click();
         if (i >= 2) await menu.selectOption(String(i));
+        if (i > 0)
+          await expect(page.getByLabel("First experiment")).toContainText(
+            worlds[i - 1].y.toLowerCase(),
+          );
         await expect(player).toHaveAttribute("src", "./films/" + f.id + ".mp4");
         await expect
           .poll(() => player.evaluate((v: HTMLVideoElement) => v.readyState), {
@@ -89,3 +93,102 @@ for (const width of [390, 1280])
       await expect(menu).toHaveValue("10");
     },
   );
+
+for (const width of [360, 1280])
+  test(
+    "Atlas launches each matching film from the start at " + width,
+    async ({ page }) => {
+      test.setTimeout(240000);
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("./");
+      const video = page.locator("video");
+      for (const [i, w] of worlds.entries()) {
+        const card = page.locator(".card").nth(i);
+        if (i === 0) await card.press("Enter");
+        else await card.click();
+        await expect(video).toHaveAttribute(
+          "src",
+          "./films/" + films[i + 1].id + ".mp4",
+        );
+        await expect(page.getByLabel("Campaign films")).toHaveValue(
+          String(i + 1),
+        );
+        await expect
+          .poll(
+            () =>
+              video.evaluate(
+                (v: HTMLVideoElement) => !v.paused && v.currentTime > 0.12,
+              ),
+            { timeout: 30000 },
+          )
+          .toBe(true);
+        expect(
+          await video.evaluate((v: HTMLVideoElement) => v.currentTime),
+        ).toBeLessThan(4);
+        if (i === 0 || i === 9) {
+          await video.evaluate((v: HTMLVideoElement) => {
+            v.currentTime = v.duration - 0.6;
+          });
+        } else if (i % 2) await page.keyboard.press("Escape");
+        else await page.getByRole("button", { name: /Go to lab/ }).click();
+        await expect(video).toHaveCount(0, { timeout: 30000 });
+        await expect(page.locator("h1")).toHaveText(w.title);
+        await page
+          .locator(".toolbar")
+          .getByText("Universes", { exact: true })
+          .click();
+      }
+      await page.locator(".card").first().click();
+      await expect
+        .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime), {
+          timeout: 30000,
+        })
+        .toBeGreaterThan(0.1);
+      expect(
+        await video.evaluate((v: HTMLVideoElement) => v.currentTime),
+      ).toBeLessThan(4);
+      await page.getByRole("button", { name: "Next film" }).click();
+      await expect(page.getByLabel("Campaign films")).toHaveValue("2");
+      await page.getByRole("button", { name: "Go to lab 02" }).click();
+      await expect(page.locator("h1")).toHaveText(worlds[1].title);
+    },
+  );
+
+test("Muted playback fallback and inaccessible film never lock the lab", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (!this.muted)
+        return Promise.reject(
+          new DOMException("Gesture required", "NotAllowedError"),
+        );
+      return play.call(this);
+    };
+  });
+  await page.goto("./");
+  await page.locator(".card").first().click();
+  const video = page.locator("video");
+  await expect
+    .poll(
+      () =>
+        video.evaluate((v: HTMLVideoElement) => v.muted && v.currentTime > 0.1),
+      {
+        timeout: 30000,
+      },
+    )
+    .toBe(true);
+  await page.getByRole("button", { name: "Turn sound on" }).click();
+  await expect(video).toHaveJSProperty("muted", false);
+  await page.keyboard.press("Escape");
+  await page
+    .locator(".toolbar")
+    .getByText("Universes", { exact: true })
+    .click();
+  await page.route("**/films/*.mp4", (r) => r.abort());
+  await page.locator(".card").nth(1).click();
+  await expect(page.getByRole("alert")).toContainText("Playback failed");
+  await page.getByRole("button", { name: "Go to lab 02" }).click();
+  await expect(page.locator("h1")).toHaveText(worlds[1].title);
+});

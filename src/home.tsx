@@ -216,12 +216,14 @@ export function Atlas({
   i,
   select,
   enter,
+  report,
   brief,
   labs,
 }: {
   i: number;
   select: (n: number) => void;
   enter: (n: number) => void;
+  report: (n: number) => void;
   brief: () => void;
   labs: (Lab | undefined)[];
   watch: (n: number) => void;
@@ -247,7 +249,10 @@ export function Atlas({
           <h1 className={w.title.length > 17 ? "long" : ""}>{w.title}</h1>
           <p>{w.description}</p>
           <div className="actions">
-            <button className="primary" onClick={() => enter(i)}>
+            <button
+              className="primary"
+              onClick={() => (s?.final ? report(i) : enter(i))}
+            >
               {s?.final ? "View report" : s ? "Resume lab" : "Enter lab"}
               <ArrowRight />
             </button>
@@ -323,6 +328,8 @@ export function Atlas({
           filter !== "All levels" && difficulty(j) !== filter ? null : (
             <button
               className={"card " + (j === i ? "selected" : "")}
+              aria-haspopup="dialog"
+              title={"Play briefing " + num(j) + " and enter lab"}
               key={j}
               onClick={() => enter(j)}
             >

@@ -101,6 +101,7 @@ test("Optional sound, unsuccessful round, fresh seed and independent saving", as
   await expect(page.getByRole("status")).toContainText("target was");
   await btn(page, "Finish").click();
   await btn(page, "Enter lab").click();
+  await btn(page, "Go to lab 01").click();
   await expect(page.locator(".credits")).toContainText("18 / 18");
   await expect(page.getByText("Seed · ORION-42")).toBeVisible();
 });

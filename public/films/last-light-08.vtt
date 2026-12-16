@@ -8,41 +8,40 @@ particles from our
 test beam reached the other side. Can we
 send a message?
 
-00:00:09.333 --> 00:00:12.354
-[Control] We only need a thin stream to
-reach the receiver.
+00:00:09.333 --> 00:00:12.798
+[Control] Lena is waiting for our reply.
+To reach her receiver,
 
-00:00:12.354 --> 00:00:15.979
-Your job is to predict what fraction of
-the beam gets through.
+00:00:12.798 --> 00:00:15.744
+we need to know what fraction of the beam
+gets through.
 
-00:00:16.833 --> 00:00:18.790
+00:00:16.600 --> 00:00:18.556
 [Control] Hold the beam energy fixed.
 
-00:00:18.790 --> 00:00:23.413
+00:00:18.556 --> 00:00:23.180
 Increase the barrier width in equal steps.
 Track the transmission fraction.
 
-00:00:24.267 --> 00:00:27.064
+00:00:24.033 --> 00:00:26.831
 [Control] Compare the ratios between
 successive readings.
 
-00:00:27.064 --> 00:00:30.794
+00:00:26.831 --> 00:00:30.561
 Near zero, measurement noise can overwhelm
 a ratio.
 
-00:00:31.633 --> 00:00:35.306
+00:00:31.400 --> 00:00:35.073
 [Control] Change the energy and challenge
 your model at another width.
 
-00:00:35.306 --> 00:00:39.279
+00:00:35.073 --> 00:00:39.045
 Remember, a true probability must stay
 between zero and one.
 
-00:00:40.133 --> 00:00:42.795
-[Control] Send the forecast. If Meridian
-answers,
+00:00:39.900 --> 00:00:43.338
+[Control] Forecast three transmission
+fractions. If she hears us,
 
-00:00:42.795 --> 00:00:46.224
-we'll have to wake the array that powers
-its return beacon.
+00:00:43.338 --> 00:00:45.435
+she'll switch on the return beacon.
