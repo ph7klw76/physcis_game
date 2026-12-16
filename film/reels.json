@@ -41,7 +41,6 @@
   "cam-160": {"shot": 160, "width": 960, "height": 544, "frames": 89, "seed": 909035, "steps": 7, "power": 0.87, "shift": 6.2},
   "cam-161": {"shot": 161, "width": 960, "height": 544, "frames": 85, "seed": 909136, "steps": 7, "power": 0.87, "shift": 6.2},
   "cam-162": {"shot": 162, "width": 960, "height": 544, "frames": 85, "seed": 909237, "steps": 7, "power": 0.87, "shift": 6.2},
-  "cam-163": {"shot": 163, "width": 960, "height": 544, "frames": 81, "seed": 909338, "steps": 7, "power": 0.87, "shift": 6.2},
   "cam-164": {"shot": 164, "width": 960, "height": 544, "frames": 89, "seed": 909439, "steps": 7, "power": 0.87, "shift": 6.2},
   "cam-165": {"shot": 165, "width": 960, "height": 544, "frames": 85, "seed": 909540, "steps": 7, "power": 0.87, "shift": 6.2},
   "cam-166": {"shot": 166, "width": 960, "height": 544, "frames": 89, "seed": 909641, "steps": 7, "power": 0.87, "shift": 6.2},
@@ -184,5 +183,6 @@
   "again-170": {"shot": 170, "width": 960, "height": 544, "frames": 93, "seed": 197627, "steps": 7, "power": 0.87, "shift": 6.2},
   "again-075": {"shot": 75, "width": 1280, "height": 736, "frames": 61, "seed": 340176, "steps": 8, "power": 0.87, "shift": 6.2},
   "again-064": {"shot": 64, "width": 960, "height": 544, "frames": 97, "seed": 644051, "steps": 7, "power": 0.87, "shift": 6.2},
+  "again-163": {"shot": 163, "width": 960, "height": 544, "frames": 89, "seed": 831654, "steps": 7, "power": 0.87, "shift": 6.2},
   "pilot-051": {"shot": 51, "width": 960, "height": 544, "frames": 69, "seed": 780075, "steps": 6, "power": 1, "shift": 8}
 }

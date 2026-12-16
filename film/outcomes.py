@@ -14,6 +14,7 @@ from scipy.io import wavfile
 from edit_list import ending, studio
 from audio_clock import normalize
 from recordings import recording
+from showers import Shower
 from captions import captions
 from soundtrack import consequence, SR
 
@@ -80,6 +81,13 @@ def picture(key, edit):
             "x264-params": "colorprim=bt709:transfer=bt709:colormatrix=bt709:range=tv:keyint=36:vbv-maxrate=5300:vbv-bufsize=8000",
         }
         for shot in edit:
+            shower = None
+            if shot.source in (72, 73):
+                shower = Shower(shot)
+                with av.open(str(shot.path)) as raw:
+                    shower.prepare(
+                        f.to_ndarray(format="rgb24") for f in raw.decode(video=0)
+                    )
             with av.open(str(shot.path)) as take:
                 s = take.streams.video[0]
                 assert (s.width, s.height, s.average_rate, s.frames) == (
@@ -89,6 +97,9 @@ def picture(key, edit):
                     shot.frames,
                 )
                 for k, src in enumerate(take.decode(video=0)):
+                    if shower:
+                        pixels = shower.apply(src.to_ndarray(format="rgb24"), k)
+                        src = av.VideoFrame.from_ndarray(pixels, format="rgb24")
                     frame = src.reformat(
                         format="yuv420p",
                         src_colorspace="ITU601",

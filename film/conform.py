@@ -49,8 +49,11 @@ def restore():
     return net
 
 
-def rgb(frame):
-    x = torch.from_numpy(frame.to_ndarray(format="rgb24"))
+def rgb(frame, repair=None):
+    pixels = frame.to_ndarray(format="rgb24")
+    if repair:
+        pixels = repair(pixels)
+    x = torch.from_numpy(pixels)
     return (
         x.to("cuda", non_blocking=True)
         .permute(2, 0, 1)[None]
@@ -71,10 +74,12 @@ def stamp(v):
     )
 
 
-def inbetweens(movie, times, rife, omit=()):
+def inbetweens(movie, times, rife, omit=(), repair=None):
     def prepare(frame):
         return F.pad(
-            rgb(frame), (0, -frame.width % 64, 0, -frame.height % 64), mode="replicate"
+            rgb(frame, repair),
+            (0, -frame.width % 64, 0, -frame.height % 64),
+            mode="replicate",
         )
 
     stream = movie.streams.video[0].cctx
@@ -171,7 +176,12 @@ def encode(
             "threads": "4",
             "x264-params": "keyint=30",
         }
-        for n, pic in enumerate(inbetweens(movie, times, rife, omit)):
+        repair = None
+        if treatment == "steady-panel":
+            from indicators import Indicators
+
+            repair = Indicators()
+        for n, pic in enumerate(inbetweens(movie, times, rife, omit, repair)):
             if proof and n == 2:
                 from PIL import Image
 
@@ -266,10 +276,15 @@ weather = {3, 18, 27, 59, 72, 73, 74, 75, 118, 148, 149}
 # Exact source in/out marks recorded in 24p camera frames, inclusive.
 # Positive frame positions are 0-based. -1 denotes the final source frame.
 marks = {
+    167: (2, 69),
+    165: (26, 83),
+    166: (2, 69),
+    164: (23, 65),
+    170: (5, 91),
     61: (1, 62),
     116: (2, 69),
     81: (2, 53),
-    73: (5, 66),
+    73: (8, 66),
     62: (7, 71),
     156: (1, 82),
     53: (1, 64),
@@ -290,6 +305,18 @@ marks = {
 
 # Single-exposure defects identified in consecutive frames, not edit cuts.
 reject = {
+    167: [35],  # Cyan reflection on the mounting bracket.
+    168: [32],  # Brief light at lower left.
+    166: [48],  # A bright streak on the outer edge of the prism bench.
+    55: [
+        30,
+        31,
+        38,
+        39,
+        40,
+        41,
+    ],  # A stray colored reflection next to the dark detector.
+    73: [17, 22, 24, 26],  # Low sun breaks through, abruptly bending the rain at 17.
     156: [56, 57],  # Isolated patch of cyan just above the hair.
     158: [30, 31, 32],  # Brief intruding edge below the foreground chin.
     170: [
@@ -358,6 +385,8 @@ def expose(shot, rife, net):
         if window:
             info["window"] = window
         treatment = {
+            "take-10-6": "steady-panel",
+            "take-00-0": "steady-panel",
             151: "three-notes",
             43: "single-pulse",
             56: "passengers",

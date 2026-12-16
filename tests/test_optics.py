@@ -1,0 +1,74 @@
+"""Regression tests for the optional editing environment. No GPU required."""
+
+import sys
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+import cv2
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "film"))
+from indicators import Indicators
+from motion_review import measure
+from showers import Shower
+
+
+class OpticalChecks(unittest.TestCase):
+    def test_color_change_without_brightness_change(self):
+        base = np.full((126, 224, 3), [85, 128, 128], np.uint8)
+        pop = base.copy()
+        pop[45:56, 100:109, 1:] = [188, 48]
+        impulse = measure(base, pop, base)
+        self.assertEqual(impulse["patch"], 0)
+        self.assertEqual(impulse["pulse"], 0)
+        self.assertAlmostEqual(impulse["color"], 100, delta=0.1)
+        x, y = impulse["color_xy"]
+        self.assertTrue(100 <= x < 109 and 45 <= y < 56)
+        self.assertEqual(measure(base, pop, pop)["color"], 0)
+
+    def test_luma_is_separate_from_color(self):
+        first = np.full((126, 224, 3), [85, 128, 128], np.uint8)
+        dark = first.copy()
+        dark[23:44, 61:80, 0] -= 23
+        result = measure(first, dark, first)
+        self.assertGreater(result["patch"], 20)
+        self.assertEqual(result["color"], 0)
+
+    def test_panel_tracks_housing_and_excludes_actor(self):
+        rng = np.random.default_rng(31)
+        reference = rng.integers(30, 135, (608, 1088, 3), np.uint8)
+        reference = cv2.GaussianBlur(reference, (5, 5), 1)
+        reference[390:410, 105:145] = [12, 240, 125]
+        clean = np.roll(reference, (4, -6), (0, 1))
+        bad = clean.copy()
+        bad[394:414, 99:139] = [250, 13, 41]
+        bad[:, 250:] = 148
+        lamps = Indicators()
+        lamps(reference)
+        np.testing.assert_allclose(lamps.track(bad), [4, -6], atol=0.15)
+        fixed = lamps(bad.copy())
+        np.testing.assert_allclose(
+            fixed[396:411, 101:137], [12, 240, 125] * np.ones((15, 36, 3)), atol=1
+        )
+        np.testing.assert_array_equal(fixed[:, 218:], bad[:, 218:])
+
+    def test_shower_motion_extents_and_repeatability(self):
+        for source in [72, 73]:
+            with self.subTest(source=source):
+                shot = SimpleNamespace(source=source)
+                shower = Shower(shot)
+                a = shower.rain(19)
+                self.assertTrue(np.isfinite(a).all())
+                self.assertGreater(np.mean(np.abs(a - shower.rain(20))), 0.02)
+                np.testing.assert_array_equal(a, Shower(shot).rain(19))
+                # Foreground faces and clothing stay clear.
+                for n in [0, 19, 40]:
+                    matte = shower.matte(n)
+                    self.assertTrue(np.all((0 <= matte) & (matte <= 1)))
+                    self.assertEqual(matte[:, 815:].max(), 0)
+                    self.assertEqual(matte[665:, 745:].max(), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -2,7 +2,7 @@
 
 Compare three consecutive exposures in a single take. Flow from the middle
 frame into each neighbor compensates for a moving camera and subjects. Seek
-regions brighter (or darker) than *both* registered neighbors. A passing glint,
+regions with a brightness or color excursion from *both* neighbors. A passing glint,
 rain, a blink or a real light cue can also give a large response. Inspect the
 three pictures and the marked crop before changing anything in the edit.
 """
@@ -15,7 +15,6 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-
 from edit_list import shots, studio
 
 Y, X = np.mgrid[:126, :224].astype(np.float32)
@@ -23,8 +22,12 @@ cv2.setNumThreads(1)
 
 
 def measure(before, center, after):
+    luma = np.ascontiguousarray(center[:, :, 0])
+
     def project(image):
-        v = cv2.calcOpticalFlowFarneback(center, image, None, 0.5, 2, 13, 2, 5, 1.2, 0)
+        v = cv2.calcOpticalFlowFarneback(
+            luma, image[:, :, 0], None, 0.5, 2, 13, 2, 5, 1.2, 0
+        )
         warped = cv2.remap(
             image,
             X + v[:, :, 0],
@@ -38,16 +41,24 @@ def measure(before, center, after):
     right, v = project(after)
     # Positive product means both changes point in the same direction.
     # Exclude unstable flow at the edge. Report the strongest 9x9 area.
-    impulse = np.sqrt(np.maximum(left * right, 0))[5:-5, 5:-5]
+    signals = left[5:-5, 5:-5] * right[5:-5, 5:-5]
+    impulse = np.sqrt(np.maximum(signals[:, :, 0], 0))
+    # The two chroma differences must point in the same direction in
+    # (Cr, Cb). A red/green switch can have little change in luma.
+    chroma = np.sqrt(np.maximum(signals[:, :, 1] + signals[:, :, 2], 0))
+    color = cv2.boxFilter(chroma, -1, (7, 7))
+    cy, cx = np.unravel_index(color.argmax(), color.shape)
     box = cv2.boxFilter(impulse, -1, (9, 9))
     y, x = np.unravel_index(box.argmax(), box.shape)
-    return dict(
-        patch=round(float(box.max()), 2),
-        xy=[int(x + 5), int(y + 5)],
-        pulse=round(float(np.mean(impulse > 14) * 100), 4),
-        jump=round(float(np.linalg.norm(u + v, axis=2).mean()), 3),
-        level=round(float(center.mean()), 3),
-    )
+    return {
+        "patch": round(float(box.max()), 2),
+        "color": round(float(color.max()), 2),
+        "color_xy": [int(cx + 5), int(cy + 5)],
+        "xy": [int(x + 5), int(y + 5)],
+        "pulse": round(float(np.mean(impulse > 14) * 100), 4),
+        "jump": round(float(np.linalg.norm(u + v, axis=2).mean()), 3),
+        "level": round(float(luma.mean()), 3),
+    }
 
 
 def open_clip(path):
@@ -63,7 +74,7 @@ def inspect(path, out):
         digest = hashlib.file_digest(f, "sha256").hexdigest()
     if cache.is_file():
         saved = json.loads(cache.read_text())
-        if saved["sha256"] == digest:
+        if saved["sha256"] == digest and "color" in saved["stats"][0]:
             return saved
     cap = open_clip(path)
     try:
@@ -74,7 +85,7 @@ def inspect(path, out):
             if not ok:
                 raise ValueError((path, i))
             small = cv2.resize(frame, (224, 126), interpolation=cv2.INTER_AREA)
-            c = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+            c = cv2.cvtColor(small, cv2.COLOR_BGR2YCrCb)
             if a is not None:
                 records.append(dict(frame=i - 1, **measure(a, b, c)))
             a, b = b, c
@@ -82,7 +93,7 @@ def inspect(path, out):
         cap.release()
     if not records:
         raise ValueError(path)
-    row = dict(file=path.stem, sha256=digest, stats=records)
+    row = {"file": path.stem, "sha256": digest, "stats": records}
     cache.write_text(json.dumps(row))
     return row
 
@@ -96,7 +107,7 @@ def rank(row, key):
 
 
 def proof(path, mark, label):
-    x, y = mark["xy"]
+    x, y = mark["color_xy" if label == "color" else "xy"]
     cap = open_clip(path)
     try:
         n = mark["frame"]
@@ -127,7 +138,7 @@ def proof(path, mark, label):
         cap.release()
     strip = cv2.hconcat([scene, *row])
     strip = cv2.copyMakeBorder(strip, 0, 24, 0, 0, cv2.BORDER_CONSTANT)
-    desc = f"{path.stem}   {label}    Frames {n - 1}, {n}, {n + 1}    Patch {mark['patch']:.1f}    Area {mark['pulse']:.2f}%    Flow {mark['jump']:.2f}"
+    desc = f"{path.stem}   {label}    Frames {n - 1}, {n}, {n + 1}    Patch {mark['patch']:.1f}    Color {mark['color']:.1f}    Area {mark['pulse']:.2f}%    Flow {mark['jump']:.2f}"
     cv2.putText(strip, desc, (5, 197), 0, 0.48, (245, 245, 245), 1, cv2.LINE_AA)
     return strip
 
@@ -138,7 +149,9 @@ def main():
     p.add_argument("prefixes", nargs="*")
     p.add_argument("--available", action="store_true", help="allow unfinished reels")
     p.add_argument("--count", type=int, default=12, help="pictures per diagnostic")
-    p.add_argument("--metric", choices=["patch", "pulse", "jump", "all"], default="all")
+    p.add_argument(
+        "--metric", choices=["patch", "color", "pulse", "jump", "all"], default="all"
+    )
     args = p.parse_args()
     root = studio / args.stage
     out = studio / "qc" / "transients" / args.stage
@@ -161,7 +174,9 @@ def main():
     print(
         f"{len(data)} of {len(names)} selected takes, {sum(len(r['stats']) for r in data)} interior exposures."
     )
-    for key in ["patch", "pulse", "jump"] if args.metric == "all" else [args.metric]:
+    for key in (
+        ["patch", "color", "pulse", "jump"] if args.metric == "all" else [args.metric]
+    ):
         rows = sorted((rank(row, key) for row in data), reverse=True)
         print(
             key,

@@ -209,7 +209,7 @@ if __name__ == "__main__":
 
 # The names record the take that was selected, regardless of the render order.
 selected = {k: "b" for k in (55, 60, 72, 88)}
-selected.update({64: "again", 75: "again", 170: "again", 116: "again", 74: "again", 81: "again", 69: "again", 50: "again", 51:"pilot", 52: "again"})
+selected.update({163: "again", 64: "again", 75: "again", 170: "again", 116: "again", 74: "again", 81: "again", 69: "again", 50: "again", 51:"pilot", 52: "again"})
 
 
 def roll(k):

@@ -1,0 +1,77 @@
+"""Restore two erratic cockpit indicators in selected shots aboard Dawn.
+
+Track the instrument housing around the lamps, excluding their changing
+light from registration. Only replace the lamps and spill, using the first
+clean exposure of this same take. Nothing on the actor is sampled or changed.
+"""
+
+import numpy as np
+from scipy.ndimage import map_coordinates
+from scipy.signal import correlate
+
+
+def peak(scores):
+    """Subpixel maximum of a local three-point parabola on each axis."""
+    y, x = np.unravel_index(scores.argmax(), scores.shape)
+    if x == 0 or x == scores.shape[1] - 1 or y == 0 or y == scores.shape[0] - 1:
+        raise ValueError("Panel moved beyond the tracking window")
+
+    def offset(a, b, c):
+        return 0.5 * (a - c) / min(-1e-6, a - 2 * b + c)
+
+    return np.array(
+        [y + offset(*scores[y - 1 : y + 2, x]), x + offset(*scores[y, x - 1 : x + 2])]
+    )
+
+
+class Indicators:
+    clean = None
+
+    def setup(self, frame):
+        h, w, _ = frame.shape
+        assert (h, w) == (608, 1088)
+        self.margin = m = 26
+        self.y, self.x = np.mgrid[320:480, 34:218].astype(np.float32)
+        self.patch = np.s_[320:480, 34:218]
+        self.search = np.s_[320 - m : 480 + m, 34 - m : 218 + m]
+        self.clean = frame[self.search].astype(np.float32)
+        self.radius = np.hypot(
+            (self.x - 125) / 69, (self.y - 403 + 0.16 * (self.x - 125)) / 46
+        )
+        # Estimate translation by least squares on the surrounding metal.
+        self.weight = np.clip(4 * (self.radius - 1.05), 0, 1)
+        target = frame[self.patch].mean(2, dtype=np.float32)
+        self.template = target * self.weight
+
+    def track(self, frame):
+        source = frame[self.search].mean(2, dtype=np.float32)
+        score = 2 * correlate(
+            source, self.template, mode="valid", method="fft"
+        ) - correlate(source * source, self.weight, mode="valid", method="fft")
+        return peak(score) - self.margin
+
+    def __call__(self, frame):
+        if self.clean is None:
+            self.setup(frame)
+            return frame
+        dy, dx = self.track(frame)
+        y = self.y - dy
+        x = self.x - dx
+        radius = np.hypot((x - 125) / 82, (y - 403 + 0.16 * (x - 125)) / 58)
+        weight = np.clip((1 - radius) / 0.33, 0, 1)
+        weight = weight**2 * (3 - 2 * weight)
+        # Stay outside the nearer shoulder in the captain's close-up.
+        guard = np.clip((183 - x - 0.68 * (y - 417)) / 17, 0, 1)
+        weight *= guard**2 * (3 - 2 * guard)
+        mask = weight > 0
+        coords = (y[mask] - 320 + self.margin, x[mask] - 34 + self.margin)
+        region = frame[self.patch]
+        for index in range(3):
+            channel = region[..., index]
+            value = map_coordinates(
+                self.clean[..., index], coords, order=1, mode="nearest"
+            )
+            channel[mask] = np.rint(
+                channel[mask] * (1 - weight[mask]) + value * weight[mask]
+            ).astype(np.uint8)
+        return frame
