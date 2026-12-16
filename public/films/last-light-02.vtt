@@ -1,70 +1,81 @@
 WEBVTT
 
-00:00:01.600 --> 00:00:04.008
-[Atlas] I scheduled a simultaneous
-arrival.
+00:00:01.600 --> 00:00:03.955
+[Atlas] I scheduled
+a simultaneous arrival.
 
-00:00:04.008 --> 00:00:09.087
-Scout two is drifting outside the
-corridor. Cancelling automatic thrust.
+00:00:03.955 --> 00:00:06.560
+Scout two is drifting
+outside the corridor.
 
-00:00:11.067 --> 00:00:15.572
-[Elias] We've got the route. Two scouts
-just fired identical engines.
+00:00:06.560 --> 00:00:09.087
+Cancelling automatic thrust.
 
-00:00:15.572 --> 00:00:19.492
-One shot ahead. The faster one barely
-responded.
+00:00:11.067 --> 00:00:15.262
+[Elias] We've got the route.
+Two scouts just fired identical engines.
 
-00:00:20.633 --> 00:00:23.007
-[Lena] If you're hearing this, you found
-our scouts.
+00:00:15.262 --> 00:00:18.427
+One shot ahead.
+The faster one barely responded.
 
-00:00:23.007 --> 00:00:25.677
+00:00:19.567 --> 00:00:23.382
+[Lena] If you're hearing this,
+you found our scouts.
+
+00:00:23.382 --> 00:00:25.887
 I gave them the same engines for a reason.
 
-00:00:27.033 --> 00:00:31.558
-[Mira] The passage is closing. Our pilot
-needs the acceleration at ignition.
+00:00:27.233 --> 00:00:28.869
+[Mira] The passage is closing.
 
-00:00:31.558 --> 00:00:35.385
-We can't infer the full stopping distance
-from one reading.
+00:00:28.869 --> 00:00:32.009
+Our pilot needs
+the acceleration at ignition.
 
-00:00:36.233 --> 00:00:39.877
-[Mira] Apply the same forward force to a
-probe at rest
+00:00:32.009 --> 00:00:35.585
+We can't infer the full stopping
+distance from one reading.
 
-00:00:39.877 --> 00:00:43.870
-and to one already moving fast. Compare
-their initial accelerations.
+00:00:36.433 --> 00:00:39.309
+[Mira] Apply the same forward
+force to a probe at rest
 
-00:00:44.733 --> 00:00:48.004
-[Mira] At one launch speed, change only
-the applied force.
+00:00:39.309 --> 00:00:41.669
+and to one already moving fast.
 
-00:00:48.004 --> 00:00:50.912
-Does the response scale the way you
-expected?
+00:00:41.669 --> 00:00:44.070
+Compare their initial accelerations.
 
-00:00:51.767 --> 00:00:55.908
-[Mira] Test a constant inertia model
-against a speed dependent one.
+00:00:44.933 --> 00:00:48.449
+[Mira] At one launch speed,
+change only the applied force.
 
-00:00:55.908 --> 00:00:58.392
+00:00:48.449 --> 00:00:51.112
+Does the response scale
+the way you expected?
+
+00:00:51.967 --> 00:00:56.102
+[Mira] Test a constant inertia
+model against a speed dependent one.
+
+00:00:56.102 --> 00:00:58.592
 Which observation would change your mind?
 
-00:00:59.533 --> 00:01:02.998
-[Elias] Two identical engines. One had a
-running start.
+00:00:59.733 --> 00:01:03.671
+[Elias] Two identical engines.
+One had a running start.
 
-00:01:02.998 --> 00:01:05.677
+00:01:03.671 --> 00:01:06.373
 That's the only difference I can see.
 
-00:01:07.033 --> 00:01:10.654
-[Mira] Forecast three initial
-accelerations. The first scout is through.
+00:01:07.733 --> 00:01:10.289
+[Mira] Forecast three
+initial accelerations.
 
-00:01:10.654 --> 00:01:14.050
-Something on the other side is slowing it
-down.
+00:01:10.289 --> 00:01:11.929
+The first scout is through.
+
+00:01:11.929 --> 00:01:14.750
+Something on the other
+side is slowing it down.

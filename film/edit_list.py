@@ -144,12 +144,14 @@ def ending(i, branch):
     with wave.open(str(recording(key)), "rb") as f:
         words = f.getnframes() / f.getframerate()
     win = branch == "clear"
-    lead = 1.57 if win and i == 5 else 0.68 if win else 0.54
+    lead = {1: 1.45, 3: 0.48, 5: 1.57}.get(i, 0.68) if win else 0.54
     n = math.ceil((words + lead + 1.03) * 24)
     if not win and i == 1:
         shots = [(48, 40), (155, 43), (60, n - 83)]
     elif win and i == 1:
         shots = [(80, 32), (154, 31), (152, n - 63)]
+    elif win and i == 3:
+        shots = [(82, math.ceil((words + lead) * 24)), (143, 56)]
     elif win and i == 7:
         # We hear Lena over Elias, then see her breathe out in the silence.
         reply = math.ceil((words + lead) * 24)

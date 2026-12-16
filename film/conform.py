@@ -235,6 +235,7 @@ weather = {3, 18, 27, 59, 72, 73, 74, 75, 118, 148, 149}
 # Exact source in/out marks recorded in 24p camera frames, inclusive.
 # Positive frame positions are 0-based. -1 denotes the final source frame.
 marks = {
+    143: (31, 71),
     # Approach, detail, wide. Keep the approach at normal speed, and leave
     # the close view while the red lamp is still firmly on the housing.
     48: (8, 52),

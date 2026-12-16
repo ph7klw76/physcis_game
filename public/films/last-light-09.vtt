@@ -1,72 +1,75 @@
 WEBVTT
 
-00:00:01.600 --> 00:00:04.377
-[Lena] Elias, I saw your pulse! I'm
-lighting the array.
+00:00:01.600 --> 00:00:04.595
+[Lena] Elias, I saw your pulse!
 
-00:00:04.377 --> 00:00:06.448
+00:00:04.595 --> 00:00:08.160
+I'm lighting the array.
 Tell me you can see all forty.
 
-00:00:08.433 --> 00:00:11.632
-[Elias] She heard us. I can count forty
-lights.
+00:00:10.133 --> 00:00:13.061
+[Elias] She heard us.
+I can count forty lights.
 
-00:00:11.632 --> 00:00:14.885
-One for every survivor. Control, why are
-they fading?
+00:00:13.061 --> 00:00:16.773
+One for every survivor.
+Control, why are they fading?
 
-00:00:16.033 --> 00:00:19.888
-[Atlas] Beacon strength unstable. Each
-lamp marks a person.
+00:00:17.933 --> 00:00:21.729
+[Atlas] Beacon strength unstable.
+Each lamp marks a person.
 
-00:00:19.888 --> 00:00:24.087
-The tiny magnets inside the power supply
-are losing alignment.
+00:00:21.729 --> 00:00:25.987
+The tiny magnets inside the power
+supply are losing alignment.
 
-00:00:25.433 --> 00:00:29.051
-[Mira] The beacon depends on many tiny
-spins acting together.
+00:00:27.333 --> 00:00:31.229
+[Mira] The beacon depends on many
+tiny spins acting together.
 
-00:00:29.051 --> 00:00:33.123
+00:00:31.229 --> 00:00:35.023
 We need a range where their average
 alignment changes rapidly.
 
-00:00:33.967 --> 00:00:36.929
-[Mira] Keep a small positive field bias
-fixed.
+00:00:35.867 --> 00:00:38.742
+[Mira] Keep a small
+positive field bias fixed.
 
-00:00:36.929 --> 00:00:40.739
-Measure mean spin at several evenly spaced
-thermal energies.
+00:00:38.742 --> 00:00:42.639
+Measure mean spin at several
+evenly spaced thermal energies.
 
-00:00:41.600 --> 00:00:45.546
-[Mira] Find the steepest drop. Spend
-another reading inside that interval.
+00:00:43.500 --> 00:00:45.115
+[Mira] Find the steepest drop.
 
-00:00:45.546 --> 00:00:48.703
-Then repeat the comparison at a different
-bias.
+00:00:45.115 --> 00:00:47.695
+Spend another reading
+inside that interval.
 
-00:00:49.567 --> 00:00:52.660
+00:00:47.695 --> 00:00:50.603
+Then repeat the comparison
+at a different bias.
+
+00:00:51.467 --> 00:00:54.418
 [Mira] Can you distinguish a smooth
-crossover from a sharp
+crossover from a sharp jump
 
-00:00:52.660 --> 00:00:55.679
-jump with these data? Tell us what remains
-uncertain.
+00:00:54.418 --> 00:00:57.579
+with these data? Tell us
+what remains uncertain.
 
-00:00:56.833 --> 00:01:00.449
-[Elias] Keep the bias steady. Before we
-spend another reading,
+00:00:58.733 --> 00:01:02.796
+[Elias] Keep the bias steady.
+Before we spend another reading,
 
-00:01:00.449 --> 00:01:03.592
-show me the narrowest interval that still
-matters.
+00:01:02.796 --> 00:01:05.933
+show me the narrowest
+interval that still matters.
 
-00:01:04.933 --> 00:01:07.340
-[Mira] Predict mean spin for three new
-settings.
+00:01:07.267 --> 00:01:09.802
+[Mira] Predict mean spin
+for three new settings.
 
-00:01:07.340 --> 00:01:10.778
-If we keep those lights on, Dawn can
-finally dock.
+00:01:09.802 --> 00:01:13.111
+If we keep those lights on,
+Dawn can finally dock.

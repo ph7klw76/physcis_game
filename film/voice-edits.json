@@ -1,0 +1,371 @@
+{
+  "00-0": {
+    "file": "00-0-Ryan-381",
+    "seed": 381,
+    "trims": [
+      [
+        2.31,
+        2.66
+      ],
+      [
+        5.34,
+        6.07
+      ],
+      [
+        7.78,
+        8.13
+      ]
+    ],
+    "tempo": 1.07
+  },
+  "00-6": {
+    "file": "00-6-Sohee-1673",
+    "seed": 1673,
+    "trims": [
+      [
+        2.12,
+        2.79
+      ],
+      [
+        4.76,
+        5.25
+      ],
+      [
+        7.05,
+        7.41
+      ]
+    ],
+    "tempo": 1,
+    "direction": "Quiet, natural American speech, clipped radio message over a failing channel. Very tired but making an effort to speak quickly. Pronounce the name with the stress on the long I.",
+    "pronunciation": "Eli-as, it's Lena... We've sealed the inner doors. I'm turning out the lights. Listen for me."
+  },
+  "00-8": {
+    "file": "00-8-Ryan-7949",
+    "seed": 7949,
+    "trims": [],
+    "tempo": 1
+  },
+  "01-0": {
+    "file": "01-0-Ryan-381",
+    "seed": 381,
+    "trims": [
+      [
+        1.09,
+        1.63
+      ],
+      [
+        5.27,
+        5.55
+      ]
+    ],
+    "tempo": 1.06,
+    "direction": "Realistic dialogue in American English. A rugged man in his early forties, taut and urgent. Low register, restraining his disbelief. He is talking to a friend over a radio. Careful pronunciation.",
+    "pronunciation": "Control... I just watched our beacon vanish beneath the bow. Now we're falling after it."
+  },
+  "01-6": {
+    "file": "01-6-Sohee-7984",
+    "seed": 7984,
+    "trims": [],
+    "tempo": 1
+  },
+  "01-8": {
+    "file": "01-8-Ryan-7986",
+    "seed": 7986,
+    "trims": [],
+    "tempo": 1
+  },
+  "02-0": {
+    "file": "02-0-Ryan-4320",
+    "seed": 4320,
+    "trims": [],
+    "tempo": 1,
+    "direction": "A pilot making a short radio report, speaking clearly in conversational American English. Low husky voice. Trying hard to stay calm. A little pause before his surprise."
+  },
+  "02-6": {
+    "file": "02-6-Sohee-4207",
+    "seed": 4207,
+    "trims": [],
+    "tempo": 1,
+    "direction": "A personal message recorded quickly. Natural American English. Warm, firm and matter-of-fact. Close mic, precise and relaxed."
+  },
+  "02-8": {
+    "file": "02-8-Ryan-8023",
+    "seed": 8023,
+    "trims": [],
+    "tempo": 1
+  },
+  "03-0": {
+    "file": "03-0-Ryan-7761",
+    "seed": 7761,
+    "trims": [],
+    "tempo": 1,
+    "direction": "Natural male American English in a low voice. A flight captain, concerned, speaking clearly and quietly over the radio in short phrases.",
+    "pronunciation": "Enjins off, Control. We're still losing speed. I can see stars through this cloud, but I can feel it pulling us back."
+  },
+  "03-6": {
+    "file": "03-6-Sohee-8058",
+    "seed": 8058,
+    "trims": [],
+    "tempo": 1.045
+  },
+  "03-8": {
+    "file": "03-8-Ryan-4084",
+    "seed": 4084,
+    "trims": [],
+    "tempo": 1,
+    "direction": "A rugged pilot, male, early forties. Talking to a friend in a low voice in natural American English. Restrained, concerned and slightly out of breath."
+  },
+  "04-0": {
+    "file": "04-0-Ryan-4421",
+    "seed": 4421,
+    "trims": [],
+    "tempo": 1,
+    "direction": "A pilot in his early forties talking directly to a friend over radio. Natural American English, speaking quickly but clearly. He is surprised and confused, looking at the relay. Short contrasts on closer and back.",
+    "pronunciation": "I can see the relay. One step closer, and it pushes us away. One step back, and we're falling toward it!"
+  },
+  "04-6": {
+    "file": "04-6-Sohee-8095",
+    "seed": 8095,
+    "trims": [],
+    "tempo": 1
+  },
+  "04-8": {
+    "file": "04-8-Ryan-8097",
+    "seed": 8097,
+    "trims": [],
+    "tempo": 1.06
+  },
+  "05-0": {
+    "file": "05-0-Ryan-5336",
+    "seed": 5336,
+    "trims": [
+      [
+        0.78,
+        1.24
+      ],
+      [
+        2.18,
+        2.62
+      ],
+      [
+        3.94,
+        4.95
+      ],
+      [
+        7.02,
+        7.55
+      ]
+    ],
+    "tempo": 1.07,
+    "direction": "Counting quietly then speaking in a low, emotional voice to a close friend. A tired pilot in his forties, natural American English. He cannot believe that it's her. Careful enunciation."
+  },
+  "05-6": {
+    "file": "05-6-Sohee-5205",
+    "seed": 5205,
+    "trims": [],
+    "tempo": 1,
+    "direction": "A close, very personal message recorded for her brother, natural conversational American English. A woman in her thirties. Low voice, smiling through tears. Speak quietly and conversationally. She is back in her childhood, remembering the fun of her secret code."
+  },
+  "05-8": {
+    "file": "05-8-Ryan-8134",
+    "seed": 8134,
+    "trims": [],
+    "tempo": 1
+  },
+  "06-0": {
+    "file": "06-0-Ryan-8163",
+    "seed": 8163,
+    "trims": [],
+    "tempo": 1.06
+  },
+  "06-6": {
+    "file": "06-6-Sohee-8169",
+    "seed": 8169,
+    "trims": [],
+    "tempo": 1
+  },
+  "06-8": {
+    "file": "06-8-Ryan-8171",
+    "seed": 8171,
+    "trims": [],
+    "tempo": 1
+  },
+  "07-0": {
+    "file": "07-0-Ryan-8200",
+    "seed": 8200,
+    "trims": [],
+    "tempo": 1.04
+  },
+  "07-6": {
+    "file": "07-6-Sohee-7017",
+    "seed": 7017,
+    "trims": [
+      [
+        0.62,
+        0.98
+      ],
+      [
+        2.42,
+        3.13
+      ],
+      [
+        5.9,
+        6.09
+      ]
+    ],
+    "tempo": 1,
+    "direction": "In natural American English. A tired woman in her mid thirties saying a name, she needs to be heard. Anxious and urgent, not crying. She hears something after the word 'is'.",
+    "pronunciation": "Dawn, this is Meridian. The channel is... Elias! Can you hear the end of this sentence?"
+  },
+  "07-8": {
+    "file": "07-8-Ryan-8208",
+    "seed": 8208,
+    "trims": [],
+    "tempo": 1
+  },
+  "08-0": {
+    "file": "08-0-Ryan-8237",
+    "seed": 8237,
+    "trims": [],
+    "tempo": 1
+  },
+  "08-6": {
+    "file": "08-6-Sohee-8243",
+    "seed": 8243,
+    "trims": [],
+    "tempo": 1
+  },
+  "08-8": {
+    "file": "08-8-Ryan-8245",
+    "seed": 8245,
+    "trims": [],
+    "tempo": 1
+  },
+  "09-0": {
+    "file": "09-0-Ryan-9047",
+    "seed": 9047,
+    "trims": [],
+    "tempo": 1,
+    "direction": "A tired rugged man with a low, expressive voice. Natural dialogue in American English. He is excited at first but suddenly becomes worried. A quick conversational pace."
+  },
+  "09-6": {
+    "file": "09-6-Sohee-1673",
+    "seed": 1673,
+    "trims": [],
+    "tempo": 1,
+    "direction": "In natural American English. A tired woman in her mid thirties, intimate, hushed and very relieved. Her voice trembles with a smile. A rush of excitement after the first name.",
+    "pronunciation": "Eli-as! I saw your pulse. I'm lighting the array. Tell me you can see all forty."
+  },
+  "09-8": {
+    "file": "09-8-Ryan-8282",
+    "seed": 8282,
+    "trims": [],
+    "tempo": 1
+  },
+  "10-0": {
+    "file": "10-0-Ryan-8311",
+    "seed": 8311,
+    "trims": [],
+    "tempo": 1
+  },
+  "10-6": {
+    "file": "10-6-Sohee-570",
+    "seed": 570,
+    "trims": [],
+    "tempo": 1,
+    "direction": "In natural American English. A tired woman in her mid thirties, close, hushed and very relieved. She talks to her brother with a trembling smile. A breath between the sentences."
+  },
+  "10-8": {
+    "file": "10-8-Ryan-8319",
+    "seed": 8319,
+    "trims": [],
+    "tempo": 1.035
+  },
+  "end-01-clear": {
+    "file": "end-01-clear-Ryan-1030",
+    "seed": 1030,
+    "trims": [],
+    "tempo": 1
+  },
+  "end-02-clear": {
+    "file": "end-02-clear-Ryan-1049",
+    "seed": 1049,
+    "trims": [],
+    "tempo": 1
+  },
+  "end-03-clear": {
+    "file": "end-03-clear-Ryan-1068",
+    "seed": 1068,
+    "trims": [],
+    "tempo": 1
+  },
+  "end-04-clear": {
+    "file": "end-04-clear-Ryan-6117",
+    "seed": 6117,
+    "trims": [],
+    "tempo": 1,
+    "direction": "Natural American dialogue. A tired male astronaut, forty, speaking in one breath. A short quiet update for his crewmates. He has a low rough voice and he's very relieved."
+  },
+  "end-05-clear": {
+    "file": "end-05-clear-Ryan-1106",
+    "seed": 1106,
+    "trims": [],
+    "tempo": 1
+  },
+  "end-06-clear": {
+    "file": "end-06-clear-Ryan-1125",
+    "seed": 1125,
+    "trims": [],
+    "tempo": 1
+  },
+  "end-07-clear": {
+    "file": "end-07-clear-Sohee-570",
+    "seed": 570,
+    "trims": [
+      [
+        2.22,
+        2.56
+      ],
+      [
+        3.28,
+        3.52
+      ]
+    ],
+    "tempo": 1,
+    "direction": "A woman hearing a familiar voice for the first time in eight years, overjoyed and relieved. Her voice breaks as she smiles through tears. An intimate close-up in natural American English.",
+    "pronunciation": "Dawn... you found me! I'm here. I'm still here."
+  },
+  "end-08-clear": {
+    "file": "end-08-clear-Ryan-6645",
+    "seed": 6645,
+    "trims": [
+      [
+        2.34,
+        4.13
+      ],
+      [
+        5.39,
+        5.97
+      ],
+      [
+        7.05,
+        7.72
+      ]
+    ],
+    "tempo": 1.055,
+    "direction": "A tired pilot in his forties, his voice is low and he is breathing quickly. He is speaking to his team, quietly hopeful in the silence. Restrained natural American English, clear delivery.",
+    "pronunciation": "One flash on the far side... Listen. She's turning on the beacon."
+  },
+  "end-09-clear": {
+    "file": "end-09-clear-Ryan-1182",
+    "seed": 1182,
+    "trims": [],
+    "tempo": 1
+  },
+  "end-10-clear": {
+    "file": "end-10-clear-Sohee-570",
+    "seed": 570,
+    "trims": [],
+    "tempo": 1
+  }
+}
