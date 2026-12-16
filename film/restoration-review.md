@@ -56,7 +56,7 @@ The [same test](continuity.py) decodes at the file's own frame rate. It compares
 - Two more brief distractions turned up in the hold scenes. The cut in 03 leaves the pilot before an alarm lamp flares behind him. In 08, three frames with a stray edge under his chin are reconstructed from clean exposures on either side.
 - The rain was changing brightness independently of the pilot's face. The finishing pass meters the backlight through a region clear of both faces. It leaves individual drops in motion.
 - The remote detector glowed through a line describing one flash. Its pulse now uses the original glass reflection and one audible click. The unsuccessful result gives no detector click.
-- During export, the audio track of the clock hold was 1,800 samples short when decoded at 24 kHz, despite the correct container duration. The mix ended in ambience, so this did not cut off a spoken word. The new export checks every decoded sample count against the edit clock.
+- During export, the audio track of the clock hold was 1,800 samples short when decoded at 24 kHz, despite the correct container duration. The mix ended in ambience, so this did not cut off a spoken word. The new export checks every decoded sample count against the edit clock. The same test pass showed that automatic leveling made the rain swell behind Lena at the very end. A constant gain after measurement keeps that ambience steady, with space for the final three notes.
 - The spacecraft, docking gear and instruments in the story provide context. Read values from the calibrated lab or the explicitly marked simulated examples. The visible violet light represents the receiver’s response. The lab models the transmission probability.
 
 ### Limits

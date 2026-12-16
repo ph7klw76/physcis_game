@@ -120,7 +120,7 @@ def publish(key, edit, speaker, count, music):
             "-c:v",
             "copy",
             "-af",
-            normalize(2 * len(music)),
+            normalize(2 * len(music), work / (key + ".wav"), ff),
             "-ar",
             "48000",
             "-c:a",

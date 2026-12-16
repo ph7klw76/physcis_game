@@ -764,7 +764,11 @@ def mux(name, sample=False):
             "-ar",
             "48000",
             "-af",
-            normalize((100 if sample else tl["frames"]) * 1600),
+            normalize(
+                (100 if sample else tl["frames"]) * 1600,
+                str(base) + ".wav",
+                os.environ.get("FFMPEG", "ffmpeg"),
+            ),
             "-t",
             str((100 if sample else tl["frames"]) / 30),
             "-movflags",

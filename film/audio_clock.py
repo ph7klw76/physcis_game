@@ -1,15 +1,42 @@
-"""Keep the final short analysis block of the sound mix in the published film."""
+"""Preserve the dynamics of the stereo mix and its exact sample clock."""
+
+import json
+import math
+import subprocess
 
 
-def normalize(samples):
-    """Prepare a 48 kHz AAC feed of exactly the requested number of samples.
+def normalize(samples, source, ff):
+    """Measure the whole scene, then apply ONE constant gain in the encode.
 
-    With a short final block, loudnorm may stop before the trailing room tone.
-    Pad ahead of the filter, then cut the resampled signal on the edit clock
-    and rebuild the timestamps from actual samples.
+    Dynamic level adjustment brought up the rain between lines in the last
+    scene and dropped the last short block of ambience on some other cuts.
+    A constant gain keeps intentional pauses and tails. Trim on the 48 kHz
+    output clock and verify every decoded count in outcomes.py and verify.py.
     """
     assert samples > 0 and isinstance(samples, int)
+    report = subprocess.run(
+        [
+            ff,
+            "-hide_banner",
+            "-nostats",
+            "-xerror",
+            "-i",
+            source,
+            "-vn",
+            "-filter:a",
+            "loudnorm=I=-18:TP=-2.5:LRA=9:print_format=json",
+            "-f",
+            "null",
+            "-",
+        ],
+        capture_output=True,
+        check=True,
+    ).stderr.decode("utf8", errors="replace")
+    levels = json.loads(report[report.rindex("{") : report.rindex("}") + 1])
+    loudness, peak = float(levels["input_i"]), float(levels["input_tp"])
+    assert math.isfinite(loudness) and math.isfinite(peak)
+    gain = min(-18 - loudness, -2.5 - peak)
     return (
-        "apad=pad_dur=0.25,loudnorm=I=-18:TP=-3.5:LRA=9,aresample=48000,"
+        f"volume={gain:.3f}dB:precision=float,aresample=48000,"
         f"atrim=end_sample={samples},asetpts=N/SR/TB"
     )
