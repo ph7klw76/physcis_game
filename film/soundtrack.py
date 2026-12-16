@@ -257,7 +257,7 @@ def incident(board, i, t, d, win=None):
 
 
 def feature(i, n, voices, events):
-    from edit_list import first
+    from edit_list import first, memory_frame
 
     board = Stage(n, i)
     root = keys[i]
@@ -294,6 +294,13 @@ def feature(i, n, voices, events):
         if j == 0:
             board.hiss(t + 0.32, 0.18, 0.007, 780, 3600, -0.15)
             incident(board, i if i else 7, t + first[j][i] / 30, d - first[j][i] / 30)
+            if i == 0:
+                # Outside air enters just before the cut. Recall the family's
+                # three pitches in a softer register under the memory.
+                home = memory_frame / 30
+                board.hiss(home - 0.29, 3.6, 0.006, 190, 2260, -0.41)
+                for note, pitch in enumerate(cue_notes):
+                    board.note(home + 0.39 * note, pitch / 2, 0.016, 1.94, 0.24)
         if j == 6:
             at = t + first[j][i] / 30
             if i not in (0, 5, 7, 10):

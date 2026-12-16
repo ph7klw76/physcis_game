@@ -14,6 +14,9 @@ from recordings import recording
 studio = Path("../finish")
 timeline = json.loads(Path("film/timeline.json").read_text(encoding="utf8"))
 
+# Enter the family memory on the first word of "We lost her station".
+memory_frame = 763
+
 # First shot length in 30p frames. Retain each speaker across their first phrase.
 first = {
     0: [136, 121, 137, 132, 139, 135, 134, 132, 137, 126, 121],
@@ -98,6 +101,9 @@ def chapter(i, j):
         source = {0: incidents, 1: dispatch, 5: instrument, 6: log}[j][i]
         mode = {0: "incident", 1: "dispatch", 5: "order", 6: "archive"}[j]
         shots = [(f"take-{i:02}-{j}", cut, "dialogue"), (source, n - cut, mode)]
+        if (i, j) == (0, 0):
+            change = memory_frame - ev["start"]
+            shots[1:] = [(source, change - cut, mode), (172, n - change, "memory")]
         extra = {(2, 0): 112, (1, 5): 145, (10, 5): 146, (9, 1): 147}
         if (i, j) in extra:
             left = round((n - cut) * 0.5)
@@ -209,7 +215,7 @@ if __name__ == "__main__":
 
 # The names record the take that was selected, regardless of the render order.
 selected = {k: "b" for k in (55, 60, 72, 88)}
-selected.update({163: "again", 64: "again", 75: "again", 170: "again", 116: "again", 74: "again", 81: "again", 69: "again", 50: "again", 51:"pilot", 52: "again"})
+selected.update({16: "again", 77: "again", 96: "again", 3: "again", 119: "again", 114: "again", 123: "again", 145: "again", 107: "again", 109: "again", 91: "again", 12: "again", 163: "again", 64: "again", 75: "again", 170: "again", 116: "again", 74: "again", 81: "again", 69: "again", 50: "again", 51:"pilot", 52: "again"})
 
 
 def roll(k):

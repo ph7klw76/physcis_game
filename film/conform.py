@@ -201,6 +201,8 @@ def encode(
             developed = reframe(develop(pic, net, strength), window)
             if treatment == "three-notes":
                 developed = lamp_cue(developed, n)
+            if treatment == "reserve":
+                developed = developed.flip(-1)
             if treatment == "blackout":
                 developed = emergency_light(developed, n)
             if treatment == "single-pulse":
@@ -251,6 +253,7 @@ def audition(rife, net):
 
 
 people = {
+    172,
     170,
     156,
     157,
@@ -286,6 +289,11 @@ weather = {3, 18, 27, 59, 72, 73, 74, 75, 118, 148, 149}
 # Exact source in/out marks recorded in 24p camera frames, inclusive.
 # Positive frame positions are 0-based. -1 denotes the final source frame.
 marks = {
+    4: (2, 50),
+    112: (46, 71),
+    118: (2, 38),
+    120: (1, 59),
+    122: (24, 56),
     0: (2, 53),
     35: (23, 90),
     108: (4, 55),
@@ -320,6 +328,10 @@ marks = {
 
 # Single-exposure defects identified in consecutive frames, not edit cuts.
 reject = {
+    17: [43],  # Specular flash on the watch glass.
+    27: [59],  # Bright red flash across one panel.
+    95: [49, 50, 51, 52, 53],  # A stray line of blue light on one coil.
+    120: [30, 31, 32, 46],  # Bright spot on the tip of the catch.
     24: [36, 37, 78],  # Isolated red streaks across the rotating ring.
     167: [35],  # Cyan reflection on the mounting bracket.
     168: [32],  # Brief light at lower left.
@@ -403,6 +415,7 @@ def expose(shot, rife, net):
         treatment = {
             "take-10-6": "steady-panel",
             "take-00-0": "steady-panel",
+            117: "reserve",  # Put the red sector at the low end of the dial.
             108: "blackout",
             151: "three-notes",
             43: "single-pulse",
