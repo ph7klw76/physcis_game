@@ -131,6 +131,7 @@ def inspect(key, i, total, layout):
                 "last": round(info["end"], 3),
                 "samples": len(results),
                 "match": round(min(results), 5),
+                **{k: info[k] for k in ("window", "omitted", "treatment") if k in info},
             }
         )
     master.release()

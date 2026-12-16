@@ -26,6 +26,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pnpm install --frozen-lockfile
+      - run: python -m unittest discover -s tests -p test_exposure.py
       - run: node film/audit.mjs
       - run: pnpm test
       - run: pnpm pilot

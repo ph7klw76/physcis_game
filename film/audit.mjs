@@ -194,6 +194,8 @@ for (const [i, record] of [...checks, ...results].entries()) {
     last,
     samples,
     match,
+    omitted = [],
+    window,
   } of print.shots) {
     assert.ok(roll in camera && !used.has(roll), roll);
     used.add(roll);
@@ -202,6 +204,19 @@ for (const [i, record] of [...checks, ...results].entries()) {
     end = at + frames;
     assert.ok(first >= 0 && last > first && last < camera[roll].frames, shot);
     assert.ok(samples >= 5 && match > 0.9 && match <= 1, shot);
+    for (const frame of omitted)
+      assert.ok(Number.isInteger(frame) && frame > first && frame < last, shot);
+    if (window) {
+      const [x, y, units] = window;
+      assert.ok(
+        x >= 0 &&
+          y >= 0 &&
+          units > 0 &&
+          x + units * 16 <= 1920 &&
+          y + units * 9 <= 1080,
+        shot,
+      );
+    }
   }
   assert.equal(end, record.frames);
   assert.equal(cast, i < 11 ? 4 : 0);

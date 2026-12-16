@@ -16,6 +16,7 @@ import av
 import torch
 import torch.nn.functional as F
 from edit_list import negative, shots, studio
+from exposure import resample
 from fetch_restoration import folder, models, verify_interpolator
 from safetensors.torch import load_file
 from practicals import lamp_time, lamp_cue, counter_cue, grid_cue, rain_light
@@ -70,29 +71,16 @@ def stamp(v):
     )
 
 
-def inbetweens(movie, times, rife):
-    """Read monotonically, retaining two neighboring negatives on the GPU."""
-    decoded = movie.decode(video=0)
-    last = -1
-    a = b = None
-    for pos in times:
-        assert pos >= 0
-        hi = int(pos)
-        if pos > hi + 1e-6:
-            hi += 1
-        while last < hi:
-            frame = next(decoded)
-            height, width = frame.height, frame.width
-            x = rgb(frame)
-            a, b = b, F.pad(x, (0, -width % 64, 0, -height % 64), mode="replicate")
-            last += 1
-        assert last == hi
-        if pos >= last - 1e-6:
-            value = b
-        else:
-            assert a is not None and 0 < pos - last + 1 < 1
-            value = rife(a, b, timestep=float(pos - last + 1))
-        yield value[:, :, :height, :width]
+def inbetweens(movie, times, rife, omit=()):
+    def prepare(frame):
+        return F.pad(
+            rgb(frame), (0, -frame.width % 64, 0, -frame.height % 64), mode="replicate"
+        )
+
+    stream = movie.streams.video[0]
+    images = resample(movie.decode(video=0), times, prepare, rife, omit)
+    for value in images:
+        yield value[:, :, : stream.height, : stream.width]
 
 
 def resize(rgb, size):
@@ -166,6 +154,7 @@ def encode(
     proof=False,
     window=None,
     treatment=None,
+    omit=(),
 ):
     path.parent.mkdir(exist_ok=True, parents=True)
     tmp = path.with_suffix(".tmp.mp4")
@@ -182,7 +171,7 @@ def encode(
             "threads": "4",
             "x264-params": "keyint=30",
         }
-        for n, pic in enumerate(inbetweens(movie, times, rife)):
+        for n, pic in enumerate(inbetweens(movie, times, rife, omit)):
             if proof and n == 2:
                 from PIL import Image
 
@@ -277,7 +266,8 @@ weather = {3, 18, 27, 59, 72, 73, 74, 75, 118, 148, 149}
 # Exact source in/out marks recorded in 24p camera frames, inclusive.
 # Positive frame positions are 0-based. -1 denotes the final source frame.
 marks = {
-    75: (34, 71),
+    116: (2, 69),
+    81: (2, 53),
     73: (5, 66),
     62: (7, 71),
     156: (1, 82),
@@ -294,6 +284,12 @@ marks = {
     72: (15, 51),
     80: (2, 36),
     154: (2, 23),
+}
+
+
+# Single-exposure defects identified in consecutive frames, not edit cuts.
+reject = {
+    170: [53],  # White flare behind the ear, gone by the following exposure.
 }
 
 
@@ -347,6 +343,10 @@ def expose(shot, rife, net):
             rate=shot.hz,
             mix=mix,
         )
+        omit = reject.get(shot.source, [])
+        if omit:
+            assert all(times[0] < index < times[-1] for index in omit)
+            info["omitted"] = omit
         window = windows.get(shot.source)
         if window:
             info["window"] = window
@@ -376,6 +376,7 @@ def expose(shot, rife, net):
             mix,
             window=window,
             treatment=treatment,
+            omit=omit,
         )
         cache.write_text(json.dumps(info, indent=2) + "\n")
 
