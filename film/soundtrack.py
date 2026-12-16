@@ -310,6 +310,13 @@ def feature(i, n, voices, events):
                     board.hiss(t + at, 0.087, 0.016, 930, 4700)
             if i == 0:
                 board.latch(at + 0.21, 0.67)
+                # The three contactors in the corridor open in order.
+                for frame, pan, gain, freq in (
+                    (35, 0.4, 0.021, 450),
+                    (47, 0.17, 0.028, 355),
+                    (58, -0.54, 0.037, 240),
+                ):
+                    board.tap(at + frame / 30, gain, pan, freq, True)
             if i == 4:
                 # In the pause after "little clicks", let us actually hear two
                 # unsuccessful attempts before the relay close-up.

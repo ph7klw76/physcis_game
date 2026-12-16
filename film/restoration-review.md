@@ -48,6 +48,8 @@ The [same test](continuity.py) decodes at the file's own frame rate. It compares
 ### What a frame count would have missed
 
 - In projections of the opening frames for 03, 05, 06, 07 and 10, the longer titles ran across the speaker's chin. The titles now use separate widths for close-ups and scenic shots. The light falls off behind the lettering while the rest of the image stays exposed. The name and mission cards clear shortly before the cut.
+- Lena said she was turning off the lights in a corridor that remained lit. The relays now open in sequence, leaving only the red light on the door. The relay clicks come from different parts of the stereo field. The changes are timed to her line. The [screen check](check_cues.py) measures the changes in the compressed picture, including the three clock lamps, the pulse and the two passenger indicators.
+- The camera pass also caught a wire that grew out of a gap in the beacon, a bright flash on a passenger and red streaks on the rotating station. Cutting away earlier and replacing isolated exposures removed those distractions without losing a word.
 - Mira appeared to begin speaking while Elias was finishing his observation about the scouts. Her new close-up is a listening reaction. In the signal briefing, her headphones carry across the two camera positions.
 - The speech renderer blurred the captain’s stubble and the director’s freckles. A finishing test on four speaking takes recovered part of the high-frequency detail. It left pixels inside the lip contours alone. Some softness remains around the mouth.
 - A flash across the aurora outside the port lasted only one frame. Cutting later into the reaction kept the sky visible.

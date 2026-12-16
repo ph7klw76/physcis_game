@@ -94,3 +94,44 @@ def rain_light(pic, target):
     fall = ((0.825 - y) / 0.29).clamp(0, 1)
     weight = edge.square() * (3 - 2 * edge) * fall.square() * (3 - 2 * fall)
     return (pic * (1 + 0.94 * (gain - 1) * weight)).clamp(0, 1)
+
+
+def emergency_light(pic, n):
+    """Cut the three circuits in depth on Lena's line about the lights.
+
+    The distant door lamp is on the emergency bus. Separate it from the
+    two wall lamps by position and their reflected light by wavelength.
+    Leave enough red bounce to see the bulkhead after the filament dies.
+    """
+    h, w = pic.shape[-2:]
+    x = torch.arange(w, device=pic.device).float()[None] / w
+    y = torch.arange(h, device=pic.device).float()[:, None] / h
+    r, g, b = pic.chunk(3, 1)
+    # A blue rotating source crosses the lens erratically on this plate.
+    # Protect the warm practicals and their white, clipped cores.
+    pic = torch.cat(
+        (r, torch.minimum(g, r + 0.026), torch.minimum(b, 0.86 * g + 0.019)), 1
+    )
+    wall = smooth((n - 34) / 5)
+    overhead = smooth((n - 46) / 4)
+    tungsten = smooth((n - 57) / 9)
+    # Keep the ceiling fixture and its spill until the second breaker.
+    ceiling = ((0.22 - y) * 13).clamp(0, 1) * ((x - 0.46) * 8).clamp(0, 1)
+    # The pool of warm light on the left includes the packing cases below it.
+    practical = ((0.375 - x) * 7).clamp(0, 1)
+    practical = practical.square() * (3 - 2 * practical)
+    cut = wall + (overhead - wall) * ceiling
+    cut = cut * (1 - practical) + tungsten * practical
+    # A very small moving red telltale survives above the porthole.
+    v = 0.369 - 0.012 * n / 131
+    rr = ((x - 0.63) / 0.021) ** 2 + ((y - v) / 0.028) ** 2
+    safe = 0.69 * (-0.8 * rr).exp() + 0.25 * (-0.037 * rr).exp()
+    amber = pic.new_tensor([0.94, 0.73, 0.65])[None, :, None, None]
+    # On the unlit wall, keep the red rim and dim the hot cores faster
+    # than shadow detail. Tungsten cools briefly through orange.
+    dark = pic * (0.51 / (1 + 3.25 * pic.clamp(0, 1))) * amber
+    dark += pic.new_tensor([0.006, 0.010, 0.016])[None, :, None, None]
+    dusk = torch.lerp(pic, dark, cut * (1 - safe))
+    return (
+        dusk * (1 - 2.9 * tungsten * (1 - tungsten) * practical * (1 - amber))
+    ).clamp(0, 1)

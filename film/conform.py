@@ -19,7 +19,14 @@ from edit_list import negative, shots, studio
 from exposure import resample
 from fetch_restoration import folder, models, verify_interpolator
 from safetensors.torch import load_file
-from practicals import lamp_time, lamp_cue, counter_cue, grid_cue, rain_light
+from practicals import (
+    lamp_time,
+    lamp_cue,
+    counter_cue,
+    grid_cue,
+    rain_light,
+    emergency_light,
+)
 
 torch.set_num_threads(4)
 sys.path.insert(0, str(Path("../ComfyUI").resolve()))
@@ -135,6 +142,7 @@ def grade(base):
 # The clock needs room above the lamps. Keep the right edge of the set,
 # where an observer briefly walks into the shot, outside the composition.
 windows = {
+    0: [8, 10, 113],
     40: [16, 0, 107],
 }
 
@@ -193,6 +201,8 @@ def encode(
             developed = reframe(develop(pic, net, strength), window)
             if treatment == "three-notes":
                 developed = lamp_cue(developed, n)
+            if treatment == "blackout":
+                developed = emergency_light(developed, n)
             if treatment == "single-pulse":
                 developed = counter_cue(developed, n)
             if treatment == "passengers":
@@ -276,6 +286,10 @@ weather = {3, 18, 27, 59, 72, 73, 74, 75, 118, 148, 149}
 # Exact source in/out marks recorded in 24p camera frames, inclusive.
 # Positive frame positions are 0-based. -1 denotes the final source frame.
 marks = {
+    0: (2, 53),
+    35: (23, 90),
+    108: (4, 55),
+    110: (2, 36),
     58: (2, 42),
     167: (2, 69),
     165: (26, 83),
@@ -306,6 +320,7 @@ marks = {
 
 # Single-exposure defects identified in consecutive frames, not edit cuts.
 reject = {
+    24: [36, 37, 78],  # Isolated red streaks across the rotating ring.
     167: [35],  # Cyan reflection on the mounting bracket.
     168: [32],  # Brief light at lower left.
     166: [48],  # A bright streak on the outer edge of the prism bench.
@@ -388,6 +403,7 @@ def expose(shot, rife, net):
         treatment = {
             "take-10-6": "steady-panel",
             "take-00-0": "steady-panel",
+            108: "blackout",
             151: "three-notes",
             43: "single-pulse",
             56: "passengers",
