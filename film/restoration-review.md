@@ -4,7 +4,7 @@
 
 ## What a player needs to see
 
-An undergraduate should recognize the same equipment on both sides of an edit, understand what just failed without reading the grade, and still be able to read the variables and units. The camera is free to show an imagined incident. A screen marked as a simulated experiment must agree with the game's calculations. The two need visibly different treatments. The quantitative panels deliberately retain diagrams and calibrated plots. They share the score and the surrounding flight console with the narrative.
+An undergraduate should recognize the same equipment on both sides of an edit, understand what just failed without reading the grade, and still be able to read the variables and units. The camera is free to show an imagined incident. A screen marked as a simulated experiment must agree with the game's calculations. The quantitative panels retain diagrams and calibrated plots. Circular and square markers connect the two runs to their legends even in monochrome. The line grows continuously between the calculated positions. They share the score and the surrounding flight console with the narrative.
 
 ### Eleven films
 
@@ -17,7 +17,7 @@ An undergraduate should recognize the same equipment on both sides of an edit, u
 | 04 • The still point | A docking hook moves without a convincing moment of contact. Lena mentions a sound that is hard to hear. | Let the two clicks be audible in her pause. Show the catch, the gap and the final pin on the same mechanical axis. |
 | 05 • A clock out of time | A second weight seems to appear around 59 s. The family memory has no image of its own. | Give the clock and the laboratory distinct roles. Show the three marks on the wall and the kept watch. Leave a gap for the three taps. |
 | 06 • The sideways wind | The glowing track around 59 s can be read as measured trajectory data. | Follow the off-course scout by eye, then cut to the field apparatus. Reserve signed vectors and numbers for the experiment. |
-| 07 • The scattered call | The listener around 9 s seems like a new character. The restored voice needs a clearer emotional payoff. | Show who is listening at each end of the line, the receiver and a broken sound motif. |
+| 07 • The scattered call | The listener around 9 s seems like a new character. The restored voice needs a clearer emotional payoff. | Mira closes her eyes to listen at Control. Cut to the receiver, the broken sound motif, and Elias listening aboard Dawn. |
 | 08 • A thread through stone | The apparatus changes from red to violet. It is hard to tell which part is the receiver. | Keep the optics in one violet-lit space. The scientific display now includes the reflected wave and the phase of the transmitted wave. |
 | 09 • Forty lights | A close-up of a hand around 14 s and the distant station near 58 s give no sense of the people in danger. | Follow one older passenger from the waiting line to the airlock. The spin display still identifies its forty sites as illustrative. |
 | 10 • Bring them home | Lena is still in a red emergency compartment after her rescue. The final orbit has little connection with the opening transmission. | Relight the recovered scientist aboard Dawn. Pair her reunion with the watch, the ground receiver and the three-note reply. |
@@ -38,3 +38,21 @@ The former ten hold clips used short simulated exteriors and frequently repeated
 | 08 | The receiver stays dark as the pilot studies his reflection in the glass. | A single violet pulse and one click precede the words “One flash”. Cut to the engineer as the ship hears the beacon. |
 | 09 | The last two signal lamps go out in sequence. Behind a closed port, an older passenger watches for help. | The same passenger steps through the airlock. Seeing a familiar face replaces the crowd of raised arms. |
 | 10 | Earth shifts out of reach. The pilot sees it reflected in the port. | Re-entry, parachutes, wet grass, two faces, a watch and a wide view of home. The raised arm that distorted around 3–5 s is out of the cut. |
+
+## Timing and visual checks
+
+In the earlier release, **1,599 of 18,082** adjacent frame pairs in the inspected sections (8.84%) looked like a momentary hold between two moving frames. That includes 1,476 in the eleven films and 122 in the successful endings. The unsuccessful endings accounted for only one such hold. Their main problem was the repetitive imagery. The eleven films also contained nine black frames apiece at internal transitions. The [original scan](continuity-before.json) preserves each file's digest and counts.
+
+The [same test](continuity.py) decodes at the file's own frame rate. It compares an interior crop, avoiding the station label, the title belt and most edges. An interval with mean absolute brightness change below 0.12 on a 0–255 scale qualifies as an isolated hold if both neighboring intervals exceed 0.5. It omits the diagram chapters and edges for this measure. It checks for black frames throughout, allowing the final 18 frames of the opening and briefings to fade out. A nearly still expression can legitimately register as a hold. A moving image can still have quite visible errors.
+
+### What a frame count would have missed
+
+- A flash across the aurora outside the port lasted only one frame. Cutting later into the reaction kept the sky visible.
+- An arm appeared at the edge of the return landscape. A wider shot now leaves the audience alone with the two survivors.
+- The rain was changing brightness independently of the pilot's face. The finishing pass meters the backlight through a region clear of both faces. It leaves individual drops in motion.
+- The remote detector glowed through a line describing one flash. Its pulse now uses the original glass reflection and one audible click. The unsuccessful result gives no detector click.
+- The spacecraft, docking gear and instruments in the story provide context. Read values from the calibrated lab or the explicitly marked simulated examples. The visible violet light represents the receiver’s response. The lab models the transmission probability.
+
+### Limits
+
+The campaign is an original computer-generated production. No actors or locations were filmed. Output is HD and uses high-frequency reconstruction, with smaller moving source frames. The synthetic performances can retain softness around teeth and fast blinks. Fine mechanisms, cloth, background crew and reflections can drift between angles. Speech alignment and image comparisons are useful for finding a suspect cut. They cannot demonstrate a flawless performance or rule out every visual artifact. Viewer responses and learning gains still need testing with actual students.

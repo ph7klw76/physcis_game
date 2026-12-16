@@ -135,7 +135,8 @@ def plot(i, t, u):
     text(data["y"][0] + "   " + data["y"][1], 696, 216, 23, C, True, 454)
     box(692, 240, 482, 235, N, 0.82)
     for n in range(5):
-        line([(692, 240 + n * 58), (1174, 240 + n * 58)], C, 1, 0.28)
+        y = 260 + n * 195 / 4
+        line([(692, y), (1174, y)], C, 1, 0.23)
     text(f"{hi:.2g}", 622, 268, 23, L, True, 60, mono=True)
     text(f"{lo:.2g}", 622, 460, 23, L, True, 60, mono=True)
     text(f"{data['passes'][0][0][0]:g}", 693, 501, 22, L, True, 60, mono=True)
@@ -143,7 +144,15 @@ def plot(i, t, u):
     if lo < 0 < hi:
         zero = 455 + 195 * lo / (hi - lo)
         line([(692, zero), (1174, zero)], L, 1.6, 0.7)
-        text("0", 664, zero + 5, 16, L)
+        text("0", 1180, zero + 7, 21, L, True, mono=True)
+
+    def marker(x, y, series):
+        # Reuse both marker shapes in the legend for monochrome projectors.
+        if series:
+            box(x - 5, y - 5, 10, 10, A)
+        else:
+            circle(x, y, 5.8, C, 1, 1, True)
+
     for k, row in enumerate(data["passes"]):
         pts = [
             (
@@ -152,20 +161,29 @@ def plot(i, t, u):
             )
             for x, z, y in row[:61]
         ]
-        n = int(min(60, max(0, (u - 0.24 * k) * 96)))
-        line(pts[: n + 1], [C, A][k], 3)
+        # Reveal the polyline continuously. A moving pen between two
+        # existing samples does not add a new measured point.
+        head = min(60, max(0, (u - 0.24 * k) * 96))
+        n = int(head)
+        visible = pts[: n + 1]
+        if head > n:
+            ax, ay = pts[n]
+            bx, by = pts[n + 1]
+            visible.append((ax + (bx - ax) * (head - n), ay + (by - ay) * (head - n)))
+        line(visible, [C, A][k], 3.1)
         for x, y in pts[: n + 1 : 10]:
-            circle(x, y, 5, [C, A][k], 1, 1, True)
+            marker(x, y, k)
+        marker(706, 541 + 35 * k, k)
         text(
             f"{data['z'][0]}   {row[0][1]:g} {data['z'][1]}",
-            697,
-            549 + 32 * k,
-            24,
+            727,
+            549 + 35 * k,
+            25,
             [C, A][k],
             True,
-            478,
+            465,
         )
-    text(data["x"][0] + "   " + data["x"][1] + "   →", 755, 505, 21, L, True, 345)
+    text(data["x"][0] + "   " + data["x"][1] + "   →", 771, 505, 22, L, True, 340)
 
 
 def lab(i, b, t, u):
@@ -422,7 +440,7 @@ def briefing(i, j_now, u, t):
         lab(i, j_now - 2, t, u)
     else:
         text("YOUR TEST", 74, 230, 22, col, True, mono=True)
-        text(questions[i], 70, 308, 49, white, True, 550)
+        text(questions[i], 70, 308, 49, white, True, 509)
         text(tips[i], 73, 370, 29, L, False, 540)
         text("Predict   /   " + sim[i - 1]["y"][0], 74, 455, 30, G, True, 535)
         plot(i, t, u)
