@@ -146,7 +146,7 @@ export function Campaign({
         onTimeUpdate={(e) => {
           const frame = e.currentTarget.currentTime * 30;
           switchAct(
-            frame >= f.events[5].start ? 5 : frame >= f.events[2].start ? 2 : 0,
+            frame >= f.events[8].start ? 8 : frame >= f.events[4].start ? 4 : 0,
           );
         }}
         onRateChange={(e) => setSpeed(e.currentTarget.playbackRate)}
@@ -172,7 +172,7 @@ export function Campaign({
       )}
       {!failed && (
         <div className="filmDeck" role="group" aria-label="Briefing controls">
-          {([0, 2, 5] as const).map((index, n) => (
+          {([0, 4, 8] as const).map((index, n) => (
             <button
               key={index}
               aria-current={act === index ? "step" : undefined}
@@ -259,17 +259,17 @@ export function Campaign({
       >
         <summary>Transcript and chapters</summary>
         <p>
-          Choose a time to play that section. The crew and archive images are
+          Choose a time to play that section. The crew and flight scenes are
           fictional and AI-generated. The instrument views use simulated
           examples from a separate seed.
         </p>
-        {f.events.map((beat, j) => (
+        {f.events.map((beat) => (
           <div key={beat.id} className="chapterLine">
             <button onClick={() => seek(beat.start / 30)}>
               {timecode(beat.start / 30)} · {beat.chapter}
             </button>
             <p>
-              <b>{j ? "Control" : "Captain"}</b> · {beat.text}
+              <b>{beat.role}</b> · {beat.text}
             </p>
           </div>
         ))}

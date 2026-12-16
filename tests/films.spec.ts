@@ -49,7 +49,7 @@ for (const width of [390, 1280])
               (v: HTMLVideoElement) => v.textTracks[0].cues?.length ?? 0,
             ),
           )
-          .toBeGreaterThanOrEqual(6);
+          .toBeGreaterThanOrEqual(9);
         const dialog = page.getByRole("dialog");
         expect(
           await dialog.evaluate((el) => el.scrollWidth - el.clientWidth),
@@ -60,7 +60,7 @@ for (const width of [390, 1280])
             v.pause();
             v.currentTime = 1.5;
           });
-          await expect(inline).toContainText("[Captain]", { timeout: 12000 });
+          await expect(inline).toContainText("[Elias]", { timeout: 12000 });
           await player.evaluate((v: HTMLVideoElement) => {
             v.textTracks[0].mode = "disabled";
           });
@@ -68,7 +68,7 @@ for (const width of [390, 1280])
           await player.evaluate((v: HTMLVideoElement) => {
             v.textTracks[0].mode = "showing";
           });
-          await expect(inline).toContainText(/Captain|Control|beacon|falling/);
+          await expect(inline).toContainText(/Elias|Control|beacon|falling/);
           const speed = page.getByLabel("Playback speed");
           await speed.selectOption("0.75");
           await expect(player).toHaveJSProperty("playbackRate", 0.75);
@@ -90,8 +90,8 @@ for (const width of [390, 1280])
         }
         await dialog.getByText("Transcript and chapters").click();
         await expect(player).toHaveJSProperty("paused", true);
-        await expect(dialog.locator(".chapterLine")).toHaveCount(6);
-        for (const j of [2, 5]) {
+        await expect(dialog.locator(".chapterLine")).toHaveCount(9);
+        for (const j of [4, 8]) {
           await dialog.locator(".chapterLine button").nth(j).click();
           const start = f.events[j].start / 30;
           await expect

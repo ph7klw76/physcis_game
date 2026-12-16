@@ -1,264 +1,352 @@
 [
   {
     "film": "last-light-00",
-    "sha256": "00d3b5199a5d57c6c85af44a3d0841e2675889255bb1cd7432b4763a95a24569",
-    "chapter": 1,
-    "samples": 35,
-    "motionCorrelation": 0.9994,
-    "meanMouthChange": 7.78
-  },
-  {
-    "film": "last-light-00",
-    "sha256": "00d3b5199a5d57c6c85af44a3d0841e2675889255bb1cd7432b4763a95a24569",
+    "sha256": "6ba7e9bf692494ab4bd56363b8081fa2ccd4cd6bd887d6ed9a4ee0b3c2c4fa62",
     "chapter": 2,
-    "samples": 62,
-    "motionCorrelation": 0.9983,
-    "meanMouthChange": 7.13
+    "samples": 53,
+    "motionCorrelation": 0.9989,
+    "meanMouthChange": 4.67
   },
   {
     "film": "last-light-00",
-    "sha256": "00d3b5199a5d57c6c85af44a3d0841e2675889255bb1cd7432b4763a95a24569",
-    "chapter": 6,
+    "sha256": "6ba7e9bf692494ab4bd56363b8081fa2ccd4cd6bd887d6ed9a4ee0b3c2c4fa62",
+    "chapter": 3,
+    "samples": 35,
+    "motionCorrelation": 0.9991,
+    "meanMouthChange": 7.81
+  },
+  {
+    "film": "last-light-00",
+    "sha256": "6ba7e9bf692494ab4bd56363b8081fa2ccd4cd6bd887d6ed9a4ee0b3c2c4fa62",
+    "chapter": 4,
+    "samples": 62,
+    "motionCorrelation": 0.9985,
+    "meanMouthChange": 7.14
+  },
+  {
+    "film": "last-light-00",
+    "sha256": "6ba7e9bf692494ab4bd56363b8081fa2ccd4cd6bd887d6ed9a4ee0b3c2c4fa62",
+    "chapter": 9,
     "samples": 54,
     "motionCorrelation": 0.9994,
-    "meanMouthChange": 8.36
+    "meanMouthChange": 8.38
   },
   {
     "film": "last-light-01",
-    "sha256": "3d74eea796e251922ac8c048f46ddb560ba3dbfc00dd4e27e8fc97ccb765fb60",
+    "sha256": "8164412d2b9c1dda330dc5f23b9c3c2e44bf97acfc3d09869b1227a3e21ec454",
     "chapter": 1,
     "samples": 27,
-    "motionCorrelation": 0.9992,
-    "meanMouthChange": 9.9
+    "motionCorrelation": 0.9995,
+    "meanMouthChange": 9.91
   },
   {
     "film": "last-light-01",
-    "sha256": "3d74eea796e251922ac8c048f46ddb560ba3dbfc00dd4e27e8fc97ccb765fb60",
-    "chapter": 2,
+    "sha256": "8164412d2b9c1dda330dc5f23b9c3c2e44bf97acfc3d09869b1227a3e21ec454",
+    "chapter": 3,
     "samples": 48,
-    "motionCorrelation": 0.9991,
+    "motionCorrelation": 0.999,
     "meanMouthChange": 7.35
   },
   {
     "film": "last-light-01",
-    "sha256": "3d74eea796e251922ac8c048f46ddb560ba3dbfc00dd4e27e8fc97ccb765fb60",
-    "chapter": 6,
+    "sha256": "8164412d2b9c1dda330dc5f23b9c3c2e44bf97acfc3d09869b1227a3e21ec454",
+    "chapter": 4,
+    "samples": 45,
+    "motionCorrelation": 0.9982,
+    "meanMouthChange": 5.98
+  },
+  {
+    "film": "last-light-01",
+    "sha256": "8164412d2b9c1dda330dc5f23b9c3c2e44bf97acfc3d09869b1227a3e21ec454",
+    "chapter": 9,
     "samples": 76,
-    "motionCorrelation": 0.9995,
-    "meanMouthChange": 8.55
+    "motionCorrelation": 0.9994,
+    "meanMouthChange": 8.54
   },
   {
     "film": "last-light-02",
-    "sha256": "0b3aefa4a568ce3b7532449a9c7d8e895d2fd90283c1b26b67ef7f128038ef73",
-    "chapter": 1,
-    "samples": 40,
-    "motionCorrelation": 0.999,
-    "meanMouthChange": 10.12
-  },
-  {
-    "film": "last-light-02",
-    "sha256": "0b3aefa4a568ce3b7532449a9c7d8e895d2fd90283c1b26b67ef7f128038ef73",
+    "sha256": "9c927d7cc661a246f53b24055fd28aab7008e4e14bc8e7ba3b9eec9472b715da",
     "chapter": 2,
-    "samples": 82,
-    "motionCorrelation": 0.9984,
-    "meanMouthChange": 7.43
+    "samples": 40,
+    "motionCorrelation": 0.9989,
+    "meanMouthChange": 10.15
   },
   {
     "film": "last-light-02",
-    "sha256": "0b3aefa4a568ce3b7532449a9c7d8e895d2fd90283c1b26b67ef7f128038ef73",
-    "chapter": 6,
+    "sha256": "9c927d7cc661a246f53b24055fd28aab7008e4e14bc8e7ba3b9eec9472b715da",
+    "chapter": 3,
+    "samples": 49,
+    "motionCorrelation": 0.999,
+    "meanMouthChange": 6.06
+  },
+  {
+    "film": "last-light-02",
+    "sha256": "9c927d7cc661a246f53b24055fd28aab7008e4e14bc8e7ba3b9eec9472b715da",
+    "chapter": 4,
+    "samples": 82,
+    "motionCorrelation": 0.9983,
+    "meanMouthChange": 7.44
+  },
+  {
+    "film": "last-light-02",
+    "sha256": "9c927d7cc661a246f53b24055fd28aab7008e4e14bc8e7ba3b9eec9472b715da",
+    "chapter": 9,
     "samples": 68,
     "motionCorrelation": 0.9994,
     "meanMouthChange": 8.61
   },
   {
     "film": "last-light-03",
-    "sha256": "63b6af278a2d5266ed15360dbde9c45b5ee8f488e006aa0947e3a3adfd825cd8",
+    "sha256": "2d0886c474a5a8ea66b6372ce4d5064eca0a14480d86d729994cc20c260c5fc6",
     "chapter": 1,
-    "samples": 39,
-    "motionCorrelation": 0.999,
-    "meanMouthChange": 7.44
+    "samples": 60,
+    "motionCorrelation": 0.9985,
+    "meanMouthChange": 6.89
   },
   {
     "film": "last-light-03",
-    "sha256": "63b6af278a2d5266ed15360dbde9c45b5ee8f488e006aa0947e3a3adfd825cd8",
+    "sha256": "2d0886c474a5a8ea66b6372ce4d5064eca0a14480d86d729994cc20c260c5fc6",
     "chapter": 2,
+    "samples": 39,
+    "motionCorrelation": 0.9989,
+    "meanMouthChange": 7.46
+  },
+  {
+    "film": "last-light-03",
+    "sha256": "2d0886c474a5a8ea66b6372ce4d5064eca0a14480d86d729994cc20c260c5fc6",
+    "chapter": 4,
     "samples": 62,
     "motionCorrelation": 0.9979,
     "meanMouthChange": 8.3
   },
   {
     "film": "last-light-03",
-    "sha256": "63b6af278a2d5266ed15360dbde9c45b5ee8f488e006aa0947e3a3adfd825cd8",
-    "chapter": 6,
+    "sha256": "2d0886c474a5a8ea66b6372ce4d5064eca0a14480d86d729994cc20c260c5fc6",
+    "chapter": 9,
     "samples": 53,
     "motionCorrelation": 0.9992,
     "meanMouthChange": 8.66
   },
   {
     "film": "last-light-04",
-    "sha256": "d916f9ecf66377f587193152e52860c2ddb216165ecabf189b3359ba9f87b70c",
-    "chapter": 1,
+    "sha256": "b79109e74a858b38663849947d9c61b75fb3b1974973e1e10a5a70c1a0924ba3",
+    "chapter": 2,
     "samples": 33,
     "motionCorrelation": 0.9994,
-    "meanMouthChange": 8.96
+    "meanMouthChange": 8.95
   },
   {
     "film": "last-light-04",
-    "sha256": "d916f9ecf66377f587193152e52860c2ddb216165ecabf189b3359ba9f87b70c",
-    "chapter": 2,
+    "sha256": "b79109e74a858b38663849947d9c61b75fb3b1974973e1e10a5a70c1a0924ba3",
+    "chapter": 3,
     "samples": 70,
     "motionCorrelation": 0.9982,
     "meanMouthChange": 7.85
   },
   {
     "film": "last-light-04",
-    "sha256": "d916f9ecf66377f587193152e52860c2ddb216165ecabf189b3359ba9f87b70c",
-    "chapter": 6,
+    "sha256": "b79109e74a858b38663849947d9c61b75fb3b1974973e1e10a5a70c1a0924ba3",
+    "chapter": 4,
+    "samples": 59,
+    "motionCorrelation": 0.9991,
+    "meanMouthChange": 5.71
+  },
+  {
+    "film": "last-light-04",
+    "sha256": "b79109e74a858b38663849947d9c61b75fb3b1974973e1e10a5a70c1a0924ba3",
+    "chapter": 9,
     "samples": 72,
-    "motionCorrelation": 0.9993,
-    "meanMouthChange": 8.53
+    "motionCorrelation": 0.9991,
+    "meanMouthChange": 8.54
   },
   {
     "film": "last-light-05",
-    "sha256": "a05f71b12dc3bce5d8dfaf97a3ee39a2b261e9b85d9533d5e8bbef84472cfc9e",
+    "sha256": "b4d4831a4fd1f021405fe1fbd68da610a26a3950281ae2f982c409a5b28f8758",
     "chapter": 1,
-    "samples": 32,
-    "motionCorrelation": 0.999,
-    "meanMouthChange": 8.24
+    "samples": 55,
+    "motionCorrelation": 0.9985,
+    "meanMouthChange": 6.37
   },
   {
     "film": "last-light-05",
-    "sha256": "a05f71b12dc3bce5d8dfaf97a3ee39a2b261e9b85d9533d5e8bbef84472cfc9e",
+    "sha256": "b4d4831a4fd1f021405fe1fbd68da610a26a3950281ae2f982c409a5b28f8758",
     "chapter": 2,
-    "samples": 73,
-    "motionCorrelation": 0.9984,
-    "meanMouthChange": 7.67
+    "samples": 32,
+    "motionCorrelation": 0.9991,
+    "meanMouthChange": 8.25
   },
   {
     "film": "last-light-05",
-    "sha256": "a05f71b12dc3bce5d8dfaf97a3ee39a2b261e9b85d9533d5e8bbef84472cfc9e",
-    "chapter": 6,
+    "sha256": "b4d4831a4fd1f021405fe1fbd68da610a26a3950281ae2f982c409a5b28f8758",
+    "chapter": 3,
+    "samples": 73,
+    "motionCorrelation": 0.9981,
+    "meanMouthChange": 7.66
+  },
+  {
+    "film": "last-light-05",
+    "sha256": "b4d4831a4fd1f021405fe1fbd68da610a26a3950281ae2f982c409a5b28f8758",
+    "chapter": 9,
     "samples": 57,
     "motionCorrelation": 0.9991,
     "meanMouthChange": 8.15
   },
   {
     "film": "last-light-06",
-    "sha256": "6d09605474bd136d0d16bb645e52d5449d57d5ebc4358e1112948312243f971c",
+    "sha256": "efc56ade0c315d40a0ead4a7d278560a72da301fd2c63b043d2bd0287f404c2f",
     "chapter": 1,
     "samples": 33,
-    "motionCorrelation": 0.9993,
-    "meanMouthChange": 7.98
+    "motionCorrelation": 0.999,
+    "meanMouthChange": 7.99
   },
   {
     "film": "last-light-06",
-    "sha256": "6d09605474bd136d0d16bb645e52d5449d57d5ebc4358e1112948312243f971c",
+    "sha256": "efc56ade0c315d40a0ead4a7d278560a72da301fd2c63b043d2bd0287f404c2f",
     "chapter": 2,
     "samples": 58,
-    "motionCorrelation": 0.998,
-    "meanMouthChange": 7.61
+    "motionCorrelation": 0.999,
+    "meanMouthChange": 6.25
   },
   {
     "film": "last-light-06",
-    "sha256": "6d09605474bd136d0d16bb645e52d5449d57d5ebc4358e1112948312243f971c",
-    "chapter": 6,
+    "sha256": "efc56ade0c315d40a0ead4a7d278560a72da301fd2c63b043d2bd0287f404c2f",
+    "chapter": 4,
+    "samples": 58,
+    "motionCorrelation": 0.998,
+    "meanMouthChange": 7.62
+  },
+  {
+    "film": "last-light-06",
+    "sha256": "efc56ade0c315d40a0ead4a7d278560a72da301fd2c63b043d2bd0287f404c2f",
+    "chapter": 9,
     "samples": 57,
-    "motionCorrelation": 0.9992,
-    "meanMouthChange": 7.76
+    "motionCorrelation": 0.9991,
+    "meanMouthChange": 7.77
   },
   {
     "film": "last-light-07",
-    "sha256": "29f625c6282a00ffdeca76bd9fb00b1086ab8dd845e981619b02c7a09501dec9",
+    "sha256": "8b6d8aefd97d0e0d266ba7a15199b2d1072fed9e4dcd6ca1f1a531a6457742c2",
     "chapter": 1,
+    "samples": 51,
+    "motionCorrelation": 0.9987,
+    "meanMouthChange": 5.5
+  },
+  {
+    "film": "last-light-07",
+    "sha256": "8b6d8aefd97d0e0d266ba7a15199b2d1072fed9e4dcd6ca1f1a531a6457742c2",
+    "chapter": 3,
     "samples": 27,
-    "motionCorrelation": 0.9992,
+    "motionCorrelation": 0.9988,
     "meanMouthChange": 7.09
   },
   {
     "film": "last-light-07",
-    "sha256": "29f625c6282a00ffdeca76bd9fb00b1086ab8dd845e981619b02c7a09501dec9",
-    "chapter": 2,
+    "sha256": "8b6d8aefd97d0e0d266ba7a15199b2d1072fed9e4dcd6ca1f1a531a6457742c2",
+    "chapter": 4,
     "samples": 69,
-    "motionCorrelation": 0.9988,
-    "meanMouthChange": 8.06
+    "motionCorrelation": 0.9985,
+    "meanMouthChange": 8.05
   },
   {
     "film": "last-light-07",
-    "sha256": "29f625c6282a00ffdeca76bd9fb00b1086ab8dd845e981619b02c7a09501dec9",
-    "chapter": 6,
+    "sha256": "8b6d8aefd97d0e0d266ba7a15199b2d1072fed9e4dcd6ca1f1a531a6457742c2",
+    "chapter": 9,
     "samples": 57,
     "motionCorrelation": 0.9994,
-    "meanMouthChange": 8.13
+    "meanMouthChange": 8.15
   },
   {
     "film": "last-light-08",
-    "sha256": "73ebc23f039ba45f549e2fbd12d8823a5579d4d4c57a52039c0c7cf232ba7445",
-    "chapter": 1,
-    "samples": 35,
-    "motionCorrelation": 0.9976,
-    "meanMouthChange": 7.07
-  },
-  {
-    "film": "last-light-08",
-    "sha256": "73ebc23f039ba45f549e2fbd12d8823a5579d4d4c57a52039c0c7cf232ba7445",
+    "sha256": "64fb522f7d62d81d4a9dabb1d84bf1b45a5663af6bb7d5641a092ed550072c84",
     "chapter": 2,
+    "samples": 51,
+    "motionCorrelation": 0.9984,
+    "meanMouthChange": 6.99
+  },
+  {
+    "film": "last-light-08",
+    "sha256": "64fb522f7d62d81d4a9dabb1d84bf1b45a5663af6bb7d5641a092ed550072c84",
+    "chapter": 3,
+    "samples": 35,
+    "motionCorrelation": 0.9981,
+    "meanMouthChange": 7.06
+  },
+  {
+    "film": "last-light-08",
+    "sha256": "64fb522f7d62d81d4a9dabb1d84bf1b45a5663af6bb7d5641a092ed550072c84",
+    "chapter": 4,
     "samples": 62,
-    "motionCorrelation": 0.9973,
+    "motionCorrelation": 0.9974,
     "meanMouthChange": 6.72
   },
   {
     "film": "last-light-08",
-    "sha256": "73ebc23f039ba45f549e2fbd12d8823a5579d4d4c57a52039c0c7cf232ba7445",
-    "chapter": 6,
+    "sha256": "64fb522f7d62d81d4a9dabb1d84bf1b45a5663af6bb7d5641a092ed550072c84",
+    "chapter": 9,
     "samples": 54,
-    "motionCorrelation": 0.9992,
+    "motionCorrelation": 0.9993,
     "meanMouthChange": 8.53
   },
   {
     "film": "last-light-09",
-    "sha256": "32aa587594612c46b73e7ff860e7fa840ee56b6381307ae0e7bfdfafb7c45372",
+    "sha256": "f508f28af3aa1cfdce14ad83a71973457351994de22f109a6638541c1e77229d",
     "chapter": 1,
-    "samples": 30,
-    "motionCorrelation": 0.9986,
-    "meanMouthChange": 8.12
-  },
-  {
-    "film": "last-light-09",
-    "sha256": "32aa587594612c46b73e7ff860e7fa840ee56b6381307ae0e7bfdfafb7c45372",
-    "chapter": 2,
-    "samples": 75,
+    "samples": 47,
     "motionCorrelation": 0.9981,
-    "meanMouthChange": 8.25
+    "meanMouthChange": 6.14
   },
   {
     "film": "last-light-09",
-    "sha256": "32aa587594612c46b73e7ff860e7fa840ee56b6381307ae0e7bfdfafb7c45372",
-    "chapter": 6,
-    "samples": 57,
-    "motionCorrelation": 0.9996,
-    "meanMouthChange": 7.98
-  },
-  {
-    "film": "last-light-10",
-    "sha256": "a50dae4391b7adf220f46c0ddae45bded2e8517554e93db260d3d2d33ea19088",
-    "chapter": 1,
-    "samples": 33,
-    "motionCorrelation": 0.9994,
-    "meanMouthChange": 8.77
-  },
-  {
-    "film": "last-light-10",
-    "sha256": "a50dae4391b7adf220f46c0ddae45bded2e8517554e93db260d3d2d33ea19088",
+    "sha256": "f508f28af3aa1cfdce14ad83a71973457351994de22f109a6638541c1e77229d",
     "chapter": 2,
-    "samples": 74,
+    "samples": 30,
     "motionCorrelation": 0.9986,
     "meanMouthChange": 8.14
   },
   {
+    "film": "last-light-09",
+    "sha256": "f508f28af3aa1cfdce14ad83a71973457351994de22f109a6638541c1e77229d",
+    "chapter": 4,
+    "samples": 75,
+    "motionCorrelation": 0.9983,
+    "meanMouthChange": 8.27
+  },
+  {
+    "film": "last-light-09",
+    "sha256": "f508f28af3aa1cfdce14ad83a71973457351994de22f109a6638541c1e77229d",
+    "chapter": 9,
+    "samples": 57,
+    "motionCorrelation": 0.9995,
+    "meanMouthChange": 7.97
+  },
+  {
     "film": "last-light-10",
-    "sha256": "a50dae4391b7adf220f46c0ddae45bded2e8517554e93db260d3d2d33ea19088",
-    "chapter": 6,
+    "sha256": "eb1bc5337a96cf0c84f4e5b5d30ee300eae2a58d1eaac1fd801b3d06fd982c31",
+    "chapter": 1,
+    "samples": 45,
+    "motionCorrelation": 0.9989,
+    "meanMouthChange": 5.81
+  },
+  {
+    "film": "last-light-10",
+    "sha256": "eb1bc5337a96cf0c84f4e5b5d30ee300eae2a58d1eaac1fd801b3d06fd982c31",
+    "chapter": 2,
+    "samples": 33,
+    "motionCorrelation": 0.999,
+    "meanMouthChange": 8.76
+  },
+  {
+    "film": "last-light-10",
+    "sha256": "eb1bc5337a96cf0c84f4e5b5d30ee300eae2a58d1eaac1fd801b3d06fd982c31",
+    "chapter": 4,
+    "samples": 74,
+    "motionCorrelation": 0.9984,
+    "meanMouthChange": 8.15
+  },
+  {
+    "film": "last-light-10",
+    "sha256": "eb1bc5337a96cf0c84f4e5b5d30ee300eae2a58d1eaac1fd801b3d06fd982c31",
+    "chapter": 9,
     "samples": 82,
     "motionCorrelation": 0.9994,
     "meanMouthChange": 7.68

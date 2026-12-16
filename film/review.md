@@ -2,7 +2,15 @@
 
 This is a simulated first visit. I reviewed the narration, sampled frames from all six chapters in each of the eleven original and revised films, and checked the prompts against the controls in each lab. These are design judgments. No students were recruited and no retention or learning gain was measured.
 
-## Crew edition
+## Director’s cut
+
+The previous opening used the same front-facing call as the ten missions. In this cut, evacuees run down the red-lit corridor before I hear Lena. Her recorded clues and Atlas’s unreliable predictions give me an immediate reason to test the ship’s assumptions. The order of incoming calls varies. I still see a consistent console when it is my turn to measure something. The scientific displays are schematic and the external scenes are fictional. The film cannot predict the results in my seed.
+
+I can follow a marker on the graph or move between readings with the previous and next controls. The light on the bench sweeps once after an experiment, with an optional sound. If I miss the flight target I hear a hint about the specific measurement. I can use the debrief to attempt a separate, ungraded course correction. The finale returns to the sound of three notes and the experience of rain after eight years in space.
+
+This is a design review and simulated walkthrough. I have no human evidence that the more dramatic pacing improves engagement or comprehension.
+
+## Previous crew edition
 
 On a phone I could miss a measurement when the captions crossed the graph. In the embedded player, English captions now appear below the image. The transcript pauses the film, direct buttons replay the incident, experiment or final order, and a speed selector gives me more time to follow the comparison. The atlas shows a different scene from each case. The captain shares the personal stakes and the flight director addresses the player directly. The archive photos are stills, and the recurring camera positions make this feel like a radio link. Facial animation and voices are synthetic.
 

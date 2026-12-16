@@ -125,12 +125,18 @@ export function insight(l: Lab) {
   return "The third result fell outside your interval. What changed beyond the measured range?";
 }
 let audio: AudioContext | undefined;
-export function chime(enabled: boolean) {
+export function chime(
+  enabled: boolean,
+  mode: "discovery" | "scan" = "discovery",
+) {
   if (!enabled || typeof AudioContext === "undefined") return;
   try {
     const ctx = (audio ??= new AudioContext());
     if (ctx.state === "suspended") void ctx.resume().catch(() => {});
-    for (const [j, hz] of [523.25, 783.99].entries()) {
+    for (const [j, hz] of (mode === "scan"
+      ? [318]
+      : [523.25, 783.99]
+    ).entries()) {
       const tone = ctx.createOscillator(),
         gain = ctx.createGain(),
         t = ctx.currentTime + j * 0.105;

@@ -24,14 +24,16 @@ for i, film in enumerate(events):
     with open(video, "rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
     with av.open(video) as published:
-        for j in (0, 1, 5):
-            ev = film["events"][j]
+        for chapter, ev in enumerate(film["events"], 1):
+            j = ev["slot"]
+            if j not in (0, 1, 5, 6):
+                continue
             clip = Path(f"../renders/take-{i:02}-{j}.mp4")
             with av.open(str(clip)) as take:
                 head = ev["start"]
                 samples = ev["samples"]
                 n = ev["end"] - head
-                assert take.streams.video[0].frames == (25 * n + 29) // 30
+                assert take.streams.video[0].frames - (25 * n + 29) // 30 in (0, 1)
                 # Use only the unobstructed portion, before any cut to archive.
                 first = ev["voice"] - head + 3
                 last = min(
@@ -89,7 +91,7 @@ for i, film in enumerate(events):
                     {
                         "film": key,
                         "sha256": digest,
-                        "chapter": j + 1,
+                        "chapter": chapter,
                         "samples": len(positions),
                         "motionCorrelation": round(corr, 4),
                         "meanMouthChange": round(float(a.mean()), 2),
@@ -103,7 +105,7 @@ for i, film in enumerate(events):
                     round(float(a.mean()), 1),
                     flush=True,
                 )
-assert len(metrics) == 33
+assert len(metrics) == 44
 Path("film/performances.json").write_text(
     json.dumps(metrics, indent=2) + "\n", encoding="utf8"
 )

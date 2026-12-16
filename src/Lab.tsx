@@ -10,6 +10,7 @@ import {
   Frozen,
   Debrief,
 } from "./Research.tsx";
+import { FlightResult } from "./FlightResult.tsx";
 import { chime, eventFor, insight } from "./discovery.ts";
 import { puzzles, type Round } from "./puzzles.ts";
 import { CaseHelp, RangeCheck, WidthCheck } from "./ForecastHelp.tsx";
@@ -217,6 +218,14 @@ function Slider({
   }
   return (
     <div className="slider">
+      <div className="meterHead" aria-hidden="true">
+        <i
+          style={{
+            transform:
+              "rotate(" + (-130 + (260 * (l[k] - min)) / (max - min)) + "deg)",
+          }}
+        />
+      </div>
       <label htmlFor={"num-" + k}>
         {a} ({k}) {u}
       </label>
@@ -539,6 +548,13 @@ function Report({
           <small> / 100</small>
         </strong>
       </div>
+      <FlightResult
+        key={l.seed + l.i}
+        lab={l}
+        skill={skill}
+        actual={actual}
+        sound={discovery.sound}
+      />
       <div className="afterReport">
         <Debrief l={l} />
         <section className="panel puzzleOffer">
@@ -980,7 +996,7 @@ export function Laboratory({
           Evidence ↓
         </button>
       </div>
-      <div className="labGrid">
+      <div className="labGrid flightGrid" data-world={l.i + 1}>
         <div className="stack">
           {tab === 0 && <Mission l={l} />}
           {tab !== 2 && (
@@ -1004,7 +1020,14 @@ export function Laboratory({
               )}
               {tab === 0 && (
                 <Suspense fallback={<p>Loading instrument…</p>}>
-                  <Stage seed={l.seed} i={l.i} x={l.x} z={l.z} last={last} />
+                  <Stage
+                    reading={l.data.length}
+                    seed={l.seed}
+                    i={l.i}
+                    x={l.x}
+                    z={l.z}
+                    last={last}
+                  />
                 </Suspense>
               )}
               <div className="pair">
@@ -1037,12 +1060,14 @@ export function Laboratory({
                     disabled={!can}
                     onClick={() => {
                       const newer = sample(l);
-                      if (
+                      chime(
+                        discovery.sound,
                         eventFor(newer) ||
-                        (!investigate(l.i, l.data).evidence &&
-                          investigate(l.i, newer.data).evidence)
-                      )
-                        chime(discovery.sound);
+                          (!investigate(l.i, l.data).evidence &&
+                            investigate(l.i, newer.data).evidence)
+                          ? "discovery"
+                          : "scan",
+                      );
                       set(newer);
                     }}
                   >

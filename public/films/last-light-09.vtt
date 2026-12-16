@@ -1,49 +1,72 @@
 WEBVTT
 
-00:00:01.000 --> 00:00:04.199
-[Captain] She heard us. I can count forty
+00:00:01.600 --> 00:00:04.377
+[Lena] Elias, I saw your pulse! I'm
+lighting the array.
+
+00:00:04.377 --> 00:00:06.448
+Tell me you can see all forty.
+
+00:00:08.433 --> 00:00:11.632
+[Elias] She heard us. I can count forty
 lights.
 
-00:00:04.199 --> 00:00:07.452
+00:00:11.632 --> 00:00:14.885
 One for every survivor. Control, why are
 they fading?
 
-00:00:08.300 --> 00:00:11.917
-[Control] The beacon depends on many tiny
+00:00:16.033 --> 00:00:19.888
+[Atlas] Beacon strength unstable. Each
+lamp marks a person.
+
+00:00:19.888 --> 00:00:24.087
+The tiny magnets inside the power supply
+are losing alignment.
+
+00:00:25.433 --> 00:00:29.051
+[Mira] The beacon depends on many tiny
 spins acting together.
 
-00:00:11.917 --> 00:00:15.989
+00:00:29.051 --> 00:00:33.123
 We need a range where their average
 alignment changes rapidly.
 
-00:00:16.833 --> 00:00:19.796
-[Control] Keep a small positive field bias
+00:00:33.967 --> 00:00:36.929
+[Mira] Keep a small positive field bias
 fixed.
 
-00:00:19.796 --> 00:00:23.605
+00:00:36.929 --> 00:00:40.739
 Measure mean spin at several evenly spaced
 thermal energies.
 
-00:00:24.467 --> 00:00:28.413
-[Control] Find the steepest drop. Spend
+00:00:41.600 --> 00:00:45.546
+[Mira] Find the steepest drop. Spend
 another reading inside that interval.
 
-00:00:28.413 --> 00:00:31.570
+00:00:45.546 --> 00:00:48.703
 Then repeat the comparison at a different
 bias.
 
-00:00:32.433 --> 00:00:35.527
-[Control] Can you distinguish a smooth
+00:00:49.567 --> 00:00:52.660
+[Mira] Can you distinguish a smooth
 crossover from a sharp
 
-00:00:35.527 --> 00:00:38.545
+00:00:52.660 --> 00:00:55.679
 jump with these data? Tell us what remains
 uncertain.
 
-00:00:39.400 --> 00:00:41.807
-[Control] Predict mean spin for three new
+00:00:56.833 --> 00:01:00.449
+[Elias] Keep the bias steady. Before we
+spend another reading,
+
+00:01:00.449 --> 00:01:03.592
+show me the narrowest interval that still
+matters.
+
+00:01:04.933 --> 00:01:07.340
+[Mira] Predict mean spin for three new
 settings.
 
-00:00:41.807 --> 00:00:45.245
+00:01:07.340 --> 00:01:10.778
 If we keep those lights on, Dawn can
 finally dock.

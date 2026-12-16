@@ -1,46 +1,67 @@
 WEBVTT
 
-00:00:01.000 --> 00:00:06.300
-[Captain] Engines off, Control. We're
-still losing speed. I can see stars
-through this cloud,
+00:00:01.600 --> 00:00:03.429
+[Lena] Log entry seventeen. Even coasting,
 
-00:00:06.300 --> 00:00:09.349
+00:00:03.429 --> 00:00:07.817
+we burned through half our reserve just
+getting out of that cloud.
+
+00:00:09.800 --> 00:00:15.100
+[Elias] Engines off, Control. We're still
+losing speed. I can see stars through this
+cloud,
+
+00:00:15.100 --> 00:00:18.149
 but I can feel it pulling us back.
 
-00:00:10.200 --> 00:00:14.280
-[Control] The scout has gone quiet. If we
+00:00:19.300 --> 00:00:22.088
+[Atlas] Drive offline. Hull temperature
+climbing. The fuel plan assumed
+
+00:00:22.088 --> 00:00:26.000
+we could coast all the way to the relay.
+
+00:00:27.333 --> 00:00:31.413
+[Mira] The scout has gone quiet. If we
 spend our fuel fighting this cloud,
 
-00:00:14.280 --> 00:00:16.568
+00:00:31.413 --> 00:00:33.701
 we won't have enough to bring anyone home.
 
-00:00:17.433 --> 00:00:21.262
-[Control] Measure the magnitude of the
+00:00:34.567 --> 00:00:38.396
+[Mira] Measure the magnitude of the
 resisting force at several speeds.
 
-00:00:21.262 --> 00:00:22.864
+00:00:38.396 --> 00:00:39.997
 Keep the density fixed.
 
-00:00:23.700 --> 00:00:26.654
-[Control] Now double the density without
+00:00:40.833 --> 00:00:43.787
+[Mira] Now double the density without
 changing speed.
 
-00:00:26.654 --> 00:00:30.600
+00:00:43.787 --> 00:00:47.733
 Compare the force ratio with the
 uncertainty in your readings.
 
-00:00:31.433 --> 00:00:34.201
-[Control] Could two different speed laws
+00:00:48.567 --> 00:00:51.335
+[Mira] Could two different speed laws
 explain your data?
 
-00:00:34.201 --> 00:00:36.969
+00:00:51.335 --> 00:00:54.103
 Choose a faster run where their forecasts
 separate.
 
-00:00:37.833 --> 00:00:40.736
-[Control] Forecast the strength of the
-drag for three new runs.
+00:00:55.267 --> 00:00:57.095
+[Elias] Atlas, save a little fuel.
 
-00:00:40.736 --> 00:00:43.348
+00:00:57.095 --> 00:01:00.917
+If our model breaks down at high speed,
+we'll need it.
+
+00:01:02.267 --> 00:01:05.169
+[Mira] Forecast the strength of the drag
+for three new runs.
+
+00:01:05.169 --> 00:01:07.781
 I'm picking up a relay on the far side.

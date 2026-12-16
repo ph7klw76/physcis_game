@@ -1,244 +1,277 @@
 [
   {
     "id": "last-light-00",
-    "seconds": 48.233333,
-    "frames": 1447,
-    "chapters": 6,
-    "cues": 12,
-    "LUFS": -17.96,
-    "dBTP": -3.48,
+    "seconds": 72.8,
+    "frames": 2184,
+    "chapters": 9,
+    "cues": 18,
+    "LUFS": -17.97,
+    "dBTP": -3.37,
     "audioCorrelation": [
-      0.9975,
-      0.998,
+      0.9993,
+      0.9999,
+      0.9945,
+      0.9979,
       0.9997,
-      0.9974,
-      0.999,
-      0.9982
+      0.9964,
+      0.9984,
+      0.9991,
+      0.9974
     ],
     "hashes": {
-      "mp4": "00d3b5199a5d57c6c85af44a3d0841e2675889255bb1cd7432b4763a95a24569",
-      "vtt": "40da9f3ab78d791f8d3b06152f1d5ae6755927910b103016918cf9465a3c738e",
-      "jpg": "58f554c43d8b0bd90f7b004c6b55841615fe5bb1075094dca2c212eeca8836dd"
+      "mp4": "6ba7e9bf692494ab4bd56363b8081fa2ccd4cd6bd887d6ed9a4ee0b3c2c4fa62",
+      "vtt": "ffd958079850cc8228c9b966ea493ef84b622ed2c37724b7dbe819f539f6e196",
+      "jpg": "3ff17e6768c0a7f09890e0307d206e582835fbcf7119e7a4b6bb62c3c686b7cb"
     }
   },
   {
     "id": "last-light-01",
-    "seconds": 45.8,
-    "frames": 1374,
-    "chapters": 6,
-    "cues": 12,
-    "LUFS": -17.86,
-    "dBTP": -3.48,
+    "seconds": 67.1,
+    "frames": 2013,
+    "chapters": 9,
+    "cues": 18,
+    "LUFS": -17.88,
+    "dBTP": -3.46,
     "audioCorrelation": [
       0.9992,
+      0.9975,
       0.9961,
-      0.9994,
+      1.0,
+      0.999,
       0.9993,
+      0.9998,
       0.9999,
       0.9995
     ],
     "hashes": {
-      "mp4": "3d74eea796e251922ac8c048f46ddb560ba3dbfc00dd4e27e8fc97ccb765fb60",
-      "vtt": "a709255f1376a8992cc4ef5fa0f196357304b7a146632cf7eb01b833be39277d",
-      "jpg": "0c85e12aaae2f18a77ec04d6cc22f30a7c16ebacadf3359800f79495c747a0f7"
+      "mp4": "8164412d2b9c1dda330dc5f23b9c3c2e44bf97acfc3d09869b1227a3e21ec454",
+      "vtt": "aa43183afd6a765ea8fddca8d22768f59664bb2e97467ac3c6a1c260ec7f872d",
+      "jpg": "c46dac936df137e20b2dd07e077935cdd4537db57c6437653f656ff418bc6c36"
     }
   },
   {
     "id": "last-light-02",
-    "seconds": 51.266667,
-    "frames": 1538,
-    "chapters": 6,
-    "cues": 12,
-    "LUFS": -17.77,
-    "dBTP": -3.45,
+    "seconds": 75.833333,
+    "frames": 2275,
+    "chapters": 9,
+    "cues": 18,
+    "LUFS": -17.84,
+    "dBTP": -3.46,
     "audioCorrelation": [
-      0.9963,
-      0.9971,
+      0.9992,
+      0.997,
+      0.9982,
+      0.9968,
       0.9989,
-      0.9997,
-      0.9978,
-      0.9998
+      0.9994,
+      0.997,
+      0.9991,
+      0.9997
     ],
     "hashes": {
-      "mp4": "0b3aefa4a568ce3b7532449a9c7d8e895d2fd90283c1b26b67ef7f128038ef73",
-      "vtt": "0744f8d2ee8b056596ae0c24af84ed9360f092773e246b12016c269cf164586c",
-      "jpg": "95f2bb3a92a7da41f9efd9e3310ffdf14c6a3441615cb539e51beff737740f25"
+      "mp4": "9c927d7cc661a246f53b24055fd28aab7008e4e14bc8e7ba3b9eec9472b715da",
+      "vtt": "453196f3006f4b9775905046885b9adafcda599d049b5c831c13ea3d359e450b",
+      "jpg": "d6ac972abcbc3d610e8518cca757c94aaef1ddd2c20c573bdbc0143c59f1ed5b"
     }
   },
   {
     "id": "last-light-03",
-    "seconds": 45.133333,
-    "frames": 1354,
-    "chapters": 6,
-    "cues": 12,
-    "LUFS": -17.92,
-    "dBTP": -3.46,
+    "seconds": 69.566667,
+    "frames": 2087,
+    "chapters": 9,
+    "cues": 18,
+    "LUFS": -17.99,
+    "dBTP": -3.48,
     "audioCorrelation": [
-      0.9938,
-      0.9955,
-      0.9993,
-      0.9974,
+      0.9983,
+      0.9984,
+      0.9958,
+      0.9961,
       0.999,
+      0.9967,
+      0.999,
+      0.9971,
       0.999
     ],
     "hashes": {
-      "mp4": "63b6af278a2d5266ed15360dbde9c45b5ee8f488e006aa0947e3a3adfd825cd8",
-      "vtt": "8a5311c5a421e4a170fa305bacc56fb23068e93664d666a9b05a23c1d2a2f689",
-      "jpg": "9a44cef6edfa92d414554a138c5308ab84de5a95514d4e760bdcadfe9a19fad8"
+      "mp4": "2d0886c474a5a8ea66b6372ce4d5064eca0a14480d86d729994cc20c260c5fc6",
+      "vtt": "af6880cd2b49b7b4719d57b2943eb2e3cf66a2116a5bcfb7a6d1b37dd6c3bcc8",
+      "jpg": "65dfce827afddba3e30e77009842bd33d4578973eef639451a52898d212a8754"
     }
   },
   {
     "id": "last-light-04",
-    "seconds": 48.4,
-    "frames": 1452,
-    "chapters": 6,
-    "cues": 12,
-    "LUFS": -17.86,
-    "dBTP": -3.48,
+    "seconds": 73.766667,
+    "frames": 2213,
+    "chapters": 9,
+    "cues": 18,
+    "LUFS": -17.95,
+    "dBTP": -3.47,
     "audioCorrelation": [
-      0.9847,
-      0.9985,
-      0.9976,
-      0.9996,
+      0.9994,
+      0.9957,
+      0.9979,
+      0.9987,
+      0.997,
+      0.9993,
       0.9999,
+      0.9997,
       0.9996
     ],
     "hashes": {
-      "mp4": "d916f9ecf66377f587193152e52860c2ddb216165ecabf189b3359ba9f87b70c",
-      "vtt": "e066d63487aeeece84222a5ae83eb59c8aadbb7d48fa36d3f99e696a28e136a4",
-      "jpg": "b161296ae2b009c96b736f33726a070f86b9640c18efa3ec782228edb7088114"
+      "mp4": "b79109e74a858b38663849947d9c61b75fb3b1974973e1e10a5a70c1a0924ba3",
+      "vtt": "3344ad45d3ba3c8f1ae58b55345f61482bc05bcbc0c4f1f5ef4d1e205cd90e01",
+      "jpg": "023ebfabd918e4dc15274c66942acee8526f0a436105452db4f1807f0bbb3f24"
     }
   },
   {
     "id": "last-light-05",
-    "seconds": 47.866667,
-    "frames": 1436,
-    "chapters": 6,
-    "cues": 12,
-    "LUFS": -17.88,
-    "dBTP": -3.49,
+    "seconds": 71.666667,
+    "frames": 2150,
+    "chapters": 9,
+    "cues": 18,
+    "LUFS": -17.98,
+    "dBTP": -3.48,
     "audioCorrelation": [
-      0.9911,
-      0.9979,
-      0.9975,
-      0.9984,
+      0.9991,
+      0.9964,
+      0.9969,
+      1.0,
+      0.9963,
+      0.9967,
       0.9993,
-      0.9995
+      0.9998,
+      0.9993
     ],
     "hashes": {
-      "mp4": "a05f71b12dc3bce5d8dfaf97a3ee39a2b261e9b85d9533d5e8bbef84472cfc9e",
-      "vtt": "4059ee5f074231ae632779eb8f64ce8ae4e42be9f95013c999fec728c1484a74",
-      "jpg": "2df8b066c211d962886bc1664d941405ab7443ee7f4f60809d3b479b030568bd"
+      "mp4": "b4d4831a4fd1f021405fe1fbd68da610a26a3950281ae2f982c409a5b28f8758",
+      "vtt": "4b331f80319cefebccff5be02c4857cf800222e16ba1a589fa8247bdbb5cd79a",
+      "jpg": "9d40194c47ffb49313dc98e2ea73b10dd199bc8691ebf83f4f29f6cdf8ad82db"
     }
   },
   {
     "id": "last-light-06",
-    "seconds": 46.7,
-    "frames": 1401,
-    "chapters": 6,
-    "cues": 12,
-    "LUFS": -18.0,
-    "dBTP": -3.48,
+    "seconds": 71.1,
+    "frames": 2133,
+    "chapters": 9,
+    "cues": 18,
+    "LUFS": -17.97,
+    "dBTP": -3.49,
     "audioCorrelation": [
       0.9992,
-      0.9947,
-      0.9998,
-      0.9991,
-      0.9999,
-      0.9993
+      0.9985,
+      0.9954,
+      0.9945,
+      0.9997,
+      0.9984,
+      0.9997,
+      0.9988,
+      0.999
     ],
     "hashes": {
-      "mp4": "6d09605474bd136d0d16bb645e52d5449d57d5ebc4358e1112948312243f971c",
-      "vtt": "1f46a375d82ddd931a7003ab2223cd65f5caf01661778194244858419a832662",
-      "jpg": "16ead519c7fa32891058e20581874d73ecb2fb4566f4dc400d7167c792a88aa5"
+      "mp4": "efc56ade0c315d40a0ead4a7d278560a72da301fd2c63b043d2bd0287f404c2f",
+      "vtt": "4c8b2fb9801a4085a946d7907ebda57ff3d58d0dc172123e7a1763b9df71d8fe",
+      "jpg": "f9a5be2f4260b4f1a46cc2e344269e783d3f2eba32edf1119978dcff13c7a7a6"
     }
   },
   {
     "id": "last-light-07",
-    "seconds": 48.7,
-    "frames": 1461,
-    "chapters": 6,
-    "cues": 12,
-    "LUFS": -17.9,
+    "seconds": 73.7,
+    "frames": 2211,
+    "chapters": 9,
+    "cues": 18,
+    "LUFS": -17.86,
     "dBTP": -3.49,
     "audioCorrelation": [
-      0.9825,
-      0.9978,
       0.9994,
-      0.9989,
+      0.999,
+      0.9949,
+      0.9977,
+      0.9988,
+      0.9981,
+      0.9971,
       0.9986,
-      0.9994
+      0.9992
     ],
     "hashes": {
-      "mp4": "29f625c6282a00ffdeca76bd9fb00b1086ab8dd845e981619b02c7a09501dec9",
-      "vtt": "512f1e727d04429798d0fea0f92ecc183f329505eb89ea970944f334223009ea",
-      "jpg": "44d541aecac081bbd829858b6b196c954ca925fab72305091d076f4e32e2a51e"
+      "mp4": "8b6d8aefd97d0e0d266ba7a15199b2d1072fed9e4dcd6ca1f1a531a6457742c2",
+      "vtt": "307fa728a0453523dcffb404137a720a29a0a1c6f0e5a0a5a314f454aead0a9f",
+      "jpg": "fbf910cbebc0b17b8972e3c13daae272833dbac30f639eb0192a09a4aa5bdc4f"
     }
   },
   {
     "id": "last-light-08",
-    "seconds": 47.233333,
-    "frames": 1417,
-    "chapters": 6,
-    "cues": 12,
-    "LUFS": -17.82,
-    "dBTP": -3.47,
+    "seconds": 71.866667,
+    "frames": 2156,
+    "chapters": 9,
+    "cues": 18,
+    "LUFS": -17.89,
+    "dBTP": -3.48,
     "audioCorrelation": [
-      0.9858,
-      0.9994,
-      0.9987,
-      0.9978,
+      0.9989,
       0.9997,
+      0.9946,
+      0.9994,
+      0.9985,
+      0.9974,
+      0.9995,
+      0.9975,
       0.9995
     ],
     "hashes": {
-      "mp4": "73ebc23f039ba45f549e2fbd12d8823a5579d4d4c57a52039c0c7cf232ba7445",
-      "vtt": "bc05701d6d27b0f477cbbf0e880ad88c7833d9f2ebcd5a2b271071b3648d667c",
-      "jpg": "fac4145c1e6cd6cdab1f46f556ac8ecf8b63333be13ae3c31bb9514276ad08ac"
+      "mp4": "64fb522f7d62d81d4a9dabb1d84bf1b45a5663af6bb7d5641a092ed550072c84",
+      "vtt": "949b1483cb13935854561e181f7a01bc5a1b1380803afa57d5af32a12370af6a",
+      "jpg": "b76679006da699332e794bcb9d7b49c9fc9f219880ae9f43e8d11181a1a47ee2"
     }
   },
   {
     "id": "last-light-09",
-    "seconds": 47.033333,
-    "frames": 1411,
-    "chapters": 6,
-    "cues": 12,
-    "LUFS": -17.76,
+    "seconds": 72.566667,
+    "frames": 2177,
+    "chapters": 9,
+    "cues": 18,
+    "LUFS": -17.86,
     "dBTP": -3.44,
     "audioCorrelation": [
-      0.9942,
-      0.9976,
-      0.9998,
       0.9987,
-      0.9991,
+      0.9983,
+      0.9908,
+      0.9972,
+      0.9997,
+      0.9979,
+      0.999,
+      0.9994,
       0.9984
     ],
     "hashes": {
-      "mp4": "32aa587594612c46b73e7ff860e7fa840ee56b6381307ae0e7bfdfafb7c45372",
-      "vtt": "95c5165e7705a89815c3c7f7fe7a10715c7aa27289a96fafe764830e817d4e13",
-      "jpg": "5268b19e493a623674c6224f4b9c83cdf844a0762ecabadfa3f34c4c5925f4a9"
+      "mp4": "f508f28af3aa1cfdce14ad83a71973457351994de22f109a6638541c1e77229d",
+      "vtt": "9021d61f21741fb718ca32094849b754781002e24574fb0156f37bfc5b81d154",
+      "jpg": "c873a18264a7fe241a694200419af01dbae7d8e90cb6933a095f5991e3b164ff"
     }
   },
   {
     "id": "last-light-10",
-    "seconds": 52.766667,
-    "frames": 1583,
-    "chapters": 6,
-    "cues": 13,
-    "LUFS": -17.89,
-    "dBTP": -3.35,
+    "seconds": 77.733333,
+    "frames": 2332,
+    "chapters": 9,
+    "cues": 19,
+    "LUFS": -17.84,
+    "dBTP": -3.46,
     "audioCorrelation": [
-      0.9907,
+      0.9929,
+      0.9962,
+      0.9921,
+      0.9962,
       0.9983,
-      0.9994,
-      0.9997,
-      0.9991,
+      0.9996,
+      0.999,
+      0.9987,
       0.9995
     ],
     "hashes": {
-      "mp4": "a50dae4391b7adf220f46c0ddae45bded2e8517554e93db260d3d2d33ea19088",
-      "vtt": "725087ffa4f7030b3f5bb2d4e6e56ad96d15d0c7fb6c8e8363ef1ae47a16f1c2",
-      "jpg": "3abbdb8ab9a3b8dfcc0b5e4aa53297adc8fcc338e922c7b27639d303b0a08dba"
+      "mp4": "eb1bc5337a96cf0c84f4e5b5d30ee300eae2a58d1eaac1fd801b3d06fd982c31",
+      "vtt": "213b73dc2efe20868a4a51a6b8f6452fd2ca4321d50f3aad748f2f0332aca09e",
+      "jpg": "fea87b5aad9cc0d5ff3aafbdccfccc53b0b4c3c2c7d3d550cda952ee91d32d29"
     }
   }
 ]

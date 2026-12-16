@@ -1,0 +1,52 @@
+[
+  [
+    "Beacon recovered",
+    "We've caught the beacon. There's a second set of coordinates inside.",
+    "The simulated approach missed the beacon. Check how the pull changes with separation."
+  ],
+  [
+    "Scouts through",
+    "Both scouts made the crossing. Even the fast one. Nice work.",
+    "The scouts missed their window. Check the launch speeds at equal force."
+  ],
+  [
+    "Reserve intact",
+    "We're clear of the cloud. We've got fuel for the return flight.",
+    "The simulated crossing used our reserve. Check the drag at the highest speed."
+  ],
+  [
+    "Docking complete",
+    "I heard the latch close. Downloading the recording now.",
+    "The latch slipped. Check the force signs on both sides of the balance point."
+  ],
+  [
+    "Clock restored",
+    "There's the third note, right on time. We've got the coordinates.",
+    "The timing slipped. Compare the periods of two different swings at one mass."
+  ],
+  [
+    "Course corrected",
+    "The scout is back on course. I can see the receiver from here.",
+    "The scout veered off. Check which part of the force reverses with velocity."
+  ],
+  [
+    "Voice restored",
+    "Dawn, you found me. I'm here. I'm still here.",
+    "The message broke up. Check angular frequency at both ends of the range."
+  ],
+  [
+    "Pulse received",
+    "One flash on the far side. Listen, she's turning on the beacon.",
+    "No reliable reply. Check the fraction that gets through at each barrier width."
+  ],
+  [
+    "All forty aboard",
+    "The beacon held. Forty passengers aboard. I'm closing the airlock.",
+    "The lights went out. Look again near the steepest drop in mean spin."
+  ],
+  [
+    "Home",
+    "Eight years, Elias. Do you remember what rain smells like? We're home.",
+    "The return orbit missed Earth. Test both directions at the second radius."
+  ]
+]

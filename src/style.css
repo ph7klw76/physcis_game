@@ -2087,3 +2087,333 @@ a.guideLink {
     min-width: 32px;
   }
 }
+
+/* Each mission has its own practical lighting. */
+[data-world="1"] {
+  --glint: #f8cc77;
+}
+[data-world="2"] {
+  --glint: #54e8ff;
+}
+[data-world="3"] {
+  --glint: #ffad62;
+}
+[data-world="4"] {
+  --glint: #ff8682;
+}
+[data-world="5"] {
+  --glint: #e8b1ff;
+}
+[data-world="6"] {
+  --glint: #60ffc5;
+}
+[data-world="7"] {
+  --glint: #a6b2ff;
+}
+[data-world="8"] {
+  --glint: #de99ff;
+}
+[data-world="9"] {
+  --glint: #85fff3;
+}
+[data-world="10"] {
+  --glint: #ffd981;
+}
+.hero .dash {
+  background: var(--glint);
+  box-shadow: 0 0 12px var(--glint);
+}
+.hero .eyebrow {
+  color: var(--glint);
+  text-shadow: 0 1px 3px black;
+}
+.hero .screenLinks button {
+  background: #07101dea;
+}
+.flightGrid .rig {
+  border-top: 2px solid var(--glint);
+  background: linear-gradient(150deg, #192735, #101927 34%);
+}
+.rig .slider {
+  padding: 11px;
+  background: linear-gradient(170deg, #2b3945, #192633 34%, #111921 86%);
+  box-shadow:
+    inset 0 1px #566475,
+    0 2px 2px #040912;
+  border-radius: 8px;
+  min-width: 0;
+}
+.rig .slider label {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.rig .control-line {
+  clear: both;
+  gap: 6px;
+}
+.rig .slider input[type="number"] {
+  font-family: Consolas, monospace;
+  color: var(--glint);
+  background: #050b11;
+  border: 1px solid #435263;
+}
+.rig .slider input[type="range"] {
+  min-width: 0;
+  flex: 1;
+  accent-color: var(--glint);
+  height: 32px;
+  background: repeating-linear-gradient(
+      to right,
+      #758597 0 1px,
+      transparent 1px 8px
+    )
+    bottom left/100% 5px no-repeat;
+}
+.meterHead {
+  float: right;
+  width: 24px;
+  height: 24px;
+  position: relative;
+  border-radius: 50%;
+  background: radial-gradient(
+    #3b4753 48%,
+    #8293a5 54%,
+    #202a33 60%,
+    #647b8b 65%,
+    #080c12 71%
+  );
+  box-shadow: 0 2px 4px #030507;
+  margin: 0 0 4px 4px;
+}
+.meterHead i {
+  position: absolute;
+  top: 2px;
+  left: 11px;
+  width: 2px;
+  height: 8px;
+  background: var(--glint);
+  box-shadow: 0 0 5px var(--glint);
+  transform-origin: 50% 10px;
+}
+.rig .stage {
+  border: 1px solid #435468;
+  box-shadow:
+    0 0 0 3px #09111c,
+    0 1px 1px 3px #455262;
+}
+.rigLabel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 12px;
+  gap: 6px;
+  color: var(--glint);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  background: linear-gradient(#223343, #101923);
+}
+.rigLabel small {
+  font:
+    12px Consolas,
+    monospace;
+  color: #ceebf9;
+}
+.rigLabel strong:before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--glint);
+  margin: 0 9px 1px 0;
+  border-radius: 50%;
+  box-shadow: 0 0 9px var(--glint);
+}
+.stage[data-room="0"] {
+  --bench: url(./lab-0.webp);
+}
+.stage[data-room="1"] {
+  --bench: url(./lab-1.webp);
+}
+.stage[data-room="2"] {
+  --bench: url(./lab-2.webp);
+}
+.stage[data-room="3"] {
+  --bench: url(./lab-3.webp);
+}
+.stage .viewport {
+  background: var(--bench) center/100% 100% no-repeat;
+  position: relative;
+  isolation: isolate;
+  min-height: 235px;
+}
+.viewport canvas,
+.viewport svg {
+  clip-path: none;
+}
+.viewport:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at bottom, var(--glint), transparent 68%);
+  opacity: 0.1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .viewport:before {
+    animation: practical 7s ease-in-out infinite alternate;
+  }
+  .readSweep {
+    position: absolute;
+    top: 40px;
+    left: 2%;
+    width: 96%;
+    height: 2px;
+    background: var(--glint);
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    animation: acquire 0.66s ease-out;
+    box-shadow: 0 0 12px var(--glint);
+  }
+  @keyframes practical {
+    to {
+      opacity: 0.19;
+      transform: scale(0.94);
+    }
+  }
+  @keyframes acquire {
+    0% {
+      opacity: 0.15;
+    }
+    30% {
+      opacity: 0.85;
+    }
+    100% {
+      transform: translateY(199px);
+      opacity: 0;
+    }
+  }
+}
+.rig .run {
+  background: linear-gradient(#e2f8ff, var(--glint));
+  color: #061321;
+  font-weight: 750;
+  box-shadow:
+    0 3px 0 #070d14,
+    inset 0 1px 0 white;
+}
+.rig .run:hover {
+  background: var(--glint);
+  color: #020912;
+}
+.rig .run:active {
+  transform: translateY(1px);
+}
+.rig .readout,
+.plot {
+  background: radial-gradient(ellipse at 40% 70%, #0f2437, #050c13 96%);
+  box-shadow:
+    inset 0 0 0 1px #354b60,
+    0 1px 0 #4d5967;
+  border-radius: 9px;
+}
+.plot {
+  cursor: crosshair;
+}
+.plotFocus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 5px;
+  background: #060e19;
+  font:
+    13px/1.5 Consolas,
+    monospace;
+  color: #bcf0ff;
+}
+.plotFocus button {
+  min-width: 36px;
+  min-height: 36px;
+  flex-shrink: 0;
+}
+.flightResult {
+  display: grid;
+  grid-template-columns: minmax(230px, 36%) minmax(0, 1fr);
+  background: linear-gradient(140deg, #1d2d3b, #0a1420);
+  border: 1px solid #415164;
+  align-items: center;
+  border-radius: 15px;
+  padding: 14px;
+  gap: 20px;
+  margin: 0 0 20px;
+}
+.flightPlayback video {
+  display: block;
+  background: #020507;
+  width: 100%;
+  border-radius: 8px;
+  aspect-ratio: 16/9;
+}
+.flightResult .eyebrow {
+  color: #81efce;
+}
+.holding .eyebrow {
+  color: #ffd089;
+}
+.flightResult h2 {
+  margin: 4px 0;
+}
+.flightResult p {
+  margin: 6px 0;
+  font-size: 15px;
+}
+.flightResult small {
+  font-size: 13px;
+  color: #c0cfe0;
+  display: block;
+  line-height: 1.55;
+}
+.flightResult summary {
+  padding-top: 9px;
+  color: #a1dcfe;
+  font-size: 14px;
+}
+.flightResult form {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.flightResult form input {
+  display: block;
+  max-width: 100%;
+  margin-top: 5px;
+}
+.flightResult form label {
+  min-width: 0;
+  font-size: 14px;
+}
+@media (max-width: 750px) {
+  .flightResult {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .flightResult video {
+    max-height: 225px;
+  }
+  .rig .control-line {
+    flex-wrap: wrap;
+  }
+  .rig .slider input[type="range"] {
+    flex: 1 0 100%;
+    width: 100%;
+  }
+  .rig .control-line input[type="number"] {
+    width: 100%;
+  }
+  .rig .slider {
+    padding: 9px;
+  }
+}

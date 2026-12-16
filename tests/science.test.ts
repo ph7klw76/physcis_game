@@ -1,4 +1,5 @@
 import test from "node:test";
+import { flightCheck, practiceFlight } from "../src/flight.ts";
 import {
   probeFit,
   fromBounds,
@@ -662,4 +663,32 @@ test("Career counts independent achievements, awards only one practice mark and 
   l = sample({ ...l, x: 3, z: 1 });
   assert.match(eventFor(l), /Effect detected/);
   assert.equal(eventFor({ ...l, data: l.data.slice(0, 1) }), "");
+});
+
+test("Story clearance and a separate practice target in all ten universes", () => {
+  for (const [skill, widths, clear] of [
+    [69, ["1", "1", "1"], false],
+    [70, ["1", "1", "0.1"], true],
+    [90, ["0.1", "1", "0.1"], false],
+  ] as const) {
+    assert.equal(
+      flightCheck(skill, ["0", "0", "0"], [...widths], [1, 1, 1]).clear,
+      clear,
+    );
+  }
+  worlds.forEach((w, i) => {
+    for (let j = 0; j < 50; j++) {
+      const seed = "recovery-" + j;
+      const p = practiceFlight(i, seed);
+      assert.deepEqual(p, practiceFlight(i, seed));
+      assert.equal(
+        targets(i, seed).some((t) => t.x === p.x && t.z === p.z),
+        false,
+      );
+      assert.ok(
+        p.x >= w.x[2] && p.x <= w.x[3] && p.z >= w.z[2] && p.z <= w.z[3],
+      );
+      assert.ok(Number.isFinite(p.tolerance) && p.tolerance > 0);
+    }
+  });
 });

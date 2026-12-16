@@ -169,6 +169,144 @@ function apparatus(
     u = (x - w.x[2]) / (w.x[3] - w.x[2]),
     v = (z - w.z[2]) / (w.z[3] - w.z[2]);
   const y = last && last.x === x && last.z === z ? last.y : undefined;
+  // Machined housings sit outside the scientific paths and are deliberately
+  // uncalibrated. The observed arrows and waveforms are drawn independently.
+  if (detailed) {
+    function part(
+      geo: T.BufferGeometry,
+      p: T.Vector3,
+      color = 0x80909e,
+      glow = false,
+    ) {
+      const obj = new T.Mesh(
+        geo,
+        new T.MeshStandardMaterial({
+          color,
+          metalness: glow ? 0.21 : 0.87,
+          roughness: glow ? 0.27 : 0.32,
+          emissive: glow ? color : 0,
+          emissiveIntensity: 0.74,
+          envMapIntensity: 1.45,
+        }),
+      );
+      obj.position.copy(p);
+      group.add(obj);
+      return obj;
+    }
+    function plate(
+      p: T.Vector3,
+      w: number,
+      h: number,
+      d: number,
+      col = 0x546374,
+    ) {
+      return part(new T.BoxGeometry(w, h, d), p, col);
+    }
+    function optic(p: T.Vector3, r: number, col: number) {
+      for (let n = -2; n <= 2; n++) {
+        const ring = part(
+          new T.TorusGeometry(r * (n === 0 ? 0.86 : 1), 0.035, 8, 40),
+          p.clone().add(vec(n * 0.066)),
+          n === 0 ? col : n % 2 ? 0x475568 : 0xb4c6d6,
+          n === 0,
+        );
+        ring.rotation.y = Math.PI / 2;
+      }
+      plate(p.clone().add(vec(0, -r - 0.13)), 0.3, 0.29, 0.25);
+      plate(p.clone().add(vec(0, -r - 0.27)), 0.55, 0.07, 0.92);
+    }
+    if ([1, 2, 4, 5, 6, 7].includes(i)) {
+      const rail = i === 7 ? -1.43 : i === 4 ? -0.61 : -1.19;
+      for (const side of [-1, 1]) {
+        plate(vec(0, rail, side * 0.52), 7.33, 0.07, 0.095, 0x94a3b8);
+        for (let k = 0; k < 3; k++)
+          plate(
+            vec(k * 3.32 - 3.32, rail - 0.11, side * 0.52),
+            0.17,
+            0.2,
+            0.17,
+          );
+      }
+    }
+    if (i === 1 || i === 2) {
+      for (const side of [-1, 1])
+        optic(vec(side * 3.28), 0.83, i === 1 ? cyan : amber);
+      for (let n = -2; n < 3; n++)
+        plate(vec(n * 1.2, -1.1, 0), 0.095, 0.06, 1.22);
+    }
+    if (i === 4) {
+      plate(vec(endX(), -0.51, 0), 0.71, 0.12, 1.18, 0x96896d);
+      plate(vec(-3.12, 0, 0), 0.22, 2.09, 1.05);
+      for (const side of [-1, 1])
+        for (const a of [-1, 1])
+          part(
+            new T.CylinderGeometry(0.077, 0.077, 0.25, 8),
+            vec(-3.12, side * 0.8, 0.35 * a),
+            0xa8bacb,
+          ).rotation.z = Math.PI / 2;
+    }
+    function endX() {
+      return 0.56 * (phase ? release(seed, x, z, phase) : x);
+    }
+    if (i === 5)
+      for (const a of [-1, 1]) {
+        const p = vec(0, 0, a * 1.08);
+        for (let j = -3; j < 4; j++)
+          part(
+            new T.TorusGeometry(1.22, 0.035, 8, 68),
+            p.clone().add(vec(0, 0, j * 0.074)),
+            0xc87843,
+          );
+        plate(vec(0, -1.3, a * 1.08), 1.33, 0.19, 0.61);
+      }
+    if (i === 6)
+      for (const a of [-1, 1])
+        plate(vec(3.57 * a, 0, 0), 0.115, 2.12, 1.55, 0x516980);
+    if (i === 7)
+      for (const a of [-1, 1]) optic(vec(3.19 * a), 0.82, a < 0 ? cyan : amber);
+    if (i === 8) {
+      plate(vec(0, -0.54), 6.25, 0.13, 3.89);
+      for (let n = 0; n < 60; n++) {
+        const center = vec(
+          ((n % 12) - 5.5) * 0.48,
+          -0.41,
+          (Math.floor(n / 12) - 2) * 0.72,
+        );
+        const up = (((n * 37) % 60) + 0.5) / 60 < ((y ?? 0) + 1) / 2;
+        part(new T.CylinderGeometry(0.157, 0.191, 0.13, 16), center, 0x273644);
+        part(
+          new T.TorusGeometry(0.133, 0.019, 5, 16),
+          center.clone().add(vec(0, 0.07)),
+          y === undefined ? 0x687787 : up ? cyan : amber,
+          y !== undefined,
+        ).rotation.x = Math.PI / 2;
+      }
+    }
+    if (i === 0 || i === 3 || i === 9) {
+      const rad = 1.5 + 3 * u;
+      for (const a of [-1, 1]) {
+        const mount = vec((a * rad) / 2, -1, 0);
+        part(new T.CylinderGeometry(0.5, 0.63, 0.23, 48), mount);
+        part(
+          new T.TorusGeometry(0.498, 0.021, 8, 54),
+          mount.clone().add(vec(0, 0.12)),
+          a < 0 ? amber : cyan,
+          true,
+        ).rotation.x = Math.PI / 2;
+        if (i === 3)
+          for (const d of [0, 0.2, 0.4])
+            part(
+              new T.TorusGeometry(0.55, 0.023, 6, 40),
+              mount.clone().add(vec(0, 0.29 + d)),
+              0x966341,
+            ).rotation.x = Math.PI / 2;
+        if (i === 9 && a > 0)
+          for (const b of [-1, 1])
+            plate(vec(rad / 2, 0, b * 0.33), 0.48, 0.035, 0.26, 0x243a77);
+      }
+      plate(vec(0, -1.22), 6.4, 0.12, 0.45);
+    }
+  }
   switch (i) {
     case 0:
     case 3:
@@ -307,6 +445,7 @@ const description = [
   "Launch in violet · inward response in cyan",
 ];
 export default function Stage({
+  reading,
   i,
   x,
   z,
@@ -318,7 +457,20 @@ export default function Stage({
   z: number;
   last?: Reading;
   seed: string;
+  reading: number;
 }) {
+  const names = [
+    "Orbital balance",
+    "Impulse rail",
+    "Drag chamber",
+    "Radial trap",
+    "Spring clock",
+    "Field mapping rig",
+    "Wave guide",
+    "Barrier chamber",
+    "Spin array",
+    "Return orbit",
+  ];
   const [frame, step] = useState(0);
   const [cycling, cycle] = useState(false),
     [spin, orbit] = useState(false),
@@ -371,7 +523,7 @@ export default function Stage({
     controls.enablePan = false;
     controls.enableZoom = false;
     controls.saveState();
-    const grid = new T.GridHelper(12, 24, 0x275277, 0x183047);
+    const grid = new T.GridHelper(10, 30, 0x367498, 0x2b526e);
     grid.position.y = -1.44;
     grid.material.transparent = true;
     grid.material.opacity = 0.43;
@@ -381,6 +533,16 @@ export default function Stage({
     const rim = new T.DirectionalLight(0x9bddff, 3.5);
     rim.position.set(3, 2, -4);
     scene.add(rim);
+    const reflected = new T.PointLight(
+      [
+        0xffb72b, 0x3bebff, 0xf48231, 0xe74062, 0xe2aa47, 0x42ffbb, 0x675dff,
+        0xbb50ff, 0x32ffff, 0xffc669,
+      ][i],
+      23,
+      13,
+    );
+    reflected.position.set(2, 1, 2);
+    scene.add(reflected);
     const light = new T.DirectionalLight(0xffffff, 2.5);
     light.position.set(-3, 5, 4);
     scene.add(light);
@@ -474,7 +636,17 @@ export default function Stage({
     [i, x, z, last, seed, phase],
   );
   return (
-    <div className="stage">
+    <div className="stage" data-room={[0, 3, 1, 0, 1, 3, 2, 2, 3, 0][i]}>
+      <div className="rigLabel">
+        <strong>{names[i]}</strong>
+        <small>
+          {reading ? "Reading " + String(reading).padStart(2, "0") : "Standby"}
+        </small>
+      </div>
+      {reading > 0 && (
+        <div aria-hidden="true" className="readSweep" key={reading} />
+      )}
+
       <div
         className="viewport"
         role="img"

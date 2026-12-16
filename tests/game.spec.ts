@@ -1,7 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { starters } from "../src/inquiry.ts";
-import { worlds } from "../src/physics.ts";
+import { worlds, truth } from "../src/physics.ts";
+import { practiceFlight } from "../src/flight.ts";
 async function scan(page: Page) {
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -140,6 +141,12 @@ for (const [i, w] of worlds.entries())
       await page.getByRole("button", { name: "Rewind" }).click();
       await expect(clock).toContainText("0 s");
     }
+    const focus = page.locator(".plotFocus");
+    const beforeStep = await focus.innerText();
+    await page
+      .getByRole("button", { name: "Next reading", exact: true })
+      .click();
+    expect(await focus.innerText()).not.toEqual(beforeStep);
     await page.getByLabel("Graph type").selectOption("errors");
     await expect(page.locator(".plot")).toHaveAccessibleName(
       /Standardized residual/,
@@ -252,6 +259,48 @@ for (const [i, w] of worlds.entries())
     await page.getByText("Seal report").click();
     await expect(page.locator("#report-heading")).toBeFocused();
     await expect(page.getByText("Reveal governing law")).toBeInViewport();
+    const outcome = page.getByRole("region", { name: "Flight outcome" });
+    const screen = outcome.locator("video");
+    await expect(screen).toHaveAttribute(
+      "src",
+      new RegExp(
+        "end-" + String(i + 1).padStart(2, "0") + "-(hold|clear)\\.mp4$",
+      ),
+    );
+    await expect(screen).toHaveJSProperty("paused", true);
+    await screen.evaluate(async (v: HTMLVideoElement) => {
+      v.muted = true;
+      await v.play();
+    });
+    await expect
+      .poll(() => screen.evaluate((v: HTMLVideoElement) => v.currentTime), {
+        timeout: 18000,
+      })
+      .toBeGreaterThan(0.05);
+    const grade = await page.locator(".score").innerText();
+    if (await outcome.locator("summary").count()) {
+      await outcome.locator("summary").click();
+      const testValue = outcome.getByLabel(/Practice prediction/);
+      await testValue.fill("999999");
+      await outcome.getByText("Check course").click();
+      await expect(outcome.getByRole("status")).toContainText("too high");
+      const p = practiceFlight(i, "class-test");
+      await testValue.fill(String(truth(i, "class-test", p.x, p.z)));
+      await outcome.getByText("Check course").click();
+      await expect(outcome.getByRole("status")).toContainText(
+        "Course corrected",
+      );
+      await expect(screen).toHaveAttribute("src", /clear\.mp4$/);
+      await expect
+        .poll(() => screen.evaluate((v: HTMLVideoElement) => v.currentTime), {
+          timeout: 18000,
+        })
+        .toBeGreaterThan(0.05);
+      await expect(page.locator(".score")).toHaveText(
+        grade.replace(/\s+/g, " "),
+      );
+    }
+    await expect(page.getByText("Reveal governing law")).toBeVisible();
     await expect(
       page.locator("h3").filter({ hasText: strategy }),
     ).toBeVisible();

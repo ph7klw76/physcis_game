@@ -1,47 +1,70 @@
 WEBVTT
 
-00:00:01.000 --> 00:00:04.697
-[Captain] The channel is sealed. But a few
+00:00:01.600 --> 00:00:04.639
+[Atlas] Barrier intact. Detector
+registering counts.
+
+00:00:04.639 --> 00:00:09.060
+The predicted transmission was zero.
+Running a background check.
+
+00:00:10.700 --> 00:00:13.411
+[Lena] If you get my message, send one
+pulse back.
+
+00:00:13.411 --> 00:00:16.033
+One is enough. I'll be watching the
+counter.
+
+00:00:18.000 --> 00:00:21.697
+[Elias] The channel is sealed. But a few
 particles from our
 
-00:00:04.697 --> 00:00:08.475
+00:00:21.697 --> 00:00:25.475
 test beam reached the other side. Can we
 send a message?
 
-00:00:09.333 --> 00:00:12.798
-[Control] Lena is waiting for our reply.
-To reach her receiver,
+00:00:26.333 --> 00:00:29.798
+[Mira] Lena is waiting for our reply. To
+reach her receiver,
 
-00:00:12.798 --> 00:00:15.744
+00:00:29.798 --> 00:00:32.744
 we need to know what fraction of the beam
 gets through.
 
-00:00:16.600 --> 00:00:18.556
-[Control] Hold the beam energy fixed.
+00:00:33.600 --> 00:00:35.556
+[Mira] Hold the beam energy fixed.
 
-00:00:18.556 --> 00:00:23.180
+00:00:35.556 --> 00:00:40.180
 Increase the barrier width in equal steps.
 Track the transmission fraction.
 
-00:00:24.033 --> 00:00:26.831
-[Control] Compare the ratios between
+00:00:41.033 --> 00:00:43.831
+[Mira] Compare the ratios between
 successive readings.
 
-00:00:26.831 --> 00:00:30.561
+00:00:43.831 --> 00:00:47.561
 Near zero, measurement noise can overwhelm
 a ratio.
 
-00:00:31.400 --> 00:00:35.073
-[Control] Change the energy and challenge
+00:00:48.400 --> 00:00:52.073
+[Mira] Change the energy and challenge
 your model at another width.
 
-00:00:35.073 --> 00:00:39.045
+00:00:52.073 --> 00:00:56.045
 Remember, a true probability must stay
 between zero and one.
 
-00:00:39.900 --> 00:00:43.338
-[Control] Forecast three transmission
+00:00:57.200 --> 00:00:59.264
+[Elias] Don't turn up the beam yet.
+
+00:00:59.264 --> 00:01:03.167
+I want to know whether changing just the
+width makes any difference.
+
+00:01:04.533 --> 00:01:07.971
+[Mira] Forecast three transmission
 fractions. If she hears us,
 
-00:00:43.338 --> 00:00:45.435
+00:01:07.971 --> 00:01:10.068
 she'll switch on the return beacon.

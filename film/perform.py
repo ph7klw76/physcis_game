@@ -151,7 +151,7 @@ timeline = json.loads(Path("film/timeline.json").read_text(encoding="utf8"))
 
 
 def take(i, j):
-    ev = timeline[i]["events"][j]
+    ev = next(e for e in timeline[i]["events"] if e["slot"] == j)
     name = f"{i:02}-{j}"
     path = tmp / ("take-" + name)
     output = path.with_suffix(".mp4")
@@ -161,7 +161,7 @@ def take(i, j):
     seed = 124 + i * 12 + j
     np.random.seed(seed)
     random.seed(seed)
-    role = "captain" if j == 0 else "control"
+    role = "captain" if j == 0 else "lena" if j == 6 else "control"
     sr, data = wavfile.read(tmp / (name + ".wav"))
     assert sr == 24000 and len(data) == ev["samples"]
     delay = (ev["voice"] - ev["start"]) * 800
@@ -174,9 +174,9 @@ def take(i, j):
     print(name, frames, flush=True)
     expression = (
         [3, 4]
-        if i in (9, 10) and j == 0
+        if i in (9, 10) and j in (0, 6)
         else [4, 5]
-        if i in (0, 5, 7) and j == 0
+        if i in (0, 5, 7) and j in (0, 6)
         else 4
     )
     sdk.setup(
@@ -192,7 +192,9 @@ def take(i, j):
     video = cv2.VideoCapture(sdk.tmp_output_path)
     count = int(video.get(cv2.CAP_PROP_FRAME_COUNT))
     video.release()
-    assert count == frames, (count, frames)
+    # Some HuBERT window boundaries produce one trailing hold. The editor
+    # cuts on the 30 fps event boundary and never extends the dialogue.
+    assert frames <= count <= frames + 1, (count, frames)
     Path(sdk.tmp_output_path).replace(
         output if "sample" not in sys.argv else tmp / ("test-" + name + ".mp4")
     )
@@ -201,7 +203,7 @@ def take(i, j):
 
 for x in sys.argv[1:]:
     if x.isdigit():
-        for j in (0, 1, 5):
+        for j in (0, 1, 5, 6):
             take(int(x), j)
     elif "-" in x:
         take(*map(int, x.split("-")))

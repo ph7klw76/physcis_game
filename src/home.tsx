@@ -169,24 +169,19 @@ export function Instructor({ seed }: { seed: string }) {
     </>
   );
 }
-import firstContact from "./archive-0.webp";
-import deepSpace from "./archive-1.webp";
-import returnTrip from "./archive-2.webp";
-const plates = [firstContact, deepSpace, returnTrip];
-
+const scenes = import.meta.glob<string>("./case-*.webp", {
+  eager: true,
+  import: "default",
+});
 export function Art({ i }: { i: number }) {
-  // Use the return route for the final card so the ending stays a surprise.
-  const frame = i === 9 ? 11 : i + 1;
   return (
     <div className="art" aria-hidden="true">
       <div
         className="missionStill"
         style={{
-          backgroundImage: "url(" + plates[Math.floor(frame / 4)] + ")",
-          backgroundPosition:
-            (frame % 2 ? "100%" : "0%") +
-            " " +
-            (frame % 4 >= 2 ? "100%" : "0%"),
+          backgroundImage: "url(" + scenes["./case-" + (i + 1) + ".webp"] + ")",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
         }}
       />
     </div>
@@ -245,7 +240,11 @@ export function Atlas({
     s = labs[i];
   return (
     <>
-      <section className="hero" aria-label="Featured universe">
+      <section
+        className="hero"
+        data-world={i + 1}
+        aria-label="Featured universe"
+      >
         <div className={"banner b" + i}>
           <Art i={i} />
         </div>

@@ -21,6 +21,7 @@ export function Plot({ l, a, b }: { l: Lab; a: Fit | null; b: Fit | null }) {
     xmin = w.x[2],
     xmax = w.x[3];
   const [mode, switchTo] = useState("response");
+  const [cursor, inspect] = useState(0);
   const [slice, select] = useState("all");
   const z = slice === "all" ? l.z : +slice,
     rows = d.filter((p) => slice === "all" || p.z === z);
@@ -43,6 +44,10 @@ export function Plot({ l, a, b }: { l: Lab; a: Fit | null; b: Fit | null }) {
   const [lo, hi] = bounds(l, values, mode);
   const X = (x: number) => 62 + (410 * (x - xmin)) / (xmax - xmin),
     Y = (v: number) => 168 - (148 * (v - lo)) / (hi - lo);
+  const point = usable[Math.min(cursor, usable.length - 1)];
+  function move(step: number) {
+    inspect((usable.indexOf(point) + step + usable.length) % usable.length);
+  }
   const tick = (v: number) => +v.toPrecision(3);
   return (
     <>
@@ -95,6 +100,29 @@ export function Plot({ l, a, b }: { l: Lab; a: Fit | null; b: Fit | null }) {
               ". Exact readings follow in the table."
             }
             viewBox="0 0 500 215"
+            onPointerMove={(e) => {
+              const svg = e.currentTarget;
+              const p = svg.createSVGPoint();
+              p.x = e.clientX;
+              p.y = e.clientY;
+              const coords = p.matrixTransform(svg.getScreenCTM()!.inverse());
+              let distance = Infinity;
+              let closest = 0;
+              usable.forEach((v, k) => {
+                const dx = X(v.x) - coords.x;
+                const dy = residual
+                  ? Math.min(
+                      ...fits.map((f) => Math.abs(Y(error(v, f)) - coords.y)),
+                    )
+                  : Y(value(v.y)) - coords.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist < distance) {
+                  closest = k;
+                  distance = dist;
+                }
+              });
+              inspect(closest);
+            }}
           >
             <defs>
               <clipPath id="graph">
@@ -226,7 +254,53 @@ export function Plot({ l, a, b }: { l: Lab; a: Fit | null; b: Fit | null }) {
             <text textAnchor="middle" x="265" y="212">
               {w.x[0]} {w.x[1]}
             </text>
+            {point && (
+              <g pointerEvents="none">
+                <path
+                  d={"M" + X(point.x) + " 16v155"}
+                  stroke="#b6ecff"
+                  opacity=".54"
+                  strokeDasharray="3 4"
+                />
+                {!residual && (
+                  <circle
+                    cx={X(point.x)}
+                    cy={Y(value(point.y))}
+                    r={8}
+                    fill="none"
+                    stroke="white"
+                    strokeWidth="1.2"
+                  />
+                )}
+              </g>
+            )}
           </svg>
+          {point && (
+            <div className="plotFocus">
+              <button aria-label="Previous reading" onClick={() => move(-1)}>
+                ‹
+              </button>
+              <span aria-live="polite">
+                #{d.indexOf(point) + 1} · x {point.x} · z {point.z} ·{" "}
+                {residual
+                  ? fits
+                      .map(
+                        (f) =>
+                          (f === a ? "A" : "B") +
+                          " " +
+                          fmt(error(point, f)) +
+                          "σ",
+                      )
+                      .join(" · ")
+                  : log
+                    ? "log₁₀ y " + fmt(value(point.y))
+                    : fmt(point.y) + " ± " + fmt(point.sigma) + " " + w.unit}
+              </span>
+              <button aria-label="Next reading" onClick={() => move(1)}>
+                ›
+              </button>
+            </div>
+          )}
           <div className="small">
             {residual
               ? "● A · □ B · dashed guides at ±2σ · observed minus predicted, divided by instrument σ"

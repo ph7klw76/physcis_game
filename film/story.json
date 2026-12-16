@@ -8,12 +8,37 @@
     "z": "Receive the signal",
     "goal": "Begin with gravity",
     "lines": [
+      "Meridian evacuation in progress. Route calculation failed. Forty people remain on the station.",
+      "Elias, it's Lena. We've sealed the inner doors. I'm turning out the lights. Listen for me.",
       "Control, listen. Three notes, then my name. That's my sister Lena. We lost her station eight years ago.",
       "Dawn, we've traced the signal to Meridian. Forty life signs. Their beacon has power for one more call.",
       "There's a flight path through ten universes. At every crossing, the laws of physics change. Our maps end here.",
       "You're our flight scientist. Run a probe. Change one setting. Watch what moves, and what each reading costs.",
       "Find two explanations. Spend a credit where they disagree. Then predict three unseen results and report your uncertainty.",
+      "Atlas, stop trying to fly the old chart. Give the scientist every reading we've got.",
       "Seal your report to reveal the law. Start with Universe One. Dawn is already falling."
+    ],
+    "order": [
+      7,
+      6,
+      0,
+      1,
+      2,
+      3,
+      4,
+      8,
+      5
+    ],
+    "speakers": [
+      "Atlas",
+      "Lena",
+      "Elias",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Elias",
+      "Mira"
     ]
   },
   {
@@ -26,11 +51,36 @@
     "goal": "Predict acceleration",
     "lines": [
       "Control, I just watched our beacon vanish beneath the bow. Now we're falling after it.",
+      "Collision warning. My last estimate put that beacon above us. The error is growing.",
       "That beacon carries Lena's route. Miss it and we lose the only way to Meridian.",
+      "I dropped a beacon ahead of you. Leave it behind, and you'll never find this place.",
       "Release a probe from rest. Watch its initial inward acceleration as you double the separation, then double it again.",
       "Hold the source mass fixed for those runs. Now change the mass at one distance you've already tested.",
       "Do the same ratios hold? Pick two models that disagree farther out. Save a fresh setting for the test.",
+      "Mira, if one distance fits both guesses, give me a second distance where the guesses split.",
       "Predict the initial inward acceleration for three new approaches. Keep a margin for error. We'll need room to slow down."
+    ],
+    "order": [
+      0,
+      7,
+      1,
+      6,
+      2,
+      3,
+      4,
+      8,
+      5
+    ],
+    "speakers": [
+      "Elias",
+      "Atlas",
+      "Mira",
+      "Lena",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Elias",
+      "Mira"
     ]
   },
   {
@@ -42,12 +92,37 @@
     "z": "Applied force",
     "goal": "Predict acceleration",
     "lines": [
+      "I scheduled a simultaneous arrival. Scout two is drifting outside the corridor. Cancelling automatic thrust.",
       "We've got the route. Two scouts just fired identical engines. One shot ahead. The faster one barely responded.",
+      "If you're hearing this, you found our scouts. I gave them the same engines for a reason.",
       "The passage is closing. Our pilot needs the acceleration at ignition. We can't infer the full stopping distance from one reading.",
       "Apply the same forward force to a probe at rest and to one already moving fast. Compare their initial accelerations.",
       "At one launch speed, change only the applied force. Does the response scale the way you expected?",
       "Test a constant inertia model against a speed dependent one. Which observation would change your mind?",
+      "Two identical engines. One had a running start. That's the only difference I can see.",
       "Forecast three initial accelerations. The first scout is through. Something on the other side is slowing it down."
+    ],
+    "order": [
+      7,
+      0,
+      6,
+      1,
+      2,
+      3,
+      4,
+      8,
+      5
+    ],
+    "speakers": [
+      "Atlas",
+      "Elias",
+      "Lena",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Elias",
+      "Mira"
     ]
   },
   {
@@ -59,12 +134,37 @@
     "z": "Density",
     "goal": "Predict the drag",
     "lines": [
+      "Log entry seventeen. Even coasting, we burned through half our reserve just getting out of that cloud.",
       "Engines off, Control. We're still losing speed. I can see stars through this cloud, but I can feel it pulling us back.",
+      "Drive offline. Hull temperature climbing. The fuel plan assumed we could coast all the way to the relay.",
       "The scout has gone quiet. If we spend our fuel fighting this cloud, we won't have enough to bring anyone home.",
       "Measure the magnitude of the resisting force at several speeds. Keep the density fixed.",
       "Now double the density without changing speed. Compare the force ratio with the uncertainty in your readings.",
       "Could two different speed laws explain your data? Choose a faster run where their forecasts separate.",
+      "Atlas, save a little fuel. If our model breaks down at high speed, we'll need it.",
       "Forecast the strength of the drag for three new runs. I'm picking up a relay on the far side."
+    ],
+    "order": [
+      6,
+      0,
+      7,
+      1,
+      2,
+      3,
+      4,
+      8,
+      5
+    ],
+    "speakers": [
+      "Lena",
+      "Elias",
+      "Atlas",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Elias",
+      "Mira"
     ]
   },
   {
@@ -76,12 +176,37 @@
     "z": "Repulsor gain",
     "goal": "Bracket the reversal",
     "lines": [
+      "Docking aborted. Both sensors appear healthy. The force changed direction between the last two readings.",
       "I can see the relay. One step closer and it pushes us away. One step back and we're falling toward it.",
       "Lena left a recording inside that relay. To download it, Dawn has to hold still between two opposing forces.",
+      "Listen to the little clicks. That's the docking latch trying to close. We only get one clean connection.",
       "Hold the repulsor gain steady. Find one separation with outward force and another with inward force.",
       "Probe between them. If the reading is close to zero compared with its uncertainty, repeat it before choosing a side.",
       "Change the gain. Does your model predict where the sign will switch? Would a small displacement bring us back?",
+      "On my mark, let go of the controls. I want to know which way a small nudge will take us.",
       "Mark the range where the force reverses. Predict three signed forces. Listen. There's a pulse under that recording."
+    ],
+    "order": [
+      7,
+      0,
+      1,
+      6,
+      2,
+      3,
+      4,
+      8,
+      5
+    ],
+    "speakers": [
+      "Atlas",
+      "Elias",
+      "Mira",
+      "Lena",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Elias",
+      "Mira"
     ]
   },
   {
@@ -93,12 +218,37 @@
     "z": "Mass",
     "goal": "Recover the period",
     "lines": [
+      "Remember the bedroom wall? Three taps meant I was awake. I left the same three taps in the clock.",
       "One, two, three. That's Lena counting. She used to tap that rhythm through the wall when we were kids.",
       "Meridian encoded its coordinates with a spring clock. If the swing changes the period, we may be reading the wrong address.",
+      "Coordinates rejected. Two recordings of the same clock give different positions for the station.",
       "Keep the mass fixed. Release the oscillator from a small amplitude, then a much larger one. Time a full cycle.",
       "Repeat a timing. Is the shift larger than the scatter? Try the same amplitudes with another mass.",
       "Compare a fixed period at each mass with a model that also depends on amplitude. Test an unfamiliar swing.",
+      "I kept the watch you gave me, Lena. It's been eight years. Still runs a little fast.",
       "Forecast three periods so we can read the coordinates. Our scouts are already turning off course."
+    ],
+    "order": [
+      6,
+      0,
+      1,
+      7,
+      2,
+      3,
+      4,
+      8,
+      5
+    ],
+    "speakers": [
+      "Lena",
+      "Elias",
+      "Mira",
+      "Atlas",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Elias",
+      "Mira"
     ]
   },
   {
@@ -111,11 +261,36 @@
     "goal": "Predict vertical force",
     "lines": [
       "I launched a scout straight at Lena's coordinates. Look where it ended up. Something's throwing us sideways.",
+      "Log entry twenty. I watched the green light sweep over the glass. Then the first scout veered away.",
+      "Navigation error. Reversing the launch did not reverse the entire deflection. Requesting a second explanation.",
       "Two effects may be acting together. We need to separate them before Dawn can steer a path to Meridian.",
       "Choose a nonzero charge. Launch twice at the same speed in opposite directions. Record the signed vertical force.",
       "Average the readings. Then take half their difference. Which part changes sign when you reverse the launch?",
       "Try another charge. Make a prediction before the next run, and check whether the discrepancy exceeds the noise.",
+      "Hold the charge. If we change two things at once, we won't know which one moved the scout.",
       "Predict the vertical force for three launches. Keep the signs. We're nearly close enough to hear her."
+    ],
+    "order": [
+      0,
+      6,
+      7,
+      1,
+      2,
+      3,
+      4,
+      8,
+      5
+    ],
+    "speakers": [
+      "Elias",
+      "Lena",
+      "Atlas",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Elias",
+      "Mira"
     ]
   },
   {
@@ -127,12 +302,37 @@
     "z": "Tension",
     "goal": "Predict frequency",
     "lines": [
+      "Dawn, this is Meridian. The channel is... Elias, can you hear the end of this sentence?",
+      "Packet order corrupted. My decoder expected a single speed. The beginning and end no longer line up.",
       "I can hear Lena again. Half a word, then silence. The rest arrives seconds later.",
       "Meridian is talking to us through an elastic guide. To untangle the call, we need to know how each wave travels.",
       "Hold the tension fixed. Measure angular frequency at widely separated wave numbers. Follow a crest in the display.",
       "Divide each angular frequency by its wave number. Do the crest speeds agree within uncertainty?",
       "Repeat at another tension. Test two competing frequency curves where they disagree. A crest speed alone cannot time a whole pulse.",
+      "Mira, I know that voice. Put the fragments back in order. Even one word could tell us where to look.",
       "Predict three angular frequencies. We've recovered two words from her message. Channel sealed."
+    ],
+    "order": [
+      6,
+      7,
+      0,
+      1,
+      2,
+      3,
+      4,
+      8,
+      5
+    ],
+    "speakers": [
+      "Lena",
+      "Atlas",
+      "Elias",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Elias",
+      "Mira"
     ]
   },
   {
@@ -144,12 +344,37 @@
     "z": "Beam energy",
     "goal": "Predict transmission",
     "lines": [
+      "Barrier intact. Detector registering counts. The predicted transmission was zero. Running a background check.",
+      "If you get my message, send one pulse back. One is enough. I'll be watching the counter.",
       "The channel is sealed. But a few particles from our test beam reached the other side. Can we send a message?",
       "Lena is waiting for our reply. To reach her receiver, we need to know what fraction of the beam gets through.",
       "Hold the beam energy fixed. Increase the barrier width in equal steps. Track the transmission fraction.",
       "Compare the ratios between successive readings. Near zero, measurement noise can overwhelm a ratio.",
       "Change the energy and challenge your model at another width. Remember, a true probability must stay between zero and one.",
+      "Don't turn up the beam yet. I want to know whether changing just the width makes any difference.",
       "Forecast three transmission fractions. If she hears us, she'll switch on the return beacon."
+    ],
+    "order": [
+      7,
+      6,
+      0,
+      1,
+      2,
+      3,
+      4,
+      8,
+      5
+    ],
+    "speakers": [
+      "Atlas",
+      "Lena",
+      "Elias",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Elias",
+      "Mira"
     ]
   },
   {
@@ -161,12 +386,37 @@
     "z": "Field bias",
     "goal": "Predict mean spin",
     "lines": [
+      "Elias, I saw your pulse! I'm lighting the array. Tell me you can see all forty.",
       "She heard us. I can count forty lights. One for every survivor. Control, why are they fading?",
+      "Beacon strength unstable. Each lamp marks a person. The tiny magnets inside the power supply are losing alignment.",
       "The beacon depends on many tiny spins acting together. We need a range where their average alignment changes rapidly.",
       "Keep a small positive field bias fixed. Measure mean spin at several evenly spaced thermal energies.",
       "Find the steepest drop. Spend another reading inside that interval. Then repeat the comparison at a different bias.",
       "Can you distinguish a smooth crossover from a sharp jump with these data? Tell us what remains uncertain.",
+      "Keep the bias steady. Before we spend another reading, show me the narrowest interval that still matters.",
       "Predict mean spin for three new settings. If we keep those lights on, Dawn can finally dock."
+    ],
+    "order": [
+      6,
+      0,
+      7,
+      1,
+      2,
+      3,
+      4,
+      8,
+      5
+    ],
+    "speakers": [
+      "Lena",
+      "Elias",
+      "Atlas",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Elias",
+      "Mira"
     ]
   },
   {
@@ -178,12 +428,37 @@
     "z": "Signed velocity",
     "goal": "Plot the return",
     "lines": [
+      "I knew you'd remember the three notes. I never thought I'd get to hear you play them back.",
       "Lena just walked through the airlock. I counted forty people. Forty. Control, let's take them home.",
+      "Return path unresolved. My gravity calculation works on the outward leg. It fails when I turn us around.",
       "Gravity, motion and a hidden field are acting together. A model that fits one direction can fail on the return.",
       "Choose a radius. Launch at equal speeds in opposite directions and measure the initial inward acceleration.",
       "Repeat the pair at another radius. Compare the averages and the half differences. Which effects follow radius, and which follow direction?",
       "Challenge a single effect model with a combined one. Reserve a new setting for a test that could prove you wrong.",
+      "Atlas, open a channel to Earth. When you hear those three notes again, tell them we're coming home.",
       "Predict three inward accelerations. Include your uncertainty and seal the report. Forty people are waiting for your course home."
+    ],
+    "order": [
+      6,
+      0,
+      7,
+      1,
+      2,
+      3,
+      4,
+      8,
+      5
+    ],
+    "speakers": [
+      "Lena",
+      "Elias",
+      "Atlas",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Mira",
+      "Elias",
+      "Mira"
     ]
   }
 ]
