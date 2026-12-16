@@ -42,9 +42,19 @@ print(version("kokoro-onnx"), ort.__version__, flush=True)
 
 
 def speak(text, voice, stem):
+    # Approved dramatic performances have their own measured production clock.
+    if (Path("film/voices") / (stem + ".wav")).is_file():
+        return
     spoken = (
         text.replace("Dr.", "Doctor").replace("±", "plus or minus").replace("AI", "A I")
     )
+    # The default diphthong in "measurement noise" sounded like "nice".
+    # Keep the printed text intact and correct only the one recorded word.
+    exact = stem == "08-3"
+    if exact:
+        ipa = k.tokenizer.phonemize(spoken, "en-us")
+        assert "nˈɔɪz" in ipa
+        spoken = ipa.replace("nˈɔɪz", "nˈoɪz")
     key = hashlib.sha256(
         (spoken + voice + "0.96" + version("kokoro-onnx") + ort.__version__).encode()
     ).hexdigest()
@@ -52,7 +62,7 @@ def speak(text, voice, stem):
     stamp = out / (stem + ".sha256")
     if filename.exists() and stamp.exists() and stamp.read_text() == key:
         return
-    x, sr = k.create(spoken, voice=voice, speed=0.96, lang="en-us")
+    x, sr = k.create(spoken, voice=voice, speed=0.96, lang="en-us", is_phonemes=exact)
     assert sr == 24000 and len(x) > sr and np.isfinite(x).all()
     x = x / max(np.abs(x).max() / 0.87, np.mean(x * x) ** 0.5 / 0.115)
     with wave.open(str(filename), "wb") as w:

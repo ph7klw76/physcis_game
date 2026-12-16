@@ -62,19 +62,25 @@ def verify_interpolator(download=False):
     return ifnet_path
 
 
-def voices():
-    repo = "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
-    revision = "0c0e3051f131929182e2c023b9537f8b1c68adfe"
-    pins = json.loads(Path("film/voice-pins.json").read_text())
-    root = folder.parent / "voice"
+def speech(align=False):
+    if align:
+        repo = "facebook/wav2vec2-base-960h"
+        revision = "22aad52d435eb6dbaf354bdad9b0da84ce7d6156"
+        pins = json.loads(Path("film/alignment-pins.json").read_text())
+        root = folder.parent / "align"
+    else:
+        repo = "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
+        revision = "0c0e3051f131929182e2c023b9537f8b1c68adfe"
+        pins = json.loads(Path("film/voice-pins.json").read_text())
+        root = folder.parent / "voice"
     for rel, digest in pins.items():
         assert (root / rel).resolve().is_relative_to(root.resolve())
         fetch([repo, revision, rel, digest], root / rel)
 
 
 if __name__ == "__main__":
-    if "--voices" in sys.argv:
-        voices()
+    if "--voices" in sys.argv or "--align" in sys.argv:
+        speech("--align" in sys.argv)
         sys.exit(0)
     verify_interpolator(download=True)
     with ThreadPoolExecutor(2) as pool:

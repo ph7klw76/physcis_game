@@ -40,6 +40,7 @@ def verify(e):
             v.codec_context.name,
             a.codec_context.name,
         ) == (1920, 1080, 30, e["frames"], "yuv420p", "h264", "aac")
+        assert a.channels == 2 and a.rate == 48000
         duration = inp.duration / 1e6
         assert duration <= 120 and abs(duration - e["frames"] / 30) < 0.04
         assert (
@@ -79,14 +80,19 @@ def verify(e):
     )
     words = " ".join(
         re.sub(
-            r"WEBVTT|[\d:.]+ --> [\d:.]+|\[(Elias|Mira|Lena|Atlas)\]", "", raw
+            r"WEBVTT|[\d:.]+ --> [\d:.]+|\[(Elias|Mira|Lena|Atlas|Three notes|Three soft taps|Three broken notes)\]",
+            "",
+            raw,
         ).split()
     )
     assert words == " ".join(b["text"] for b in e["events"])
     decoded = np.frombuffer(
-        run(["-vn", "-ar", "24000", "-f", "f32le", "pipe:1"]).stdout, dtype="<f4"
+        run(["-vn", "-ac", "1", "-ar", "24000", "-f", "f32le", "pipe:1"]).stdout,
+        dtype="<f4",
     )
     _, master = wavfile.read(root / (n + ".wav"))
+    assert master.ndim == 2 and master.shape[1] == 2
+    master = master.astype(float).mean(axis=1)
     corr = []
     for ev in e["events"]:
         assert any(abs(ev["voice"] / 30 - x) < 0.001 for x, y in cues)

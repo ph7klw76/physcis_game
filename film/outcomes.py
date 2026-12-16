@@ -1,157 +1,258 @@
-"""Edit mission consequences from the audio masters and camera rolls."""
+"""Master both possible consequences of each sealed flight, with stereo sound."""
 
+from fractions import Fraction
 import hashlib
 import json
-import math
 import os
 import subprocess
-import time
-from fractions import Fraction
+import sys
 from pathlib import Path
-
 import av
 import numpy as np
 from scipy.io import wavfile
 
-studio = Path("../renders")
+from edit_list import ending, studio
+from recordings import recording
+from captions import captions
+from soundtrack import consequence, SR
+
 dest = Path("public/films")
+work = studio / "endings"
+work.mkdir(exist_ok=True)
 cues = json.loads(Path("film/endings.json").read_text(encoding="utf8"))
-records = []
 ff = os.environ.get("FFMPEG", "ffmpeg")
-sr = 24000
-for i, (title, win, hold) in enumerate(cues, 1):
-    for branch, words in [("hold", hold), ("clear", win)]:
-        cleared = branch == "clear"
-        key = f"end-{i:02}-{branch}"
-        hz, p = wavfile.read(studio / (key + ".wav"))
-        assert hz == sr
-        seconds = len(p) / sr
-        ticks = math.ceil((seconds + 1.56) * 24)
-        duration = ticks / 24
-        lead = 0.71
-        t = np.arange(ticks * 1000) / sr
-        sig = np.zeros_like(t)
-        voice = p.astype(float) / 32768
-        sig[17040 : 17040 + len(p)] = voice
-        for m, freq in enumerate(
-            [110, 164.81, 220, 277.18] if cleared else [92.5, 138.59, 185, 196]
-        ):
-            sig += 0.022 * np.sin(t * 2 * np.pi * freq) * np.sin(t * math.pi / duration)
-            ts = np.maximum(0, t - (0.025 + 0.20 * m if cleared else 0.04 + 0.31 * m))
-            sig += (
-                0.044
-                * np.sin(ts * 2 * np.pi * freq * (4 if cleared else 2))
-                * (1 - np.exp(-50 * ts))
-                * np.exp(-3 * ts)
-            )
-        sig += (
-            0.049
-            * np.sin(2 * np.pi * (t * 35 + 24 * (1 - np.exp(-4 * t))))
-            * np.exp(-2 * t)
-        )
-        wavfile.write(
-            studio / (key + ".wav.mix"),
-            sr,
-            (np.clip(sig, -0.96, 0.96) * 32767).astype("int16"),
-        )
-        a = studio / (f"unit-{i + 24:02}.mp4" if cleared else f"track-{i:02}.mp4")
-        b = studio / f"unit-{(i + 35 if cleared else 46 + i % 2):02}.mp4"
-        deadline = time.time() + 480
-        while not b.exists():
-            if time.time() > deadline:
-                raise FileNotFoundError(b)
-            time.sleep(2)
-        # The first cut revisits the physical situation. The second shows a
-        # recovered beacon, survivors, or a crew member calling off the trial.
-        split = round(ticks * (0.38 if cleared else 0.59))
-        with av.open(str(studio / (key + ".picture.mp4")), "w") as out:
-            s = out.add_stream("libx264", rate=24)
-            s.width = 960
-            s.height = 540
-            s.pix_fmt = "yuv420p"
-            s.options = {"preset": "veryfast", "crf": "18", "threads": "3"}
-            for source, start, frames in [(a, 0, split), (b, split, ticks - split)]:
-                with av.open(str(source)) as take:
-                    stream = take.streams.video[0]
-                    end = stream.frames - 1
-                    seq = take.decode(video=0)
-                    j = -1
-                    for n in range(frames):
-                        idx = round(n * end / (frames - 1))
-                        while j < idx:
-                            pic = next(seq)
-                            j += 1
-                        f = pic.reformat(960, 540, format="yuv420p")
-                        f.pts = start + n
-                        f.pict_type = 0
-                        f.time_base = Fraction(1, 24)
-                        for packet in s.encode(f):
-                            out.mux(packet)
-            for packet in s.encode():
-                out.mux(packet)
-        tmp = studio / (key + ".mix.mp4")
-        subprocess.run(
-            [
-                ff,
-                "-v",
-                "error",
-                "-y",
-                "-i",
-                studio / (key + ".picture.mp4"),
-                "-i",
-                studio / (key + ".wav.mix"),
-                "-c:v",
-                "copy",
-                "-af",
-                "loudnorm=I=-18:TP=-3.5:LRA=9",
-                "-ar",
-                "48000",
-                "-c:a",
-                "aac",
-                "-b:a",
-                "128k",
-                "-t",
-                str(duration),
-                "-movflags",
-                "+faststart",
-                tmp,
-            ],
-            check=True,
-        )
-        speaker = "Mira" if not cleared else "Lena" if i in [7, 10] else "Elias"
 
-        def stamp(t):
-            return f"00:00:{t:06.3f}"
 
-        vtt = dest / (key + ".vtt")
-        vtt.write_text(
-            f"WEBVTT\n\n{stamp(lead)} --> {stamp(lead + seconds)}\n[{speaker}] {words}\n",
-            encoding="utf8",
-            newline="\n",
+def stamp(seconds):
+    ms = round(seconds * 1000)
+    return f"00:{ms // 60000:02d}:{ms // 1000 % 60:02d}.{ms % 1000:03d}"
+
+
+def caption(path, speaker, words, voice, lead, home):
+    rows = ["WEBVTT", ""]
+
+    def cue(start, end, value):
+        rows.extend([stamp(start) + " --> " + stamp(end), value, ""])
+
+    if home:
+        cue(2.6, lead - 0.08, "[Rain falls]")
+    if path.stem == "end-05-clear":
+        cue(0.11, lead - 0.04, "[Three notes]")
+    for a, b, words in captions(path.stem, speaker, words, len(voice), 39):
+        cue(lead + a / SR, lead + b / SR, words)
+    if home:
+        cue(12.03, 13.94, "[Three notes]")
+    path.write_text("\n".join(rows) + "\n", encoding="utf8", newline="\n")
+    return (len(rows) - 2) // 3
+
+
+def mix(i, win):
+    key, edit, lead, length = ending(i, "clear" if win else "hold")
+    hz, v = wavfile.read(recording(key))
+    assert hz == SR and len(v) / SR == length
+    voice = v.astype(float) / 32768
+    speaker = "Mira" if not win else "Lena" if i in (7, 10) else "Elias"
+    body = cues[i - 1][1 if win else 2]
+    music = consequence(i, win, edit, lead, voice)
+    assert len(music) == edit[-1].stop * 1000
+    wavfile.write(work / (key + ".wav"), SR, music)
+    count = caption(work / (key + ".vtt"), speaker, body, voice, lead, win and i == 10)
+    return key, edit, speaker, count, music
+
+
+def picture(key, edit):
+    with av.open(str(work / (key + ".picture.mp4")), "w") as out:
+        v = out.add_stream("libx264", rate=24)
+        v.width = 1920
+        v.height = 1080
+        v.pix_fmt = "yuv420p"
+        v.options = {
+            "preset": "medium",
+            "crf": "18",
+            "threads": "5",
+            "x264-params": "colorprim=bt709:transfer=bt709:colormatrix=bt709:range=tv:keyint=36:vbv-maxrate=5300:vbv-bufsize=8000",
+        }
+        for shot in edit:
+            with av.open(str(shot.path)) as take:
+                s = take.streams.video[0]
+                assert (s.width, s.height, s.average_rate, s.frames) == (
+                    1920,
+                    1080,
+                    24,
+                    shot.frames,
+                )
+                for k, src in enumerate(take.decode(video=0)):
+                    frame = src.reformat(
+                        format="yuv420p",
+                        src_colorspace="ITU601",
+                        dst_colorspace="ITU709",
+                    )
+                    frame.pts = k + shot.start
+                    frame.time_base = Fraction(1, 24)
+                    frame.pict_type = 0
+                    for packet in v.encode(frame):
+                        out.mux(packet)
+                assert k + 1 == shot.frames
+        for packet in v.encode():
+            out.mux(packet)
+
+
+def publish(key, edit, speaker, count, music):
+    duration = edit[-1].stop / 24
+    tmp = work / (key + ".mp4")
+    subprocess.run(
+        [
+            ff,
+            "-v",
+            "error",
+            "-y",
+            "-i",
+            work / (key + ".picture.mp4"),
+            "-i",
+            work / (key + ".wav"),
+            "-c:v",
+            "copy",
+            "-af",
+            "loudnorm=I=-18:TP=-3.5:LRA=9",
+            "-ar",
+            "48000",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "160k",
+            "-t",
+            str(duration),
+            "-movflags",
+            "+faststart",
+            tmp,
+        ],
+        check=True,
+    )
+    # Publish a real poster also for paused and reduced-motion playback.
+    jpg = tmp.with_suffix(".jpg")
+    subprocess.run(
+        [
+            ff,
+            "-v",
+            "error",
+            "-y",
+            "-i",
+            tmp,
+            "-vf",
+            "scale=1280:720:flags=lanczos",
+            "-frames:v",
+            "1",
+            "-q:v",
+            "2",
+            "-update",
+            "1",
+            jpg,
+        ],
+        check=True,
+    )
+    with av.open(str(tmp)) as c:
+        a = c.streams.audio[0]
+        s = c.streams.video[0]
+        assert (len(c.streams.audio), a.channels, a.rate, a.codec_context.name) == (
+            1,
+            2,
+            48000,
+            "aac",
         )
-        with av.open(str(tmp)) as container:
-            assert len(container.streams.audio) == 1
-            assert abs(container.duration / 1e6 - duration) < 0.05
-            assert sum(1 for _ in container.decode(video=0)) == ticks
-        subprocess.run(
-            [ff, "-v", "error", "-xerror", "-i", tmp, "-map", "0:a", "-f", "null", "-"],
-            check=True,
+        assert (
+            s.width,
+            s.height,
+            s.average_rate,
+            s.frames,
+            s.format.name,
+            s.codec_context.name,
+        ) == (1920, 1080, 24, edit[-1].stop, "yuv420p", "h264")
+        assert (
+            abs(c.duration / 1e6 - duration) < 0.05
+            and abs(float(a.duration * a.time_base) - duration) < 0.05
         )
-        video = dest / (key + ".mp4")
-        tmp.replace(video)
-        records.append(
-            dict(
-                id=key,
-                frames=ticks,
-                seconds=round(duration, 3),
-                speaker=speaker,
-                hashes={
-                    f.suffix[1:]: hashlib.sha256(f.read_bytes()).hexdigest()
-                    for f in (vtt, video)
-                },
-            )
+        assert duration <= 120
+        for k, frame in enumerate(c.decode(video=0)):
+            assert abs(frame.time - k / 24) < 1e-6
+        assert k + 1 == edit[-1].stop
+    check = subprocess.run(
+        [
+            ff,
+            "-hide_banner",
+            "-nostats",
+            "-xerror",
+            "-i",
+            tmp,
+            "-vn",
+            "-filter:a",
+            "loudnorm=I=-17:TP=-2:LRA=9:print_format=json",
+            "-f",
+            "null",
+            "-",
+        ],
+        capture_output=True,
+        check=True,
+    ).stderr.decode("utf8", errors="replace")
+    assert "yuv420p(tv, bt709" in check
+    levels = json.loads(check[check.rindex("{") : check.rindex("}") + 1])
+    assert -20 < float(levels["input_i"]) < -14 and float(levels["input_tp"]) < -0.9, (
+        key,
+        levels,
+    )
+    raw = subprocess.check_output(
+        [
+            ff,
+            "-v",
+            "error",
+            "-xerror",
+            "-i",
+            tmp,
+            "-vn",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-f",
+            "f32le",
+            "pipe:1",
+        ]
+    )
+    decoded = np.frombuffer(raw, dtype="<f4")
+    assert abs(len(music) - len(decoded)) < 1600
+    steps = min(len(decoded), len(music))
+    corr = float(np.corrcoef(decoded[:steps], music[:steps].mean(axis=1))[0, 1])
+    assert corr > 0.94, (key, corr)
+    hashes = {}
+    for ext in ("mp4", "jpg", "vtt"):
+        file = tmp.with_suffix("." + ext)
+        hashes[ext] = hashlib.sha256(file.read_bytes()).hexdigest()
+        file.replace(dest / file.name)
+    print(key, duration, corr, levels["input_i"], flush=True)
+    return dict(
+        id=key,
+        frames=edit[-1].stop,
+        seconds=round(duration, 3),
+        speaker=speaker,
+        cues=count,
+        LUFS=float(levels["input_i"]),
+        dBTP=float(levels["input_tp"]),
+        audioCorrelation=round(corr, 4),
+        hashes=hashes,
+    )
+
+
+if __name__ == "__main__":
+    selected = [int(x) for x in sys.argv[1:] if x.isdigit()]
+    records = []
+    for i in selected or range(1, 11):
+        for win in (False, True):
+            row = mix(i, win)
+            if "sound" in sys.argv:
+                continue
+            if "mux" not in sys.argv:
+                picture(*row[:2])
+            records.append(publish(*row))
+    if len(records) == 20 and not selected:
+        Path("film/outcome-checks.json").write_text(
+            json.dumps(records, indent=2) + "\n"
         )
-        print(key, ticks, flush=True)
-Path("film/outcome-checks.json").write_text(
-    json.dumps(records, indent=2) + "\n", encoding="utf8"
-)

@@ -1,4 +1,4 @@
-"""Render original cast takes in the offline Ditto pipeline. See README for pins."""
+"""Record dialogue over the moving, closed-mouth cast plates from photography.py."""
 
 import hashlib
 import json
@@ -15,6 +15,7 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 from scipy.io import wavfile
+from recordings import recording
 from scipy.signal import resample_poly
 
 sys.path.insert(0, str(Path("../ditto").resolve()))
@@ -29,6 +30,10 @@ import torch
 
 src = Path("../actor")
 tmp = Path("../renders")
+studio = Path("../finish")
+test = "audition" in sys.argv
+acting = studio / ("audition" if test else "acting")
+acting.mkdir(exist_ok=True)
 cfg = src / "ditto_cfg/v0.4_hubert_cfg_trt.pkl"
 assert (
     hashlib.sha256(cfg.read_bytes()).hexdigest()
@@ -145,15 +150,25 @@ torch.set_num_threads(2)
 pipeline.print_cfg = lambda **k: None
 from functools import partial
 
-pipeline.tqdm = partial(pipeline.tqdm, mininterval=4)
+pipeline.tqdm = partial(pipeline.tqdm, disable=True)
+pipeline.VideoWriterByImageIO = partial(
+    pipeline.VideoWriterByImageIO, crf=10, pixelformat="yuv444p"
+)
 sdk = pipeline.StreamSDK(str(cfg), str(src / "ditto_onnx"))
+# Preserve the original eyes, hair, ears and background. The driving model
+# contributes expression only, centered on the lower face. A soft transition
+# across the cheeks avoids a hard border or the old square texture change.
+yy, xx = np.mgrid[:512, :512]
+radius = np.hypot((xx - 255) / 138, (yy - 332) / 121)
+weight = np.clip((1 - radius) / 0.47, 0, 1)
+sdk.putback.mask_ori_float = (weight**2 * (3 - 2 * weight)).astype(np.float32)
 timeline = json.loads(Path("film/timeline.json").read_text(encoding="utf8"))
 
 
 def take(i, j):
     ev = next(e for e in timeline[i]["events"] if e["slot"] == j)
     name = f"{i:02}-{j}"
-    path = tmp / ("take-" + name)
+    path = acting / ("take-" + name)
     output = path.with_suffix(".mp4")
     if output.is_file() and "refresh" not in sys.argv:
         return
@@ -161,16 +176,25 @@ def take(i, j):
     seed = 124 + i * 12 + j
     np.random.seed(seed)
     random.seed(seed)
-    role = "captain" if j == 0 else "lena" if j == 6 else "control"
-    sr, data = wavfile.read(tmp / (name + ".wav"))
+    from edit_list import performance
+
+    reel, length = performance(i, j)
+    if test:
+        reel = os.environ.get("TEST_REEL", "pilot-101")
+        length = int(os.environ.get("TEST_LENGTH", "75"))
+    plate = studio / "wan" / (reel + ".mp4")
+    assert plate.is_file(), plate
+    sr, data = wavfile.read(recording(name))
     assert sr == 24000 and len(data) == ev["samples"]
     delay = (ev["voice"] - ev["start"]) * 800
     end = (ev["end"] - ev["start"]) * 800
     speech = np.pad(data.astype(np.float32) / 32768, (delay, end - delay - len(data)))
     speech = resample_poly(speech, 2, 3).astype(np.float32)
-    if "sample" in sys.argv:
-        speech = speech[:64000]
-    frames = math.ceil(len(speech) / 640)
+    # In-points are chapter-accurate. Coverage takes over before the plate
+    # ends, so the actor and any background action run in one direction.
+    frames = math.ceil(length * 25 / 30) + 4
+    speech = speech[: frames * 640]
+    assert len(speech) == frames * 640
     print(name, frames, flush=True)
     expression = (
         [3, 4]
@@ -180,13 +204,28 @@ def take(i, j):
         else 4
     )
     sdk.setup(
-        "film/cast/" + role + ".png",
+        str(plate),
         str(path),
+        template_n_frames=frames,
+        smo_k_s=1,
+        relative_d=True,
+        use_d_keys=("exp",),
+        drive_eye=False,
         sampling_timesteps=24,
         emo=expression,
         max_size=1536,
     )
-    sdk.setup_Nd(N_d=frames, fade_in=4, fade_out=4)
+    assert sdk.source_info_frames == frames, (plate, frames, sdk.source_info_frames)
+    # A listening actor occasionally purses their lips. Subtract that
+    # incidental motion from the driving target, leaving the original input
+    # landmarks intact for the warp. Retain the real eyes, head and breathing.
+    faces = sdk.source_info["x_s_info_lst"]
+    resting = np.mean([frame["exp"] for frame in faces[:4]], axis=0)
+    mouth = sdk.motion_stitch.fix_exp_a1
+    controls = {
+        n: {"delta_exp": (resting - f["exp"]) * mouth} for n, f in enumerate(faces)
+    }
+    sdk.setup_Nd(N_d=frames, fade_in=4, fade_out=3, ctrl_info=controls)
     sdk.audio2motion_queue.put(sdk.wav2feat.wav2feat(speech))
     sdk.close()
     video = cv2.VideoCapture(sdk.tmp_output_path)
@@ -195,9 +234,9 @@ def take(i, j):
     # Some HuBERT window boundaries produce one trailing hold. The editor
     # cuts on the 30 fps event boundary and never extends the dialogue.
     assert frames <= count <= frames + 1, (count, frames)
-    Path(sdk.tmp_output_path).replace(
-        output if "sample" not in sys.argv else tmp / ("test-" + name + ".mp4")
-    )
+    Path(sdk.tmp_output_path).replace(output)
+    # The next cast plate may contain several hundred MiB of volumetric data.
+    sdk.source_info = None
     print("Finished", name, round(time.time() - t0, 2), "seconds", flush=True)
 
 

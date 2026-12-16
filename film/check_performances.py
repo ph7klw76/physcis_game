@@ -9,6 +9,7 @@ from pathlib import Path
 
 import av
 import numpy as np
+from edit_list import framing, performance, studio
 
 events = json.loads(Path("film/timeline.json").read_text(encoding="utf8"))
 metrics = []
@@ -28,17 +29,21 @@ for i, film in enumerate(events):
             j = ev["slot"]
             if j not in (0, 1, 5, 6):
                 continue
-            clip = Path(f"../renders/take-{i:02}-{j}.mp4")
+            clip = studio / "acting" / f"take-{i:02}-{j}.mp4"
             with av.open(str(clip)) as take:
                 head = ev["start"]
                 samples = ev["samples"]
-                n = ev["end"] - head
-                assert take.streams.video[0].frames - (25 * n + 29) // 30 in (0, 1)
-                # Use only the unobstructed portion, before any cut to archive.
-                first = ev["voice"] - head + 3
-                last = min(
-                    int(n * (0.51 if j == 0 else 0.95)), first + samples // 800 - 6
+                _, visible = performance(i, j)
+                assert take.streams.video[0].frames - (25 * visible + 29) // 30 in (
+                    4,
+                    5,
                 )
+                # Compare the speaking portion of the 25 Hz source against
+                # the published 30 Hz result. Exclude handles and the cut.
+                first = ev["voice"] - head + 3
+                last = min(visible - 3, ev["voice"] - head + samples // 800 - 6)
+                left, _, width, _, factor, cx, _ = framing(i, j)
+                center = round((left + width / 2 + (0.5 - cx) * 1280 * factor) / 4)
                 positions = list(range(first, last, 3))
                 assert len(positions) > 14
                 published.seek(round(head * 1e6 / 30))
@@ -50,13 +55,6 @@ for i, film in enumerate(events):
                 for k, source in enumerate(take.decode(video=0)):
                     if k in expected.values():
                         # Map the actor's mouth region into final delivery space.
-                        factor = (
-                            1 + 0.017 * (i % 3)
-                            if j == 0
-                            else 1 + 0.018 * (i % 4)
-                            if j == 1
-                            else 1
-                        )
                         side = round(160 * factor)
                         small = luminance(source, 2 * side, round(180 * factor))
                         top = small.shape[0] // 2
@@ -67,7 +65,7 @@ for i, film in enumerate(events):
                 for rendered in published.decode(video=0):
                     t = round(rendered.time, 3)
                     if t in expected:
-                        x = 225 if j == 5 else 160
+                        x = center
                         patch = luminance(rendered, 320, 180)[89:109, x - 20 : x + 20]
                         measured.append(patch)
                     if t >= max(expected):

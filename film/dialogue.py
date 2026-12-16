@@ -111,7 +111,16 @@ def take(name, lena, words, direction, seed):
         seed = 570
         words = "Eight years, Elias... Do you remember what rain smells like? ... We're home."
         notes = "In natural American English. A tired woman in her mid thirties, intimate, hushed and very relieved. Her voice trembles with a smile. A long pause before the last two words. No narration."
-    return name, ("Sohee" if lena else "Ryan"), words, notes, seed
+    revision = json.loads(Path("film/voice-edits.json").read_text(encoding="utf8"))[
+        name
+    ]
+    if "direction" in revision:
+        notes = revision["direction"]
+        seed = revision["seed"]
+        words = revision.get("pronunciation", words)
+    speaker = "Sohee" if lena else "Ryan"
+    assert revision["file"] == f"{name}-{speaker}-{seed}"
+    return name, speaker, words, notes, seed
 
 
 def record(model, name, speaker, words, notes, seed):
