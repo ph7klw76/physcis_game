@@ -1958,3 +1958,62 @@ a.guideLink {
   text-underline-offset: 4px;
   overflow-wrap: anywhere;
 }
+
+.rangeCheck,
+.referenceRows,
+.limitForm {
+  border: 1px solid #35516b;
+  border-radius: 10px;
+  padding: 13px 15px;
+  background: #0c1b2a;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.rangeCheck strong,
+.referenceRows strong {
+  color: var(--cyan);
+}
+.rangeCheck.caution,
+.forecastCaution {
+  border-left: 3px solid #f7bd78;
+  background: #231e1c;
+}
+.rangeCheck.caution strong,
+.forecastCaution strong {
+  color: #ffd098;
+}
+.forecastCaution {
+  padding: 9px 12px;
+  border-radius: 5px;
+}
+.rangeCheck p,
+.referenceRows p,
+.limitForm p,
+.caseHelp {
+  margin-top: 8px;
+}
+.caseHelp .guideLink {
+  display: flex;
+  min-height: 36px;
+  text-align: left;
+  justify-content: flex-start;
+}
+.referenceRows {
+  margin-top: 8px;
+}
+.rangeCheck ul {
+  padding-left: 20px;
+  line-height: 1.6;
+}
+.limitForm .secondary {
+  margin-top: 8px;
+}
+@media (forced-colors: active) {
+  .rangeCheck,
+  .referenceRows,
+  .limitForm,
+  .forecastCaution {
+    background: Canvas !important;
+    border: 1px solid CanvasText;
+  }
+}

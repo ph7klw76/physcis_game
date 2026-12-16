@@ -1,3 +1,4 @@
+import { displayMiss, probeFit } from "./forecast.ts";
 import { useState } from "react";
 import { CheckCircle2, Flag, Lightbulb } from "lucide-react";
 import {
@@ -53,15 +54,17 @@ export function DesignCheck({ l }: { l: Lab }) {
   const { xSpan, zSpan, ceiling, repeat } = coverage(l);
   const w = worlds[l.i];
   const hint =
-    xSpan < 0.5
-      ? "Hold " +
-        w.z[0].toLowerCase() +
-        " fixed. Try more widely spaced x values."
-      : zSpan < 0.25
-        ? "Return to a measured x. Vary " + w.z[0].toLowerCase() + " alone."
-        : !repeat
-          ? "Repeat a setting to check scatter."
-          : "Check for a pattern in the residuals before extrapolating.";
+    new Set(l.data.map((p) => p.x)).size < 3
+      ? "First vary x with z fixed. The bars show how much of each control you have tested."
+      : xSpan < 0.5
+        ? "Hold " +
+          w.z[0].toLowerCase() +
+          " fixed. Try more widely spaced x values."
+        : zSpan < 0.25
+          ? "Return to a measured x. Vary " + w.z[0].toLowerCase() + " alone."
+          : !repeat
+            ? "Repeat a setting to check scatter."
+            : "Check for a pattern in the residuals before extrapolating.";
   return (
     <section className="reach">
       <div className="row">
@@ -184,8 +187,9 @@ export function Recovery({ l }: { l: Lab }) {
       <summary>Both models failed? Plan a revision</summary>
       <p>{recovery[l.i]}</p>
       <p>
-        Look for a pattern of signed errors. Edit a model above and check its
-        held-out error. The original test remains frozen.
+        Open Residuals in Evidence. A run of errors with the same sign suggests
+        a missing effect. Change a model below and compare the held-out error.
+        The original forecasts stay frozen.
       </p>
     </details>
   );
@@ -219,6 +223,9 @@ export function Rubric({ l }: { l: Lab }) {
 export function Diagnostic({ l, f, k }: { l: Lab; f: Fit; k: "A" | "B" }) {
   const cv = validation(f.name, l.data, k === "A" ? l.ca : l.cb);
   const status = domain(l.i, f.predict(l));
+  const failures = l.trial
+    ? probeFit(l.i, f).filter((p) => p.problem).length
+    : 0;
   return (
     <div className="diagnostic">
       <p>
@@ -229,7 +236,13 @@ export function Diagnostic({ l, f, k }: { l: Lab; f: Fit; k: "A" | "B" }) {
       {f.name === "Custom" ? (
         <small>Fixed formula · no refit</small>
       ) : cv === null ? (
-        <small>Need more independent settings for validation.</small>
+        <small>
+          No held-out check yet. Leaving out one setting made the fit or
+          prediction unreliable.{" "}
+          {f.name === "Quadratic"
+            ? "For a quadratic, try four distinct x values so that at least three remain in each fit."
+            : "Vary inputs independently and try another setting."}
+        </small>
       ) : null}
       {!l.trial && (
         <p>
@@ -238,23 +251,42 @@ export function Diagnostic({ l, f, k }: { l: Lab; f: Fit; k: "A" | "B" }) {
         </p>
       )}
       {status && !l.trial && <p className="warning">{status}</p>}
+      {l.trial && (
+        <p className={failures ? "warning" : "small"}>
+          Practice checks outside allowed range · {failures} of 6
+        </p>
+      )}
     </div>
   );
 }
 export function Contrast({ a, b, l }: { a: Fit; b: Fit; l: Lab }) {
   const support = Math.min(quality(a, l.data), quality(b, l.data));
   const gap = Math.abs(a.predict(l) - b.predict(l));
+  const bands = l.data
+    .map((row) => (row.sigma * (row.precision ? 3 : 1)) / (l.precision ? 3 : 1))
+    .sort((u, v) => u - v);
+  const middle = Math.floor(bands.length / 2);
+  const typical =
+    (bands[middle] + bands[Math.floor((bands.length - 1) / 2)]) / 2;
   return (
     <div className="contrast" role="status">
       <strong>
         Forecast gap {fmt(gap)} {worlds[l.i].unit}
       </strong>
       <p>
-        {support < 0.5
-          ? "At least one model already misses the data badly. A larger gap alone earns little credit."
-          : gap <= 2 * Math.max(a.se(l), b.se(l))
-            ? "The model estimates overlap or nearly coincide. Try a different x or z."
-            : "Compare this gap with the noise in nearby readings. Look for a gap that both models can defend."}
+        Typical noise · {fmt(typical)} {worlds[l.i].unit} (median σ adjusted to
+        your precision setting). Noise at the new setting can differ.
+      </p>
+      <p>
+        {domain(l.i, a.predict(l)) || domain(l.i, b.predict(l))
+          ? "A model predicts an impossible result at this setting. Check its assumptions before spending your one test."
+          : support < 0.5
+            ? "At least one model already misses the data badly. A larger gap alone earns little credit."
+            : gap <= typical
+              ? "This split is smaller than or equal to typical noise in your readings. Try a more widely separated setting before testing."
+              : gap <= 2 * Math.max(a.se(l), b.se(l))
+                ? "The model estimates overlap or nearly coincide. Try a different x or z."
+                : "Compare this gap with the noise in nearby readings. Look for a gap that both models can defend."}
       </p>
     </div>
   );
@@ -286,8 +318,8 @@ export function Frozen({ l }: { l: Lab }) {
         x = {row.x} · z = {row.z} · preferred {t.preferred}
       </p>
       <p>
-        A predicted {fmt(t.a)} · missed by {fmt(v.da)}σ<br />B predicted{" "}
-        {fmt(t.b)} · missed by {fmt(v.db)}σ<br />
+        A predicted {fmt(t.a)} · missed by {displayMiss(v.da)}σ<br />B predicted{" "}
+        {fmt(t.b)} · missed by {displayMiss(v.db)}σ<br />
         Observed {fmt(row.y)} ± {fmt(row.sigma)} {worlds[l.i].unit}
       </p>
       <details>

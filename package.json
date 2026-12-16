@@ -9,6 +9,7 @@
     "test": "node --experimental-strip-types --test tests/science.test.ts",
     "browser": "playwright test",
     "pilot": "node --experimental-strip-types tests/pilot.mjs --previous && node --experimental-strip-types tests/pilot.mjs && python tests/check_pilot.py",
+    "visits": "node tests/first-visit.mjs && node tests/first-visit.mjs --follow",
     "access": "node tests/access-probe.mjs",
     "preview": "vite preview"
   },

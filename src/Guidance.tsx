@@ -60,11 +60,11 @@ export function Guide({
         ],
         [
           "Model test · compare and revise",
-          "Pick two models. Move to an unmeasured pair where they disagree. Explain your choice and press Test models once. Use the two misses to judge both models. Choose a revised fit and explain your reasoning.",
+          "Pick two models. Move to an unmeasured pair where they disagree. Explain your choice and press Test models once. Use the two misses to judge both models. Check your revised fit against held-out readings and the practice limits. Explain your choice.",
         ],
         [
           "Predict · submit three estimates",
-          "Revealing the cases ends data collection. For each case, predict the true value and enter a half-width for an 80% interval. Explain your uncertainty, review the numbers and seal your report.",
+          "Check the model at the limits before revealing the cases. Revealing ends data collection. Predict each value and enter a half-width for an 80% interval. If both models give impossible numbers, use the measured settings shown in that case. Explain your reasoning and seal your report.",
         ],
       ].map(([title, body], j) => (
         <section className="step" key={title}>
@@ -201,7 +201,7 @@ export function FirstSteps({
               inputs +
               ". Keep z fixed to isolate the effect of x. Repeats help check noise."
             : l.budget - l.spent > 1
-              ? "Open Model test to compare two explanations, or collect more evidence first."
+              ? "Open Model test when you have two explanations to compare. Leave at least one pair of settings unmeasured."
               : "Open Model test. Use your last credit for a standard test."}
       </p>
       <details className="lesson">
@@ -231,6 +231,14 @@ export function FirstSteps({
           })}
         </div>
         <p>{start.question}</p>
+        {!l.trial && count >= 3 && l.budget - l.spent > 4 && (
+          <p>
+            <strong>Optional check for a second effect.</strong> Repeat the x
+            sweep at another z. One isolated reading at the new z may leave too
+            little evidence to check a model that uses both inputs. Keep a fresh
+            pair for the model test.
+          </p>
+        )}
       </details>
     </div>
   );

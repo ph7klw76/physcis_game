@@ -1,6 +1,6 @@
 # The Unknown Universe
 
-[Open the game](https://ph7klw76.github.io/physcis_game/) · [Student guide](docs/student-guide.md) · [Student walkthrough and changes](docs/student-review.md) · [Simulated pilot and accessibility review](docs/simulated-pilot.md) · [Instructor guide](docs/teaching.md) · [Model specifications and references — spoilers](docs/physics.md)
+[Open the game](https://ph7klw76.github.io/physcis_game/) · [Student guide](docs/student-guide.md) · [First-visit simulation](docs/first-visit.md) · [Student walkthrough and changes](docs/student-review.md) · [Simulated pilot and accessibility review](docs/simulated-pilot.md) · [Instructor guide](docs/teaching.md) · [Model specifications and references — spoilers](docs/physics.md)
 
 An undergraduate investigation game for one learner per browser profile. Choose any of ten worlds. Adjust two inputs, measure a synthetic response with a limited budget, propose a mathematical model and a rival, commit a discriminating experiment, then revise the explanation and submit three blind predictions. The in-browser AI competes on the same evidence.
 
@@ -25,7 +25,7 @@ pnpm preview
 
 The Playwright suite launches its own production preview at 127.0.0.1:4279. Set LIVE_URL to the absolute Pages URL including the trailing slash to exercise the same tests in temporary browser contexts against a published build. The suite uses no learner account. Run the science, synthetic pilot and browser tests before recording a release with tests/manifest.mjs.
 
-The synthetic pilot compares two scoring editions, writes audit data under test-results and cross-checks the statistics with Python 3.10+. Run it after the browser suite if you want to retain these local files. With the preview running on port 4173, run `pnpm access` and `node tests/walkthrough.mjs` in another terminal. Both also accept LIVE_URL. The [pilot report](docs/simulated-pilot.md) distinguishes automated checks from human validation.
+The synthetic pilot compares two scoring editions, writes audit data under test-results and cross-checks the statistics with Python 3.10+. Run it after the browser suite if you want to retain these local files. With the preview running on port 4173, run `pnpm access` and `node tests/walkthrough.mjs` in another terminal. Run `pnpm visits` to play the two matched first-visit routes and the additional exploration across all ten worlds. These commands also accept LIVE_URL. The [pilot report](docs/simulated-pilot.md) distinguishes automated checks from human validation.
 
 ## Design
 

@@ -1,4 +1,11 @@
 import test from "node:test";
+import {
+  probeFit,
+  fromBounds,
+  nearby,
+  displayMiss,
+  constraints,
+} from "../src/forecast.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
@@ -445,4 +452,65 @@ test("every optional example uses valid settings and supports the task and a fre
     assert.ok(rows.length + 2 <= init(i, "lesson", 2).budget);
     assert.ok(fit("Linear", rows) && fit("Quadratic", rows));
   });
+});
+
+test("practice predictions use the public axes and never use a blind case", () => {
+  worlds.forEach((w, i) => {
+    const probes = probeFit(i, { predict: (p) => p.z });
+    assert.equal(probes.length, 6);
+    assert.equal(probes.filter((p) => p.outside).length, 2);
+    for (const point of probes) {
+      assert.ok([w.z[2], w.z[3]].includes(point.z));
+      assert.ok(
+        !targets(i, "ORION-42").some((q) => q.x === point.x && q.z === point.z),
+      );
+    }
+    assert.ok(constraints(i).length);
+  });
+  assert.equal(
+    probeFit(7, { predict: () => -1 }).filter((v) => v.problem).length,
+    6,
+  );
+  assert.equal(
+    probeFit(3, { predict: () => -1 }).filter((v) => v.problem).length,
+    0,
+  );
+  assert.ok(probeFit(1, { predict: () => NaN }).every((v) => v.problem));
+});
+test("interval limits retain the midpoint, preserve physical bounds and reject incomplete edits", () => {
+  assert.deepEqual(fromBounds(7, "0.42", "0.58"), {
+    center: "0.5",
+    width: "0.08",
+    problem: "",
+  });
+  for (const [lo, hi] of [
+    ["", "1"],
+    ["1", "1"],
+    ["0", "-1"],
+    ["NaN", "0"],
+    ["1", "1.01"],
+    ["-1e16", "1e16"],
+  ]) {
+    assert.ok(fromBounds(8, lo, hi).problem);
+  }
+  assert.ok(fromBounds(0, "-1", "1").problem);
+  assert.equal(fromBounds(3, "-4", "-2").center, "-3");
+  assert.ok(+displayMiss(2.000001) > 2);
+  assert.equal(displayMiss(2), "2");
+});
+test("nearby measurements are sorted in units of the axis ranges and pool repeated pairs", () => {
+  const row = (x: number, z: number, y: number) => ({
+    x,
+    z,
+    y,
+    sigma: 0.2,
+    precision: false,
+  });
+  const rows = [row(1, 2, 2), row(1, 2, 4), row(4, 1, 5), row(3, 1, 8)];
+  const close = nearby(0, rows, { x: 1, z: 1 });
+  assert.equal(close.length, 2);
+  assert.equal(close[0].no, "4");
+  assert.equal(close[1].no, "1+#2");
+  near(close[1].y, 3);
+  near(close[1].sigma, 0.2 / Math.sqrt(2));
 });

@@ -10,6 +10,7 @@ import {
   Frozen,
   Debrief,
 } from "./Research.tsx";
+import { CaseHelp, RangeCheck, WidthCheck } from "./ForecastHelp.tsx";
 import { FirstSteps, VerdictHelp } from "./Guidance.tsx";
 import { domain, investigate } from "./inquiry.ts";
 import { lazy, Suspense, useState, useEffect, useRef } from "react";
@@ -936,6 +937,14 @@ export function Laboratory({
                       review the result and revise your model.
                     </p>
                   )}
+                  {!t && n === 3 && left > 1 && (
+                    <p className="guideLine">
+                      You can test now. For a stronger check, measure a fourth x
+                      at the same z. A quadratic curve can pass through three
+                      points exactly and miss the next one. Save a different
+                      pair for the model test.
+                    </p>
+                  )}
                   {l.level === 0 && !t && n >= 3 && (
                     <p className="tip">{w.hint}</p>
                   )}
@@ -1011,6 +1020,28 @@ export function Laboratory({
                 </>
               )}
               {l.conclusion === "Neither" && <Recovery l={l} />}
+              {t && (
+                <details className="lesson">
+                  <summary>How can I improve a fit?</summary>
+                  <p>
+                    Use one menu to try other model families. Look for a low
+                    held-out MAE and no failed practice checks. MAE is the
+                    average absolute error when each measured setting is left
+                    out in turn. A dash means the comparison is unavailable.
+                  </p>
+                  <p>
+                    Practice checks use the two ends of each control and an
+                    extra x 10% of the range beyond the maximum. They check
+                    physical bounds only. Use your own evidence to judge the
+                    shape of the curve.
+                  </p>
+                  {left >= 1 && (
+                    <button className="guideLink" onClick={() => choose(0)}>
+                      Return for more readings
+                    </button>
+                  )}
+                </details>
+              )}
               {!t && (
                 <details className="lesson">
                   <summary>How do I pick two models?</summary>
@@ -1206,6 +1237,12 @@ export function Laboratory({
                     You can still edit predictions, intervals and notes until
                     you seal the report.
                   </p>
+                  <RangeCheck
+                    l={l}
+                    f={(l.revised === "A" ? a : b)!}
+                    review={() => choose(1)}
+                    experiment={() => choose(0)}
+                  />
                   <Mission l={l} />
                   <DesignCheck l={l} />
                   <button
@@ -1238,9 +1275,9 @@ export function Laboratory({
                 <>
                   <p>
                     Estimate the true {w.y.toLowerCase()} {w.unit} for each
-                    case. Enter your own predictions or use a model button to
-                    fill all three. You can edit them. Your revised model is{" "}
-                    {revisedModel(l)}.
+                    case. A model button replaces all three predictions. You can
+                    edit any value or build a range from your own limits. Your
+                    revised model is {revisedModel(l)}.
                   </p>
                   <p className="guideLine">
                     <strong>Example · 0.50 ± 0.08</strong>
@@ -1252,11 +1289,15 @@ export function Laboratory({
                   <details>
                     <summary>How wide should an interval be?</summary>
                     <p>
-                      If the fitted prediction has roughly normal errors, start
-                      with a half-width of 1.28 times its standard error (SE).
-                      Allow more room for bias, poor fit and extrapolation. The
-                      target is a true response, so do not add noise from a
-                      future measurement.
+                      If uncertainty in the fitted coefficients dominates and
+                      errors are roughly normal, start with a half-width of 1.28
+                      times its standard error (SE). Allow more room for bias,
+                      poor fit and extrapolation. The target is a true response,
+                      so do not add noise from a future measurement. If the
+                      model fails a check or you changed the prediction, its SE
+                      may be far too small. Compare both models, residuals and
+                      nearby observations. Use Build interval from limits when
+                      you have a plausible low and high value.
                     </p>
                   </details>
                   <details>
@@ -1324,6 +1365,11 @@ export function Laboratory({
                               type="number"
                               step="any"
                               required
+                              id={
+                                k === "forecasts"
+                                  ? "prediction-" + j
+                                  : "width-" + j
+                              }
                               aria-label={
                                 (k === "widths"
                                   ? "± Half-width"
@@ -1365,8 +1411,32 @@ export function Laboratory({
                             </p>
                           ),
                       )}
+                      <CaseHelp
+                        l={l}
+                        p={p}
+                        j={j}
+                        a={a}
+                        b={b}
+                        apply={(center, width) => {
+                          set({
+                            forecasts: l.forecasts.map((s, k) =>
+                              k === j ? center : s,
+                            ),
+                            widths: l.widths.map((s, k) =>
+                              k === j && width !== undefined ? width : s,
+                            ),
+                          });
+                          document.getElementById("prediction-" + j)?.focus();
+                        }}
+                      />
                     </div>
                   ))}
+                  <WidthCheck l={l} />
+                  <p className="small">
+                    If you changed a model’s prediction, cite the readings or
+                    constraint that guided you. Explain how you allowed for
+                    error in the model itself.
+                  </p>
                   <label>
                     Interval reasoning
                     <textarea

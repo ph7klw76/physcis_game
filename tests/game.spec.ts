@@ -148,6 +148,11 @@ for (const [i, w] of worlds.entries())
     await page.getByRole("button", { name: "Blind prediction" }).click();
     await expect(page.locator("#predict-heading")).toBeFocused();
     await expect(page.getByText(/ends the experiment and locks/)).toBeVisible();
+    const preview = page.getByRole("region", { name: "Model range check" });
+    await expect(preview).toBeVisible();
+    await preview.getByText("Which settings were checked?").click();
+    await expect(preview.getByRole("listitem")).toHaveCount(6);
+    await expect(page.getByLabel(/Prediction · case/)).toHaveCount(0);
     await page.getByText("Freeze models and reveal cases").click();
     await expect(page.locator("#reveal-heading")).toBeFocused();
     await expect(page.getByText(/0.42 to 0.58/)).toBeVisible();
@@ -158,6 +163,25 @@ for (const [i, w] of worlds.entries())
       await input.fill("1.01");
       await expect(input).toHaveAttribute("aria-invalid", "true");
       await expect(input).toHaveAccessibleDescription(/Revise/);
+      await page
+        .getByRole("button", { name: /Build interval from limits · case 1/ })
+        .click();
+      const apply = page.getByRole("button", {
+        name: "Apply limits to case 1",
+      });
+      const lower = page.getByLabel("Lower limit · case 1");
+      const upper = page.getByLabel("Upper limit · case 1");
+      await lower.fill("0.42");
+      await upper.fill("0.31");
+      await expect(apply).toBeDisabled();
+      await upper.fill("0.58");
+      await fits(page);
+      await apply.click();
+      await expect(input).toBeFocused();
+      await expect(input).toHaveValue("0.5");
+      await expect(page.getByLabel(/Half-width · case 1/)).toHaveValue("0.08");
+      await expect(page.getByLabel(/Prediction · case 2/)).toHaveValue("");
+      await expect(page.getByLabel(/Half-width · case 3/)).toHaveValue("");
     }
     await expect(page.getByText("1. Experiment")).toBeDisabled();
     if (i === 1) {
