@@ -266,6 +266,7 @@ weather = {3, 18, 27, 59, 72, 73, 74, 75, 118, 148, 149}
 # Exact source in/out marks recorded in 24p camera frames, inclusive.
 # Positive frame positions are 0-based. -1 denotes the final source frame.
 marks = {
+    61: (1, 62),
     116: (2, 69),
     81: (2, 53),
     73: (5, 66),
@@ -289,6 +290,7 @@ marks = {
 
 # Single-exposure defects identified in consecutive frames, not edit cuts.
 reject = {
+    158: [30, 31, 32],  # Brief intruding edge below the foreground chin.
     170: [53],  # White flare behind the ear, gone by the following exposure.
 }
 

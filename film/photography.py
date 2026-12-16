@@ -218,43 +218,47 @@ action.update(
 )
 # Each performed line has its own base motion, including a separate camera
 # at the director's desk and on the personal recorder from before the alarm.
+# These are the same cast and wardrobe. The desk, field light, weather
+# and emergency lighting change as the crew make their way back.
+camera_assignments = [
+    # Elias             Mira at the briefing, then the decision  Lena
+    ("captain", "control", "control-quiet", "lena"),
+    ("captain-night", "control-late", "control", "lena-log"),
+    ("captain", "control", "control-quiet", "lena-log"),
+    ("captain-cloud", "control-late", "control", "lena-log"),
+    ("captain-night", "control", "control-late", "lena-log"),
+    ("captain", "control", "control-quiet", "lena-keepsake"),
+    ("captain-night", "control-late", "control", "lena-log"),
+    ("captain", "control-radio", "control-late", "lena"),
+    ("captain-night", "control-late", "control-quiet", "lena"),
+    ("captain-sun", "control", "control-quiet", "lena-signal"),
+    ("captain-sun", "control-quiet", "control-dawn", "recovered"),
+]
+
+specifics = {
+    "captain-cloud": "A worried pilot looks intently at the camera. A mysterious orange vapor streams past the window on the left of the image. Warm light filters onto his face through the shifting mist.",
+    "lena-keepsake": "An engineer in orange looks softly into the camera, her eyes glistening. She blinks and tilts her head a little as a memory brings the hint of a nostalgic smile. The three lights and the clock behind her remain softly out of focus.",
+    "control-radio": "A woman in black headphones sits in silence. The thin green line on the oscilloscope moves. She leans just slightly forward concentrating on a faint voice, then raises her eyes toward us.",
+    "lena-signal": "The line of blue lamps along the wall is reflected in her eyes. She glances up toward the lens with a catch of her breath and the tiniest smile of relief. Figures in orange shift at their stations behind her.",
+    "control-dawn": "A woman in a navy shirt is leaning in, watching us in complete silence. She takes a breath. Dust motes move in a shaft of sunlight. People behind her shift their weight and glance upward, deeply out of focus.",
+}
+
 for episode in range(11):
     for slot in (0, 1, 5, 6):
         from edit_list import performance
 
         code = int(performance(episode, slot)[0].split("-")[-1])
+        name = camera_assignments[episode][(0, 1, 5, 6).index(slot)]
         if code in portraits:
+            assert name == portraits[code]
             continue
         if slot == 0:
-            name = (
-                "captain-night"
-                if episode in (1, 4, 6, 8)
-                else "captain-sun"
-                if episode in (3, 9, 10)
-                else "captain"
-            )
             acting = "The pilot watches us silently, calm measured breathing, his eyes glancing down then back to the camera. The sky moves beyond the cabin glass."
         elif slot == 6:
-            name = "lena-log" if episode in (1, 2, 3, 4, 5, 6) else "lena"
             acting = "The dark haired engineer keeps her face toward the camera. She listens intently in silence, shoulders gently rising and falling. Reflected lights move behind her."
         else:
-            if slot == 5:
-                name = (
-                    "control-desk"
-                    if episode in (0, 2, 5, 8, 9, 10)
-                    else "control-late"
-                    if episode in (4, 7)
-                    else "control"
-                )
-            else:
-                name = (
-                    "control"
-                    if episode in (2, 4, 5, 7, 9)
-                    else "control-late"
-                    if episode in (1, 3, 6, 8)
-                    else "control-desk"
-                )
             acting = "A woman in a navy work shirt watches us silently. Her eyes track us as engineers turn to their work, silhouettes moving in the space behind her. A slight glance to the side, then back to us."
+        acting = specifics.get(name, acting)
         tone = [
             "Quiet confidence and curiosity.",
             "A trace of fear crosses the face.",

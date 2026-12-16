@@ -47,10 +47,12 @@ The [same test](continuity.py) decodes at the file's own frame rate. It compares
 
 ### What a frame count would have missed
 
+- Mira appeared to begin speaking while Elias was finishing his observation about the scouts. Her new close-up is a listening reaction. In the signal briefing, her headphones carry across the two camera positions.
 - A flash across the aurora outside the port lasted only one frame. Cutting later into the reaction kept the sky visible.
 - In the receiver scene the shot of Lena had a white reflection just behind her ear. It appeared on exposure 53 and disappeared at 54. The edit interpolates through that instant from 52 and 54, with the audio cue and every later frame still in place.
 - An arm appeared at the edge of the return landscape. A wider shot now leaves the audience alone with the two survivors.
 - A large drop of water distorted the mechanism of the pocket watch. A new close-up shows a miniature reflection of the pair in the lid. The watch and the wide shot share the same weather and direction of light.
+- Two more brief distractions turned up in the hold scenes. The cut in 03 leaves the pilot before an alarm lamp flares behind him. In 08, three frames with a stray edge under his chin are reconstructed from clean exposures on either side.
 - The rain was changing brightness independently of the pilot's face. The finishing pass meters the backlight through a region clear of both faces. It leaves individual drops in motion.
 - The remote detector glowed through a line describing one flash. Its pulse now uses the original glass reflection and one audible click. The unsuccessful result gives no detector click.
 - The spacecraft, docking gear and instruments in the story provide context. Read values from the calibrated lab or the explicitly marked simulated examples. The visible violet light represents the receiver’s response. The lab models the transmission probability.
