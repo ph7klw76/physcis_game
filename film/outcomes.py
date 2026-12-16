@@ -12,6 +12,7 @@ import numpy as np
 from scipy.io import wavfile
 
 from edit_list import ending, studio
+from audio_clock import normalize
 from recordings import recording
 from captions import captions
 from soundtrack import consequence, SR
@@ -119,7 +120,7 @@ def publish(key, edit, speaker, count, music):
             "-c:v",
             "copy",
             "-af",
-            "loudnorm=I=-18:TP=-3.5:LRA=9",
+            normalize(2 * len(music)),
             "-ar",
             "48000",
             "-c:a",
@@ -224,7 +225,7 @@ def publish(key, edit, speaker, count, music):
         ]
     )
     decoded = np.frombuffer(raw, dtype="<f4")
-    assert abs(len(music) - len(decoded)) < 1600
+    assert len(music) == len(decoded), (key, len(music), len(decoded))
     steps = min(len(decoded), len(music))
     corr = float(np.corrcoef(decoded[:steps], music[:steps].mean(axis=1))[0, 1])
     assert corr > 0.94, (key, corr)
@@ -237,6 +238,7 @@ def publish(key, edit, speaker, count, music):
     return dict(
         id=key,
         frames=edit[-1].stop,
+        decodedSamples24k=len(decoded),
         seconds=round(duration, 3),
         speaker=speaker,
         cues=count,

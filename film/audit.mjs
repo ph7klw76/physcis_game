@@ -227,6 +227,7 @@ for (const [i, record] of [...checks, ...results].entries()) {
   assert.notEqual(m.sha256, prior[i].sha256, record.id);
   assert.equal(m.frames, record.frames);
   assert.equal(m.hz, i < 11 ? 30 : 24);
+  assert.equal(record.decodedSamples24k, (m.frames * 24000) / m.hz, record.id);
   assert.equal(m.internalBlack, 0, record.id);
   assert.equal(m.impulses, 0, record.id);
   assert.ok(m.pairs > 0.4 * m.frames && m.pairs < m.frames, record.id);

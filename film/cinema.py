@@ -728,6 +728,8 @@ def encode(i, sample=False):
 
 
 def mux(name, sample=False):
+    from audio_clock import normalize
+
     base = root / name
     tmp = str(root / "preview.picture.mp4") if sample else str(base) + ".picture.mp4"
     dest = (root / "preview.mp4") if sample else (out / (name + ".mp4"))
@@ -762,7 +764,7 @@ def mux(name, sample=False):
             "-ar",
             "48000",
             "-af",
-            "loudnorm=I=-18:TP=-3.5:LRA=9",
+            normalize((100 if sample else tl["frames"]) * 1600),
             "-t",
             str((100 if sample else tl["frames"]) / 30),
             "-movflags",

@@ -92,6 +92,11 @@ def verify(e):
     )
     _, master = wavfile.read(root / (n + ".wav"))
     assert master.ndim == 2 and master.shape[1] == 2
+    assert len(master) == len(decoded) == e["frames"] * 800, (
+        n,
+        len(master),
+        len(decoded),
+    )
     master = master.astype(float).mean(axis=1)
     corr = []
     for ev in e["events"]:
@@ -112,6 +117,7 @@ def verify(e):
         id=n,
         seconds=duration,
         frames=e["frames"],
+        decodedSamples24k=len(decoded),
         chapters=len(pts),
         cues=len(cues),
         LUFS=float(levels["input_i"]),
