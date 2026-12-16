@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { FilmScreen } from "./FilmScreen";
 import { Expand, Shrink } from "lucide-react";
 import { worlds, fmt, truth } from "./physics.ts";
@@ -31,6 +31,15 @@ export function FlightResult({
   const [failed, setFailed] = useState(false);
   const [run, replay] = useState(0);
   const [wide, setWide] = useState(false);
+  const screen = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    // The focused practice form has just disappeared. On a short screen
+    // the new movie can be entirely above the viewport. Muted autoplay
+    // is then suspended until the picture is visible.
+    if (!corrected || !screen.current) return;
+    screen.current.focus({ preventScroll: true });
+    screen.current.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [corrected]);
   const success = corrected || clear;
   const url =
     "end-" +
@@ -56,6 +65,8 @@ export function FlightResult({
     <section
       className={"flightResult " + (success ? "cleared" : "holding")}
       aria-label="Flight outcome"
+      ref={screen}
+      tabIndex={-1}
       data-wide={wide}
     >
       <div className="flightPlayback">

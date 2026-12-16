@@ -314,6 +314,7 @@ for (const [i, w] of worlds.entries())
     const grade = await page.locator(".score").innerText();
     if (await outcome.locator("summary").count()) {
       await outcome.locator("summary").click();
+      if (i === 0) await page.setViewportSize({ width: 390, height: 760 });
       const testValue = outcome.getByLabel(/Practice prediction/);
       await testValue.fill("999999");
       await outcome.getByText("Check course").click();
@@ -333,6 +334,9 @@ for (const [i, w] of worlds.entries())
           timeout: 18000,
         })
         .toBeGreaterThan(0.05);
+      await expect(screen).toBeInViewport({ ratio: 0.99 });
+      await expect(outcome).toBeFocused();
+      if (i === 0) await page.setViewportSize({ width: 1280, height: 920 });
       await expect(page.locator(".score")).toHaveText(
         grade.replace(/\s+/g, " "),
       );
