@@ -528,21 +528,37 @@ def training(j, u, t, take):
             )
 
 
-def title_card(q):
-    shade(0, 720, 0, 298, 0.87 * q)
+def corner(q, width):
+    # Keep the sunlight and the far side of the ship outside the title scrim.
+    g.save()
+    g.translate(82, 536)
+    g.scale(width, 302)
+    p = ca.RadialGradient(0, 0, 0, 0, 0, 1)
+    for stop, alpha in ((0, 0.85), (0.38, 0.74), (0.64, 0.44), (0.89, 0.055), (1, 0)):
+        p.add_color_stop_rgba(stop, *rgb("02080f"), q * alpha)
+    g.set_source(p)
+    g.paint()
+    g.restore()
+
+
+def title_card(q, portrait):
+    if portrait:
+        corner(q, 750)
+    else:
+        shade(0, 720, 0, 298, 0.87 * q)
     subtitle = (
         ("UNIVERSE   " + str(i).zfill(2) if i else "PROLOGUE")
         + "    /    "
         + e["phase"]
     )
-    text(subtitle, 59, 427, 22, col, True, 690, q, True)
-    text(e["title"], 54, 502, 67, white, True, 905, q)
-    text(e["world"], 59, 552, 30, white, False, 815, q)
-    box(60, 576, 171 * q, 3, col, q)
+    text(subtitle, 59, 445, 23, col, True, 430, q, True)
+    text(e["title"], 54, 519, 67, white, True, 447 if portrait else 905, q)
+    text(e["world"], 59, 569, 30, white, False, 495, q)
+    box(60, 593, 171 * q, 3, col, q)
 
 
 def lower_third(title, role, q):
-    shade(0, 690, 0, 344, 0.8 * q)
+    corner(q, 584)
     box(60, 468, 4, 83 * q, col, q)
     text(role, 83, 488, 22, col, True, 550, q, True)
     text(title, 80, 548, 51, white, True, 650, q)
@@ -586,7 +602,7 @@ def orders(q):
         box(61 + k * 46, 528, 36, 6, col if k < max(1, i) else "40536a")
 
 
-def dateline(t, j):
+def dateline(t, j, opener=False):
     # A log and a live transmission must not look interchangeable.
     if j == 6:
         kind = "DAWN   /   LENA" if i == 10 else "MERIDIAN   /   LENA"
@@ -594,7 +610,9 @@ def dateline(t, j):
             kind += "    /    LOG " + str(i + 14)
         radio(t, 66, 76, kind, i in (0, 7, 9, 10))
     elif j == 0:
-        radio(t, 66, 76, "DAWN    /    CAPTAIN ELIAS")
+        radio(
+            t, 66, 76, "DAWN    /    " + ("CAPTAIN ELIAS" if opener else "FLIGHT DECK")
+        )
     elif j == 1:
         radio(t, 66, 76, "RESCUE CONTROL")
     elif j == 7:
@@ -646,9 +664,12 @@ def draw(n, j, event, take):
         if j == 5:
             orders(q)
         elif mode in ("view", "dialogue"):
-            dateline(t, j)
-            if event["start"] == 0 and scene.start == 0:
-                title_card(q)
+            opener = event["start"] == 0 and scene.start == 0
+            dateline(t, j, opener)
+            # Give the performance a quiet beat before the insert.
+            q *= min(1.0, max(0.0, (scene.stop - offset - 9) / 16))
+            if opener:
+                title_card(q, mode == "dialogue")
             elif mode == "dialogue":
                 if j == 6:
                     lower_third("Lena", "STATION SCIENTIST", q)

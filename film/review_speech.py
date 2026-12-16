@@ -35,7 +35,7 @@ def load():
     )
 
 
-def mouth(session, frame, cx, scale):
+def landmarks(session, frame, cx, scale):
     h, w = frame.shape[:2]
     side = round(0.84 * h * scale)
     x = int(cx * w - side / 2)
@@ -45,7 +45,11 @@ def mouth(session, frame, cx, scale):
     roi = cv2.resize(region, (256, 256), interpolation=cv2.INTER_AREA)
     tensor = cv2.cvtColor(roi, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
     (mesh,) = session.run(["Identity"], {"input": tensor[None]})
-    pts = mesh.reshape(-1, 3)[:, :2]
+    return mesh.reshape(-1, 3)[:, :2] * (side / 256.0) + np.array([x, y])
+
+
+def mouth(session, frame, cx, scale):
+    pts = landmarks(session, frame, cx, scale)
     # Use the distance between outer eye corners as the unit of length.
     across = pts[263] - pts[33]
     norm = np.linalg.norm(across)
