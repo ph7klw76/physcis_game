@@ -1,6 +1,6 @@
 # The Unknown Universe
 
-[Open the game](https://ph7klw76.github.io/physcis_game/) · [Student guide](docs/student-guide.md) · [First-visit simulation](docs/first-visit.md) · [Student walkthrough and changes](docs/student-review.md) · [Simulated pilot and accessibility review](docs/simulated-pilot.md) · [Instructor guide](docs/teaching.md) · [Model specifications and references — spoilers](docs/physics.md)
+[Open the game](https://ph7klw76.github.io/physcis_game/) · [Student guide](docs/student-guide.md) · [Quick puzzles, AI opponents and ranks](docs/replay.md) · [First-visit simulation](docs/first-visit.md) · [Student walkthrough and changes](docs/student-review.md) · [Simulated pilot and accessibility review](docs/simulated-pilot.md) · [Instructor guide](docs/teaching.md) · [Model specifications and references — spoilers](docs/physics.md)
 
 An undergraduate investigation game for one learner per browser profile. Choose any of ten worlds. Adjust two inputs, measure a synthetic response with a limited budget, propose a mathematical model and a rival, commit a discriminating experiment, then revise the explanation and submit three blind predictions. The in-browser AI competes on the same evidence.
 
@@ -29,6 +29,7 @@ The synthetic pilot compares two scoring editions, writes audit data under test-
 
 ## Design
 
+- src/puzzles.ts and src/Puzzle.tsx implement ten optional three-try investigations. src/discovery.ts tracks career milestones and discovery feedback.
 - src/physics.ts defines calibrated domains, units, deterministic law constants, measurement streams and off-grid validation cases.
 - src/inquiry.ts and src/Research.tsx connect each mission to actual readings, show fit diagnostics and explain the law after submission.
 - src/analysis.ts implements regression, a restricted mathematical expression parser, blind evaluation, evidence scoring and the cross-validated opponent. New investigations use grouped validation and range-based noise.

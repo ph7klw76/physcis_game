@@ -90,6 +90,21 @@ export function Guide({
         </p>
       </details>
       <details className="lesson">
+        <summary>How do puzzles and AI challenges work?</summary>
+        <p>
+          Choose Try puzzle on the atlas for up to three practice attempts.
+          Start from a sealed report to explore that same universe in the first
+          round. Return to saved puzzles in Progress. Each new round changes the
+          physics and keeps your achievements.
+        </p>
+        <p>
+          Before submission you can select an AI strategy or turn off the duel.
+          The AI works from your measurements. Check its fit choices after
+          sealing. Puzzles, career ranks and duels never change your grade.
+          Enable discovery sounds in Settings if you want them.
+        </p>
+      </details>
+      <details className="lesson">
         <summary>What should I hand in?</summary>
         <p>
           Download the report after sealing it. If your instructor asks for the

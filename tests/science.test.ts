@@ -514,3 +514,152 @@ test("nearby measurements are sorted in units of the axis ranges and pool repeat
   near(close[1].y, 3);
   near(close[1].sigma, 0.2 / Math.sqrt(2));
 });
+
+import {
+  challenge,
+  attempt,
+  start,
+  practiceSeed,
+  type Round,
+} from "../src/puzzles.ts";
+import { strategies, strategy, type Strategy } from "../src/analysis.ts";
+import { career, eventFor } from "../src/discovery.ts";
+
+test("1,000 practice rounds have attainable goals, deterministic feedback and finite bounds", () => {
+  for (let j = 0; j < 100; j++)
+    for (let i = 0; i < 10; i++) {
+      const r = start(i, "trial-" + j, j % 2 === 0);
+      const c = challenge(r);
+      assert.deepEqual(c, challenge(JSON.parse(JSON.stringify(r))));
+      assert.equal(c.answer, "");
+      assert.equal(c.done, false);
+      assert.ok(!JSON.stringify(c).includes("NaN"));
+      assert.notEqual(practiceSeed(r), practiceSeed({ ...r, round: 2 }));
+      assert.equal(attempt(r, { value: NaN }), r);
+      let done: Round = r;
+      if (i === 0 || i === 9) {
+        const [a, b, d] = c.references.map((v) => parseFloat(v.split("→ ")[1]));
+        done = attempt(r, { value: i === 0 ? (b / a) * d : d + b - a });
+      } else if (i === 3) {
+        assert.equal(attempt(r, { value: 2 }), r);
+        for (let k = 0; k < 3 && !challenge(done).done; k++) {
+          const o = challenge(done).options;
+          done = attempt(done, { value: o[Math.floor(o.length / 2)], sign: 1 });
+        }
+      } else {
+        const valid = c.options.find((v) => attempt(r, { value: v }).solved);
+        assert.ok(valid !== undefined, "unreachable world " + i);
+        done = attempt(r, { value: valid });
+        if (i === 8) {
+          const spins = c.references
+            .slice(1)
+            .map((line) => parseFloat(line.split("spin ")[1]));
+          const drops = spins.slice(1).map((s, t) => spins[t] - s);
+          const best = c.options[drops.indexOf(Math.max(...drops))];
+          assert.ok(attempt(r, { value: best }).solved);
+        }
+      }
+      assert.equal(done.solved, true, "world " + i + " seed " + j);
+      assert.ok(challenge(done).answer);
+      assert.equal(attempt(done, { value: 1 }), done);
+      assert.deepEqual(r.moves, []);
+    }
+});
+test("Practice constraints and failed rounds leave the graded record untouched", () => {
+  const r = start(0, "report", true);
+  assert.equal(attempt(r, { value: -2 }), r);
+  let s = attempt(r, { value: 1e5 });
+  assert.equal(attempt(s, { value: 1e5 }), s);
+  s = attempt(attempt(s, { value: 2e5 }), { value: 3e5 });
+  assert.ok(challenge(s).done && !s.solved);
+  const source = { ...init(3, "report", 1), final: true };
+  for (const x of [1, 5])
+    source.data.push(
+      measure(3, "report", { x, z: 1 }, source.data.length, 0, true, true),
+    );
+  const recorded = JSON.stringify(source);
+  const linked = start(3, "report", true);
+  assert.match(challenge(linked, source).references[0], /Rechecked/);
+  assert.equal(practiceSeed(linked), source.seed);
+  assert.notEqual(practiceSeed(start(3, "report", false)), source.seed);
+  attempt(linked, { value: 3, sign: 1 }, source);
+  assert.equal(JSON.stringify(source), recorded);
+});
+test("Four rival selection rules preserve the historical default and never change science scores", () => {
+  const rules = Object.keys(strategies) as Strategy[];
+  const choices = rules.map(() => [] as string[]);
+  for (let i = 0; i < 10; i++) {
+    const seed = "rival-" + i;
+    const w = worlds[i];
+    const data = Array.from({ length: 9 }, (_, j) =>
+      measure(
+        i,
+        seed,
+        {
+          x: w.x[2] + ((w.x[3] - w.x[2]) * (j % 5)) / 5,
+          z: w.z[2] + (w.z[3] - w.z[2]) * (j % 2),
+        },
+        j,
+        1,
+        false,
+        true,
+      ),
+    );
+    const base = {
+      ...init(i, seed, 1),
+      data,
+      trial: {
+        index: 8,
+        preferred: "A",
+        claim: "pattern",
+        plan: "test",
+        fa: "1",
+        fb: "2",
+        a: 1,
+        b: 2,
+      },
+      widths: ["1", "1", "1"],
+      forecasts: ["0.2", "0.3", "0.4"],
+    };
+    const old = { ...base, strategy: undefined };
+    assert.equal(strategy(old), "Statistician");
+    assert.deepEqual(
+      assess(old).ai,
+      opponent(data, targets(i, seed), false, i),
+    );
+    const original = assess(old);
+    for (const [k, style] of rules.entries()) {
+      const s = assess({ ...base, strategy: style });
+      choices[k].push(s.ai.name);
+      assert.equal(s.total, original.total);
+      assert.equal(s.skill, original.skill);
+      assert.ok(s.ai.values.every((v) => Number.isFinite(v) && !domain(i, v)));
+      assert.ok(
+        s.ai.ranking.every(
+          (r, j, a) =>
+            Number.isFinite(r.loss) && (!j || r.loss >= a[j - 1].loss),
+        ),
+      );
+      assert.deepEqual(
+        assess({ ...base, strategy: style, forecasts: ["1", "1", "1"] }).ai,
+        s.ai,
+      );
+    }
+  }
+  assert.ok(new Set(choices.map((v) => v.join(","))).size >= 3);
+});
+test("Career counts independent achievements, awards only one practice mark and detects controlled effects", () => {
+  const c = career({}, {});
+  assert.equal(c.rank, "Research Apprentice");
+  const rounds = Object.fromEntries(
+    [0, 1, 2, 3].map((i) => [i, { ...start(i, "A", false), solved: true }]),
+  );
+  const d = career({}, rounds);
+  assert.equal(d.rank, "Experimental Scientist");
+  assert.equal(d.count, 1);
+  let l = init(0, "A", 0);
+  l = sample({ ...l, x: 1, z: 1 });
+  l = sample({ ...l, x: 3, z: 1 });
+  assert.match(eventFor(l), /Effect detected/);
+  assert.equal(eventFor({ ...l, data: l.data.slice(0, 1) }), "");
+});

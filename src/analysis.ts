@@ -266,12 +266,7 @@ export function fit(name: string, rows: Reading[], custom = ""): Fit | null {
     return null;
   }
 }
-export function validation(
-  name: string,
-  data: Reading[],
-  custom = "",
-  legacy = false,
-) {
+function folds(name: string, data: Reading[], custom = "", legacy = false) {
   if (name === "Custom" || !data.length) return null;
   const batches = new Map<string, Reading[]>();
   data.forEach((p, j) => {
@@ -279,7 +274,12 @@ export function validation(
     if (!batches.has(key)) batches.set(key, []);
     batches.get(key)!.push(p);
   });
-  let sum = 0;
+  const out: {
+    error: number;
+    scaled: number;
+    prediction: number;
+    noise: number;
+  }[] = [];
   for (const held of batches.values()) {
     const f = fit(
       name,
@@ -289,15 +289,54 @@ export function validation(
     if (!f) return null;
     const errors = held.map((p) => Math.abs(f.predict(p) - p.y));
     if (!errors.every(valid)) return null;
-    sum += errors.reduce((a, b) => a + b, 0) / held.length;
+    const error = errors.reduce((a, b) => a + b, 0) / held.length;
+    const noise = Math.max(
+      1e-12,
+      Math.hypot(...held.map((p) => p.sigma)) / held.length,
+    );
+    out.push({
+      error,
+      scaled:
+        Math.abs(
+          f.predict(held[0]) - held.reduce((s, p) => s + p.y, 0) / held.length,
+        ) / noise,
+      prediction: f.predict(held[0]),
+      noise,
+    });
   }
-  return sum / batches.size;
+  return out;
+}
+export function validation(
+  name: string,
+  data: Reading[],
+  custom = "",
+  legacy = false,
+) {
+  const checks = folds(name, data, custom, legacy);
+  return checks
+    ? checks.reduce((sum, p) => sum + p.error, 0) / checks.length
+    : null;
+}
+export const strategies = {
+  Experimentalist:
+    "Weights errors more heavily where the candidate fits disagree most relative to sensor noise.",
+  Theorist:
+    "Favors a simple explanation by adding a penalty for every fitted coefficient.",
+  Skeptic:
+    "Chooses the smallest worst miss in units of measurement uncertainty.",
+  Statistician:
+    "Chooses the lowest mean absolute error across settings left out of the fit.",
+};
+export type Strategy = keyof typeof strategies;
+export function strategy(l: Lab): Strategy {
+  return l.strategy ?? "Statistician";
 }
 export function opponent(
   data: Reading[],
   points: Point[],
   legacy = false,
   world?: number,
+  style: Strategy = "Statistician",
 ) {
   const usable = models
     .slice(0, -2)
@@ -312,11 +351,37 @@ export function opponent(
         )
       )
         return null;
-      const loss = validation(name, data, "", legacy);
-      return loss === null ? null : { full, loss };
+      const checks = folds(name, data, "", legacy);
+      return checks ? { full, checks } : null;
     })
     .filter((v) => v !== null);
-  const best = usable.sort((a, b) => a!.loss - b!.loss)[0]?.full;
+  const losses = usable
+    .map(({ full, checks }) => {
+      const mae = checks.reduce((s, v) => s + v.error, 0) / checks.length;
+      let loss = mae;
+      if (style === "Theorist") {
+        const scale =
+          data.reduce((s, v) => s + Math.abs(v.y) + v.sigma, 0) / data.length;
+        loss += (full.parameters * scale * 0.15) / Math.sqrt(checks.length);
+      } else if (style === "Skeptic")
+        loss = Math.max(...checks.map((v) => v.scaled));
+      else if (style === "Experimentalist") {
+        let sum = 0,
+          weight = 0;
+        checks.forEach((v, j) => {
+          const estimates = usable.map((u) => u.checks[j].prediction);
+          const spread =
+            (Math.max(...estimates) - Math.min(...estimates)) / v.noise;
+          const w = 1 + Math.min(6, Math.log1p(spread));
+          sum += w * v.scaled;
+          weight += w;
+        });
+        loss = sum / weight;
+      }
+      return { full, loss, mae };
+    })
+    .sort((a, b) => a.loss - b.loss);
+  const best = losses[0]?.full;
   let mean = data.reduce((s, r) => s + r.y, 0) / data.length;
   if (!legacy && world !== undefined && domain(world, mean)) {
     mean =
@@ -326,6 +391,11 @@ export function opponent(
   }
   return {
     name: best?.name ?? "Mean",
+    ranking: losses.map(({ full, loss, mae }) => ({
+      name: full.name,
+      loss,
+      mae,
+    })),
     values: points.map((p) => (best ? best.predict(p) : mean)),
   };
 }
@@ -375,6 +445,7 @@ export type Lab = {
   widths: string[];
   final?: boolean;
   duel: boolean;
+  strategy?: Strategy;
 };
 export function init(i: number, seed: string, level: number): Lab {
   const { x, z } = worlds[i];
@@ -403,6 +474,7 @@ export function init(i: number, seed: string, level: number): Lab {
     forecasts: ["", "", ""],
     widths: ["", "", ""],
     duel: true,
+    strategy: "Experimentalist",
   };
 }
 export function sample(l: Lab, trial?: Trial): Lab {
@@ -523,7 +595,7 @@ export function assess(l: Lab) {
     { da, db, best, sep } = verdict(l),
     w = worlds[l.i],
     pts = targets(l.i, l.seed);
-  const ai = opponent(l.data, pts, !l.edition, l.i),
+  const ai = opponent(l.data, pts, !l.edition, l.i, strategy(l)),
     actual = pts.map((p) => truth(l.i, l.seed, p.x, p.z));
   const scale = (n: number) => Math.abs(n) + w.floor;
   const score = (v: number[]) =>

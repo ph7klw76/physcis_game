@@ -40,3 +40,9 @@ If both models give impossible values, use the nearby readings in that case. Con
 The fit’s standard error (SE) measures coefficient uncertainty. It omits errors in the model itself. Compare your half-width with the average error on settings left out of the fit (held-out MAE). Neither number guarantees 80% coverage.
 
 **Submit predictions** opens a review. **Seal report** makes your work read-only. Download the report and share it as your instructor requests. Export CSV from Evidence if needed. Work is saved in this browser and nothing is sent automatically.
+
+## Choose what comes next
+
+You can finish as soon as the report is sealed. Select **Reveal governing law** to compare your explanation with the simulation. If you enabled a duel, open **How did the AI choose?** to compare strategies. Switching the AI or turning it off before submitting never changes your grade.
+
+Choose **Try puzzle** for a short, ungraded follow-up or **Save for later** to return through Progress. Quick puzzles are also available directly below each atlas banner, with their own physics and three tries. See [practice rules and research ranks](replay.md) for more detail.

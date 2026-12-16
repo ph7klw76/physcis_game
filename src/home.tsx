@@ -210,6 +210,7 @@ export function Rating({ i }: { i: number }) {
   );
 }
 export function Atlas({
+  invitation,
   i,
   select,
   enter,
@@ -221,6 +222,7 @@ export function Atlas({
   enter: (n: number) => void;
   brief: () => void;
   labs: (Lab | undefined)[];
+  invitation: ReactNode;
 }) {
   const [filter, set] = useState("All levels"),
     [grid, toggle] = useState(true);
@@ -269,6 +271,7 @@ export function Atlas({
           </button>
         </div>
       </section>
+      {invitation}
       <div className="row atlasTop">
         <h2>Universe atlas</h2>
         <div className="view">
@@ -376,6 +379,7 @@ function CoverageReview({ finished }: { finished: Lab[] }) {
   );
 }
 export function Records({
+  career,
   history,
   page,
   open,
@@ -385,6 +389,7 @@ export function Records({
   page: string;
   open: (l: Lab) => void;
   go: () => void;
+  career: ReactNode;
 }) {
   const all = Object.values(history).reverse(),
     finished = all.filter((l) => l.final),
@@ -427,6 +432,7 @@ export function Records({
             max={10}
             value={complete}
           />
+          {career}
           <CoverageReview finished={finished} />
           <h2>Achievements</h2>
           <div className="badges">

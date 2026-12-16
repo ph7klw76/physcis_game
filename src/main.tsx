@@ -15,8 +15,18 @@ import { Guide, Brief } from "./Guidance.tsx";
 import { Laboratory } from "./Lab.tsx";
 import { init, assess, adaptiveLevel, type Lab } from "./analysis.ts";
 import { worlds } from "./physics.ts";
+import { Career, Invitation, Puzzle } from "./Puzzle.tsx";
+import { roundKey, start, type Round, type Book } from "./puzzles.ts";
+import { chime, career } from "./discovery.ts";
 import "./style.css";
-type Store = { seed: string; mode: string; history: History };
+import "./practice.css";
+type Store = {
+  seed: string;
+  mode: string;
+  history: History;
+  practice?: Book;
+  sound?: boolean;
+};
 const storageKey = "unknown-universe-v1";
 const id = (seed: string, i: number) => JSON.stringify([seed, i]);
 const url = new URLSearchParams(location.search);
@@ -46,6 +56,7 @@ function App() {
   const [store, save] = useState(restore),
     [page, pageTo] = useState(hasLab ? "Lab" : "Universes"),
     [i, select] = useState(hasLab ? assignment : 0),
+    [practiceKey, practiceAt] = useState(""),
     [modal, show] = useState(""),
     [error, warn] = useState(false);
   const { history, seed, mode } = store,
@@ -91,14 +102,38 @@ function App() {
   };
   const set = (patch: Partial<Lab>) =>
     save({ ...store, history: { ...history, [key]: { ...l, ...patch } } });
-  const randomSeed = () =>
-    type(
-      "NOVA-" +
-        crypto
-          .getRandomValues(new Uint32Array(1))[0]
-          .toString(36)
-          .toUpperCase(),
-    );
+  const newSeed = () =>
+    "NOVA-" +
+    crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase();
+  const book = store.practice ?? {};
+  const round = book[practiceKey];
+  const standalone = book[roundKey(i, seed, false)];
+  const linked = book[roundKey(i, seed, true)];
+  const previous = l.final
+    ? Object.values(history)
+        .filter((p) => p.i === i && p.final && p.seed !== seed)
+        .map((p) => assess(p).skill)
+    : [];
+  function record(r: Round) {
+    const k = roundKey(r.i, r.parent, r.linked);
+    save({ ...store, practice: { ...book, [k]: r } });
+    return k;
+  }
+  function play(r: Round) {
+    practiceAt(record(r));
+    select(r.i);
+    navigate("Practice");
+  }
+  function endPractice() {
+    if (round.parent !== seed) {
+      navigate("Progress");
+      return;
+    }
+    if (round.linked) {
+      save({ ...store, seed: round.parent });
+      enter(round.i);
+    } else navigate("Universes");
+  }
   return (
     <>
       <a className="skip" href="#main">
@@ -115,10 +150,29 @@ function App() {
             Storage unavailable. Export this session before leaving.
           </p>
         )}
-        {page === "Universes" ? (
+        {page === "Practice" && round ? (
+          <Puzzle
+            key={practiceKey}
+            round={round}
+            differentSeed={round.parent !== seed}
+            source={
+              round.linked ? history[id(round.parent, round.i)] : undefined
+            }
+            sound={!!store.sound}
+            save={record}
+            finish={endPractice}
+          />
+        ) : page === "Universes" ? (
           <Atlas
             i={i}
             select={select}
+            invitation={
+              <Invitation
+                i={i}
+                round={standalone}
+                play={() => play(standalone ?? start(i, seed, false))}
+              />
+            }
             enter={enter}
             brief={() => open("Mission brief")}
             labs={worlds.map((_, j) => history[id(seed, j)])}
@@ -128,16 +182,24 @@ function App() {
             key={key}
             l={l}
             set={set}
+            discovery={{
+              sound: !!store.sound,
+              rank: l.final ? career(history, book).rank : "",
+              previous: previous.length ? Math.max(...previous) : undefined,
+              round: linked,
+              play: () => play(linked ?? start(i, seed, true)),
+              later: () => record(linked ?? start(i, seed, true)),
+            }}
             back={() => navigate("Universes")}
             advance={() => enter(i + 1)}
             again={() => {
-              open("Settings");
-              randomSeed();
+              save({ ...store, seed: newSeed() });
             }}
             brief={() => open("Mission brief")}
           />
         ) : (
           <Records
+            career={<Career book={book} history={history} resume={play} />}
             history={history}
             page={page}
             go={() => navigate("Universes")}
@@ -198,6 +260,21 @@ function App() {
                 Each seed defines a reproducible set of universes. Change it to
                 start fresh. Return to earlier work in Notebook.
               </p>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={!!store.sound}
+                  onChange={(e) => {
+                    save({ ...store, sound: e.target.checked });
+                    chime(e.target.checked);
+                  }}
+                />
+                Discovery sounds
+              </label>
+              <small>
+                Sound changes immediately. Visual feedback follows your device’s
+                reduced motion preference.
+              </small>
               <label>
                 Universe seed
                 <div className="row">
@@ -206,7 +283,10 @@ function App() {
                     value={draft}
                     onChange={(e) => type(e.target.value)}
                   />
-                  <button aria-label="Random seed" onClick={randomSeed}>
+                  <button
+                    aria-label="Random seed"
+                    onClick={() => type(newSeed())}
+                  >
                     <Dices />
                   </button>
                 </div>
@@ -232,6 +312,8 @@ function App() {
                 className="primary"
                 disabled={!draft.trim()}
                 onClick={() => {
+                  if (page === "Practice" && draft.trim() !== seed)
+                    navigate("Universes");
                   save({ ...store, seed: draft.trim(), mode: choice });
                   show("");
                 }}

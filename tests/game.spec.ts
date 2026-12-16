@@ -153,7 +153,12 @@ for (const [i, w] of worlds.entries())
     await preview.getByText("Which settings were checked?").click();
     await expect(preview.getByRole("listitem")).toHaveCount(6);
     await expect(page.getByLabel(/Prediction · case/)).toHaveCount(0);
+    const strategy = ["Skeptic", "Statistician", "Theorist", "Experimentalist"][
+      i % 4
+    ];
+    await page.getByLabel("AI opponent").selectOption(strategy);
     await page.getByText("Freeze models and reveal cases").click();
+    await expect(page.getByLabel("AI opponent")).toHaveValue(strategy);
     await expect(page.locator("#reveal-heading")).toBeFocused();
     await expect(page.getByText(/0.42 to 0.58/)).toBeVisible();
     await expect(page.locator("#prediction-guide")).toContainText("Case 1");
@@ -217,6 +222,11 @@ for (const [i, w] of worlds.entries())
     }
     await page.getByText("Seal report").click();
     await expect(page.locator("#report-heading")).toBeFocused();
+    await expect(page.getByText("Reveal governing law")).toBeInViewport();
+    await expect(
+      page.locator("h3").filter({ hasText: strategy }),
+    ).toBeVisible();
+    await page.getByText("How did the AI choose?").click();
     await page.getByText("Reveal governing law").click();
     await expect(page.locator(".debrief code")).toBeVisible();
     await expect(page.getByText("Assessment", { exact: true })).toBeVisible();
@@ -231,6 +241,31 @@ for (const [i, w] of worlds.entries())
     const rd = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download report" }).click();
     expect((await rd).suggestedFilename()).toContain(".txt");
+    const before = await page.locator(".score").innerText();
+    await page
+      .getByRole("button", { name: "Save for later", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Open puzzle", exact: true })
+      .click();
+    await expect(
+      page.getByText(/This round uses the physics/).filter({ visible: true }),
+    ).toBeVisible();
+    if (i === 3) {
+      await page.getByLabel("Predicted force").selectOption("-1");
+      await page.getByRole("button", { name: "Test setting" }).click();
+    }
+    await page.getByRole("button", { name: "Return to report" }).click();
+    await expect(page.locator(".score")).toHaveText(
+      before.replace(/\s+/g, " "),
+    );
+    if (i === 0) {
+      await page
+        .getByRole("button", { name: "New lab with a fresh seed" })
+        .click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page.locator(".labTitle")).toContainText("NOVA-");
+    }
     await page.getByRole("button", { name: "Progress", exact: true }).click();
     await expect(page.getByText(/1 \/ 10 universes completed/)).toBeVisible();
     await expect(page.locator(".coverageReview")).toContainText(

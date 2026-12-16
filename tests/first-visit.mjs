@@ -414,6 +414,23 @@ async function visit(i, extended, follow = false) {
     );
     d.covered = value(report.match(/\d\/3 intervals/)?.[0]);
     assert.ok([d.total, d.transfer, d.covered].every(Number.isFinite));
+    // The first visible report and duel outcomes are observations only.
+    d.opponent = value(report.match(/AI (\d+)\/100/)?.[1]);
+    d.duelResult = report.match(
+      /(AI wins this round|You beat the AI|Tie) · [^\n]*/,
+    )?.[0];
+    const inView = async (name) => {
+      const action = button(name);
+      return (
+        (await action.count()) > 0 &&
+        action.first().evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          return box.top >= 0 && box.bottom <= innerHeight;
+        })
+      );
+    };
+    d.lawVisible = await inView("Reveal governing law");
+    d.puzzleVisible = await inView("Try puzzle");
     return { ...d, status: "sealed" };
   } catch (e) {
     d.error = String(e).slice(0, 400);

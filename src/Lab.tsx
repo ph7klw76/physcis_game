@@ -10,6 +10,8 @@ import {
   Frozen,
   Debrief,
 } from "./Research.tsx";
+import { chime, eventFor, insight } from "./discovery.ts";
+import { puzzles, type Round } from "./puzzles.ts";
 import { CaseHelp, RangeCheck, WidthCheck } from "./ForecastHelp.tsx";
 import { FirstSteps, VerdictHelp } from "./Guidance.tsx";
 import { domain, investigate } from "./inquiry.ts";
@@ -30,6 +32,9 @@ import {
 } from "lucide-react";
 import {
   type Lab,
+  strategies,
+  strategy,
+  type Strategy,
   fit,
   models,
   valid,
@@ -130,6 +135,19 @@ function report(l: Lab) {
     "Blind predictions    Human " +
       s.skill +
       (l.duel ? " vs AI " + s.bot + " (" + s.ai.name + ")" : ""),
+    ...(l.duel
+      ? [
+          "Opponent · " + strategy(l) + " · " + strategies[strategy(l)],
+          ...s.ai.ranking.map(
+            (item) =>
+              item.name +
+              " · selection loss " +
+              fmt(item.loss) +
+              " · held-out MAE " +
+              fmt(item.mae),
+          ),
+        ]
+      : []),
     ...s.pts.map(
       (p, j) =>
         "x " +
@@ -440,12 +458,56 @@ function Data({ l, recall }: { l: Lab; recall?: Update }) {
     </div>
   );
 }
+type Discovery = {
+  rank: string;
+  sound: boolean;
+  previous?: number;
+  round?: Round;
+  play: () => void;
+  later: () => void;
+};
+function Duel({ l, set }: { l: Lab; set: Update }) {
+  return (
+    <>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={l.duel}
+          onChange={(e) => set({ duel: e.target.checked })}
+        />
+        <Bot /> Challenge the AI
+      </label>
+      {l.duel && (
+        <section className="rival">
+          <label>
+            AI opponent
+            <select
+              value={strategy(l)}
+              onChange={(e) => set({ strategy: e.target.value as Strategy })}
+            >
+              {Object.keys(strategies).map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </label>
+          <p>
+            {strategies[strategy(l)]} Each rival tests fits by leaving out one
+            measured setting at a time. The higher predictive index wins. This
+            optional comparison leaves your grade unchanged.
+          </p>
+        </section>
+      )}
+    </>
+  );
+}
 function Report({
+  discovery,
   l,
   again,
   back,
   advance,
 }: {
+  discovery: Discovery;
   l: Lab;
   again: () => void;
   advance: () => void;
@@ -477,9 +539,36 @@ function Report({
           <small> / 100</small>
         </strong>
       </div>
+      <div className="afterReport">
+        <Debrief l={l} />
+        <section className="panel puzzleOffer">
+          <div className="eyebrow">Optional puzzle · {puzzles[l.i][0]}</div>
+          <p>
+            {insight(l)} <strong>{puzzles[l.i][1]}</strong>
+          </p>
+          <div className="actions">
+            <button className="primary" onClick={discovery.play}>
+              {discovery.round ? "Open puzzle" : "Try puzzle"}
+              <ArrowRight />
+            </button>
+            {!discovery.round ? (
+              <button className="secondary" onClick={discovery.later}>
+                Save for later
+              </button>
+            ) : (
+              <small role="status">Saved in Progress</small>
+            )}
+            <button onClick={back}>Finish</button>
+          </div>
+          <small>
+            Up to three tries · Your sealed report and grade stay the same.
+          </small>
+        </section>
+      </div>
       <div className="labGrid">
         <div className="stack">
           <div className="panel">
+            <div className="eyebrow">Your rank · {discovery.rank}</div>
             <h2>
               <Target /> Blind predictions
             </h2>
@@ -487,15 +576,62 @@ function Report({
               Predictive index · You {skill}/100{" "}
               {l.duel && " · AI " + bot + "/100"}
             </p>
+            {discovery.previous !== undefined && (
+              <p className="signalText">
+                {skill > discovery.previous
+                  ? "Personal best for this universe!"
+                  : "Best on other seeds · " + discovery.previous + "/100"}{" "}
+                Scores across seeds and difficulty levels are approximate
+                comparisons.
+              </p>
+            )}
             {l.duel && (
-              <h3>
-                {skill === bot
-                  ? "Tie"
-                  : skill > bot
-                    ? "You beat the AI"
-                    : "AI wins this round"}{" "}
-                · {ai.name}
-              </h3>
+              <>
+                <h3>
+                  {skill === bot
+                    ? "Tie"
+                    : skill > bot
+                      ? "You beat the AI"
+                      : "AI wins this round"}{" "}
+                  · {strategy(l)} · {ai.name}
+                </h3>
+                <details className="lesson">
+                  <summary>How did the AI choose?</summary>
+                  <p>
+                    {strategies[strategy(l)]} It checked the same measurements,
+                    kept fits that gave usable values in all three cases and
+                    ranked them by the smallest selection loss. The true case
+                    values are used only for scoring.
+                  </p>
+                  {ai.ranking.length ? (
+                    <>
+                      <p>
+                        Each loss uses this rival’s own scale. MAE is the
+                        average absolute error on omitted settings. Repeats are
+                        held out together in current labs.
+                      </p>
+                      <ol>
+                        {ai.ranking.map((v) => (
+                          <li key={v.name}>
+                            {v.name} · loss {fmt(v.loss)} · MAE {fmt(v.mae)}
+                          </li>
+                        ))}
+                      </ol>
+                    </>
+                  ) : (
+                    <p>
+                      No eligible fit remained. The AI used the sample mean,
+                      limited to the physical range.
+                    </p>
+                  )}
+                  {skill === bot && (
+                    <p>
+                      Equal rounded scores can hide different errors. Compare
+                      each case in the table.
+                    </p>
+                  )}
+                </details>
+              </>
             )}
             <div
               className="tableWrap compareWrap"
@@ -555,7 +691,7 @@ function Report({
             )}
             <button className="secondary" onClick={again}>
               <RotateCcw />
-              New challenge
+              New lab with a fresh seed
             </button>
           </div>
           <div className="panel">
@@ -580,7 +716,6 @@ function Report({
           </div>
         </div>
         <div className="stack">
-          <Debrief l={l} />
           <Mission l={l} />
           <Data l={l} />
           <div className="panel">
@@ -643,6 +778,7 @@ function fieldError(l: Lab, k: "forecasts" | "widths", j: number) {
   return problem ? problem + " Revise the estimate." : "";
 }
 export function Laboratory({
+  discovery,
   l,
   set,
   back,
@@ -650,6 +786,7 @@ export function Laboratory({
   advance,
   brief,
 }: {
+  discovery: Discovery;
   l: Lab;
   set: Update;
   back: () => void;
@@ -687,7 +824,15 @@ export function Laboratory({
     }
   }, [destination]);
   if (l.final)
-    return <Report l={l} back={back} again={again} advance={advance} />;
+    return (
+      <Report
+        discovery={discovery}
+        l={l}
+        back={back}
+        again={again}
+        advance={advance}
+      />
+    );
   const tabs = ["Experiment", "Model test", "Predict"],
     left = l.budget - l.spent,
     cost = l.precision ? 2 : 1;
@@ -732,7 +877,8 @@ export function Laboratory({
     choose(j);
   }
   function record() {
-    if (!errors && a && b)
+    if (!errors && a && b) {
+      chime(discovery.sound);
       set(
         sample(l, {
           a: A,
@@ -749,6 +895,7 @@ export function Laboratory({
           preferred: l.preferred,
         }),
       );
+    }
   }
   function fill(k: "A" | "B") {
     const f = k === "A" ? a : b;
@@ -882,12 +1029,26 @@ export function Laboratory({
                   <button
                     className="primary wide run"
                     disabled={!can}
-                    onClick={() => set(sample(l))}
+                    onClick={() => {
+                      const newer = sample(l);
+                      if (
+                        eventFor(newer) ||
+                        (!investigate(l.i, l.data).evidence &&
+                          investigate(l.i, newer.data).evidence)
+                      )
+                        chime(discovery.sound);
+                      set(newer);
+                    }}
                   >
                     <FlaskConical />
                     Run experiment · {cost} credit{cost > 1 ? "s" : ""}
                   </button>
                   <div role="status">
+                    {eventFor(l) && (
+                      <p className="signalText" key={l.data.length}>
+                        {eventFor(l)}
+                      </p>
+                    )}
                     {last && (
                       <div className="readout">
                         <span>
@@ -997,6 +1158,12 @@ export function Laboratory({
               {t && (
                 <>
                   <Frozen l={l} />
+                  {Math.max(verdict(l).da, verdict(l).db) > 2 && (
+                    <p className="signalText">
+                      Forecast challenged · At least one miss exceeds 2σ. Check
+                      both before you choose a verdict.
+                    </p>
+                  )}
                   <VerdictHelp />
                   <label>
                     Evidence favors
@@ -1237,6 +1404,7 @@ export function Laboratory({
                     You can still edit predictions, intervals and notes until
                     you seal the report.
                   </p>
+                  <Duel l={l} set={set} />
                   <RangeCheck
                     l={l}
                     f={(l.revised === "A" ? a : b)!}
@@ -1445,18 +1613,7 @@ export function Laboratory({
                       onChange={(e) => set({ intervalReason: e.target.value })}
                     />
                   </label>
-                  <label className="check">
-                    <input
-                      type="checkbox"
-                      checked={l.duel}
-                      onChange={(e) => set({ duel: e.target.checked })}
-                    />
-                    <Bot /> Challenge the AI
-                  </label>
-                  <p>
-                    The AI uses the same evidence. The higher predictive index
-                    wins. This optional comparison does not change your score.
-                  </p>
+                  <Duel l={l} set={set} />
                   {!allValid && (
                     <p
                       role="status"
@@ -1493,6 +1650,7 @@ export function Laboratory({
                       <button
                         className="primary"
                         onClick={() => {
+                          chime(discovery.sound);
                           set({ final: true });
                           window.scrollTo(0, 0);
                         }}
