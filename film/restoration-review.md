@@ -48,6 +48,7 @@ The [same test](continuity.py) decodes at the file's own frame rate. It compares
 ### What a frame count would have missed
 
 - Mira appeared to begin speaking while Elias was finishing his observation about the scouts. Her new close-up is a listening reaction. In the signal briefing, her headphones carry across the two camera positions.
+- The speech renderer blurred the captain’s stubble and the director’s freckles. A finishing test on four speaking takes recovered part of the high-frequency detail. It left pixels inside the lip contours alone. Some softness remains around the mouth.
 - A flash across the aurora outside the port lasted only one frame. Cutting later into the reaction kept the sky visible.
 - In the receiver scene the shot of Lena had a white reflection just behind her ear. It appeared on exposure 53 and disappeared at 54. The edit interpolates through that instant from 52 and 54, with the audio cue and every later frame still in place.
 - An arm appeared at the edge of the return landscape. A wider shot now leaves the audience alone with the two survivors.

@@ -27,6 +27,8 @@ if sys.platform == "win32":
     )
 ort.preload_dlls(directory="")
 import torch
+from review_speech import load as load_mesh
+from texture import transfer
 
 src = Path("../actor")
 tmp = Path("../renders")
@@ -39,6 +41,10 @@ assert (
     hashlib.sha256(cfg.read_bytes()).hexdigest()
     == "be6729ca19e25269c4447d8ff4062e18de053b0f6dd38fdb6ef8166de6e8f3e3"
 )
+
+
+# Match the hand-framed region used by the quality-control pass.
+mesh = load_mesh()
 
 
 # Restrict the upstream settings file to its three array constructors.
@@ -66,6 +72,7 @@ def blend(mask, rendered, frame, out):
     cv2.blendLinear(
         np.clip(rendered, 0, 255).astype("uint8"), frame, mask.copy(), 1 - mask, dst=out
     )
+    transfer(frame, out, mask, mesh)
 
 
 blend_module = types.ModuleType("core.utils.blend")
