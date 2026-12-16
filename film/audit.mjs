@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 const read = (name) =>
   JSON.parse(readFileSync("film/" + name + ".json", "utf8"));
+const takes = read("performances");
+assert.equal(takes.length, 33);
 const timeline = read("timeline"),
   checks = read("checks"),
   story = read("story");
@@ -11,6 +13,13 @@ for (const [i, film] of timeline.entries()) {
   const record = checks[i];
   assert.equal(record.id, "last-light-" + String(i).padStart(2, "0"));
   assert.equal(record.id, film.id);
+  for (const chapter of [1, 2, 6]) {
+    const take = takes.find((t) => t.film === film.id && t.chapter === chapter);
+    assert.ok(take && take.samples > 14, film.id + " chapter " + chapter);
+    assert.ok(take.motionCorrelation > 0.65 && take.motionCorrelation <= 1);
+    assert.ok(take.meanMouthChange > 1);
+    assert.equal(take.sha256, record.hashes.mp4);
+  }
   assert.equal(record.frames, film.frames);
   assert.equal(story[i].world, film.world);
   assert.equal(story[i].title, film.title);
@@ -36,5 +45,5 @@ for (const [i, film] of timeline.entries()) {
   }
 }
 console.log(
-  "Campaign files, measured timings and caption hashes verified for eleven films.",
+  "Campaign files, measured timings and 33 character takes verified for eleven films.",
 );

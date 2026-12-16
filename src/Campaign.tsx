@@ -63,11 +63,26 @@ export function Campaign({
   const [failed, error] = useState(false);
   const [ended, finish] = useState(false);
   const [silent, setSilent] = useState(false);
+  const [caption, setCaption] = useState("");
+  const [act, switchAct] = useState(0);
+  const [speed, setSpeed] = useState(1);
   const [blocked, setBlocked] = useState(false);
   useEffect(() => {
     const v = player.current!;
     if (!v.hasAttribute("src")) v.src = url + ".mp4";
     let active = true;
+    // Follow native CC controls but keep inline text below the experiment.
+    const track = v.textTracks[0];
+    function readCue() {
+      const cue =
+        track?.mode === "showing"
+          ? (track.activeCues?.[0] as VTTCue | undefined)
+          : undefined;
+      setCaption(cue?.text.replace(/\s+/g, " ") ?? "");
+    }
+    track?.addEventListener("cuechange", readCue);
+    v.textTracks.addEventListener("change", readCue);
+    readCue();
     async function begin() {
       try {
         await v.play();
@@ -89,6 +104,8 @@ export function Campaign({
     void begin();
     return () => {
       active = false;
+      track?.removeEventListener("cuechange", readCue);
+      v.textTracks.removeEventListener("change", readCue);
       // Release the audio device, decoder and pending range requests on skip.
       v.pause();
       v.removeAttribute("src");
@@ -117,6 +134,7 @@ export function Campaign({
         </select>
       </label>
       <video
+        data-has-cue={!!caption}
         key={f.id}
         ref={player}
         controls
@@ -125,6 +143,13 @@ export function Campaign({
         poster={url + ".jpg"}
         src={url + ".mp4"}
         onError={() => error(true)}
+        onTimeUpdate={(e) => {
+          const frame = e.currentTarget.currentTime * 30;
+          switchAct(
+            frame >= f.events[5].start ? 5 : frame >= f.events[2].start ? 2 : 0,
+          );
+        }}
+        onRateChange={(e) => setSpeed(e.currentTarget.playbackRate)}
         onVolumeChange={(e) => setSilent(e.currentTarget.muted)}
         onPlay={() => {
           finish(false);
@@ -140,6 +165,42 @@ export function Campaign({
           default
         />
       </video>
+      {!failed && (
+        <div className="captionStrip" aria-hidden="true">
+          {caption}
+        </div>
+      )}
+      {!failed && (
+        <div className="filmDeck" role="group" aria-label="Briefing controls">
+          {([0, 2, 5] as const).map((index, n) => (
+            <button
+              key={index}
+              aria-current={act === index ? "step" : undefined}
+              onClick={() => seek(f.events[index].start / 30)}
+            >
+              <span aria-hidden="true">
+                {timecode(f.events[index].start / 30)}
+              </span>
+              {["Story", episode ? "Experiment" : "Training", "Orders"][n]}
+            </button>
+          ))}
+          <select
+            aria-label="Playback speed"
+            value={speed}
+            onChange={(e) => {
+              if (player.current) player.current.playbackRate = +e.target.value;
+            }}
+          >
+            {Array.from(new Set([0.5, 0.75, 1, 1.25, 1.5, 2, speed]))
+              .sort((a, b) => a - b)
+              .map((x) => (
+                <option key={x} value={x}>
+                  {x}×
+                </option>
+              ))}
+          </select>
+        </div>
+      )}
       {failed && (
         <p role="alert">
           Playback failed. Download the film or open the transcript below. You
@@ -190,10 +251,16 @@ export function Campaign({
         </p>
       )}
       {episode > 0 && <FirstTest i={episode - 1} />}
-      <details className="lesson">
+      <details
+        className="lesson"
+        onToggle={(e) => {
+          if (e.currentTarget.open) player.current?.pause();
+        }}
+      >
         <summary>Transcript and chapters</summary>
         <p>
-          Choose a time to play that section. The instrument views use simulated
+          Choose a time to play that section. The crew and archive images are
+          fictional and AI-generated. The instrument views use simulated
           examples from a separate seed.
         </p>
         {f.events.map((beat, j) => (

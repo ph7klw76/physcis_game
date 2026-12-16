@@ -167,3 +167,119 @@ dialog:has(.filmRoom) .dialog-body {
 .flightTest p {
   margin: 4px 0 0;
 }
+
+.filmRoom .filmDeck {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr minmax(68px, 0.72fr);
+  align-items: stretch;
+  padding: 5px;
+  gap: 5px;
+  border: 1px solid #354756;
+  background: linear-gradient(#2b3b4a, #131a22);
+  border-radius: 10px;
+  margin-top: -8px;
+  box-shadow: inset 0 1px #516474;
+}
+.filmDeck button,
+.filmRoom .filmDeck select {
+  font-weight: 600;
+  gap: 8px;
+  min-width: 0;
+  min-height: 38px;
+  color: #e9f4ff;
+  font-size: 14px;
+  line-height: 1.2;
+  box-shadow:
+    inset 0 1px #617281,
+    0 1px 2px #010409;
+  border: 1px solid #07111a;
+  background: linear-gradient(#384856, #1c2632);
+  border-radius: 6px;
+  padding: 4px;
+  margin: 0;
+}
+.filmRoom .filmDeck select {
+  background: #08101b;
+  color: #a6ecff;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.filmDeck button[aria-current],
+.filmDeck button:hover {
+  color: var(--cyan);
+  background: #071e2b;
+  border-color: #418296;
+  box-shadow: inset 0 1px 5px #020509;
+}
+.filmDeck span {
+  color: #c1d7e7;
+  font: 12px monospace;
+}
+@media (max-width: 740px) {
+  .filmDeck span {
+    display: none;
+  }
+  .filmDeck button,
+  .filmRoom .filmDeck select {
+    font-size: 12px;
+    padding: 2px;
+  }
+  .filmRoom .filmDeck {
+    grid-template-columns: 0.8fr 1.4fr 0.86fr 64px;
+    gap: 3px;
+    padding: 4px;
+  }
+}
+@media (max-width: 350px) {
+  .filmRoom .filmDeck {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 740px) {
+  .filmRoom video {
+    max-height: max(170px, calc(94dvh - 348px));
+  }
+}
+@media (forced-colors: active) {
+  .filmDeck button[aria-current] {
+    outline: 2px solid Highlight;
+  }
+}
+
+.filmRoom .captionStrip {
+  display: grid;
+  align-content: center;
+  text-align: center;
+  background: #050a12;
+  color: #f0f5ff;
+  padding: 5px 12px;
+  min-height: 3.25em;
+  margin-top: -14px;
+  margin-bottom: -3px;
+  line-height: 1.35;
+  font-size: clamp(15px, 1.5vw, 19px);
+  font-weight: 500;
+  text-wrap: balance;
+}
+.filmRoom video[data-has-cue="true"]:not(:fullscreen)::cue {
+  color: transparent;
+  background: transparent;
+  text-shadow: none;
+}
+.filmRoom video:fullscreen::cue {
+  color: white;
+  background: #040913e6;
+}
+@media (max-width: 620px) {
+  .filmRoom .captionStrip {
+    min-height: 5.9em;
+    padding: 4px 6px;
+  }
+}
+@media (max-height: 640px) {
+  .filmRoom .captionStrip {
+    margin-top: -8px;
+    min-height: 3.3em;
+    font-size: 14px;
+  }
+}

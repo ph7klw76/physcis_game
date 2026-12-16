@@ -169,17 +169,27 @@ export function Instructor({ seed }: { seed: string }) {
     </>
   );
 }
+import firstContact from "./archive-0.webp";
+import deepSpace from "./archive-1.webp";
+import returnTrip from "./archive-2.webp";
+const plates = [firstContact, deepSpace, returnTrip];
+
 export function Art({ i }: { i: number }) {
-  return i === 0 ? (
-    <div className="art blackhole" />
-  ) : (
-    <div
-      className="art sprite"
-      style={{
-        backgroundPosition:
-          ((i - 1) % 3) * 50 + "% " + Math.floor((i - 1) / 3) * 50 + "%",
-      }}
-    />
+  // Use the return route for the final card so the ending stays a surprise.
+  const frame = i === 9 ? 11 : i + 1;
+  return (
+    <div className="art" aria-hidden="true">
+      <div
+        className="missionStill"
+        style={{
+          backgroundImage: "url(" + plates[Math.floor(frame / 4)] + ")",
+          backgroundPosition:
+            (frame % 2 ? "100%" : "0%") +
+            " " +
+            (frame % 4 >= 2 ? "100%" : "0%"),
+        }}
+      />
+    </div>
   );
 }
 export function Rating({ i }: { i: number }) {

@@ -3,42 +3,146 @@ import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { SVGRenderer } from "three/examples/jsm/renderers/SVGRenderer.js";
 import { worlds, release, fmt, type Reading } from "./physics.ts";
-import { RotateCcw } from "lucide-react";
+import {
+  RotateCcw,
+  ZoomIn,
+  ZoomOut,
+  Orbit,
+  Pause,
+  Play,
+  Grid3x3,
+} from "lucide-react";
 const cyan = 0x63dcff,
   amber = 0xffbe73,
   violet = 0xb090ff;
 const vec = (x: number, y = 0, z = 0) => new T.Vector3(x, y, z);
+// A studio reflection card provides highlights as the student orbits the apparatus.
+function reflection() {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 256;
+  const g = c.getContext("2d")!;
+  const strip = g.createLinearGradient(0, 0, 0, 256);
+  ["#050a15", "#65798b", "#1b2739", "#07101d", "#3d536c", "#05070a"].forEach(
+    (v, i) => strip.addColorStop(i / 5, v),
+  );
+  g.fillStyle = strip;
+  g.fillRect(0, 0, 512, 256);
+  for (const x of [4, 36, 54, 194, 207, 299, 327, 371, 445, 467]) {
+    g.fillStyle = x === 299 ? "#f19843" : x === 54 ? "#65cffa" : "#f9fbff";
+    g.fillRect(x, 52, x === 194 ? 8 : 4, 74);
+  }
+  g.fillStyle = "#fff";
+  g.fillRect(0, 25, 495, 21);
+  g.fillRect(0, 164, 512, 6);
+  const t = new T.CanvasTexture(c);
+  t.mapping = T.EquirectangularReflectionMapping;
+  t.colorSpace = T.SRGBColorSpace;
+  return t;
+}
 function apparatus(
   i: number,
   x: number,
   z: number,
   seed: string,
   phase: number,
-  last?: Reading,
+  last: Reading | undefined,
+  detailed: boolean,
 ) {
   const group = new T.Group();
   function ball(p: T.Vector3, r: number, color: number) {
+    const main = detailed && r >= 0.16;
     const sphere = new T.Mesh(
-      new T.SphereGeometry(r, 24, 16),
-      new T.MeshPhongMaterial({
-        color,
-        shininess: 45,
-        emissive: color,
-        emissiveIntensity: 0.15,
-      }),
+      new T.SphereGeometry(r, main ? 48 : 16, main ? 32 : 12),
+      main
+        ? new T.MeshStandardMaterial({
+            color,
+            metalness: 0.64,
+            roughness: 0.215,
+            emissive: color,
+            emissiveIntensity: 0.075,
+            envMapIntensity: 1.55,
+          })
+        : new T.MeshPhongMaterial({
+            color,
+            shininess: 48,
+            emissive: color,
+            emissiveIntensity: 0.19,
+          }),
     );
     sphere.position.copy(p);
     group.add(sphere);
+    if (main) {
+      const bands = new T.Group();
+      bands.position.copy(p);
+      bands.rotation.x = Math.PI / 2 + 0.17;
+      bands.rotation.z = 0.25;
+      for (const h of [-0.33, -0.25, 0.34]) {
+        const ring = new T.Mesh(
+          new T.TorusGeometry(
+            r * Math.sqrt(1 - h * h),
+            r * (h === -0.33 ? 0.044 : 0.022),
+            8,
+            64,
+          ),
+          new T.MeshStandardMaterial({
+            color: h === -0.25 ? color : 0x7891ab,
+            metalness: 0.84,
+            roughness: 0.24,
+            envMapIntensity: 1.3,
+            emissive: h === -0.25 ? color : 0x000000,
+            emissiveIntensity: 0.55,
+          }),
+        );
+        ring.position.z = r * h;
+        bands.add(ring);
+      }
+      group.add(bands);
+    }
   }
   function box(p: T.Vector3, w: number, h: number, d: number, color: number) {
     const mesh = new T.Mesh(
       new T.BoxGeometry(w, h, d),
-      new T.MeshPhongMaterial({ color, transparent: true, opacity: 0.65 }),
+      detailed
+        ? new T.MeshStandardMaterial({
+            color,
+            roughness: 0.12,
+            metalness: 0.46,
+            transparent: true,
+            opacity: 0.58,
+            envMapIntensity: 1.65,
+          })
+        : new T.MeshPhongMaterial({ color, transparent: true, opacity: 0.65 }),
     );
     mesh.position.copy(p);
     group.add(mesh);
   }
   function path(points: T.Vector3[], color = cyan) {
+    if (
+      detailed &&
+      (i === 4 || i === 6 || i === 7) &&
+      points[0].distanceTo(points[points.length - 1]) > 0.001
+    ) {
+      group.add(
+        new T.Mesh(
+          new T.TubeGeometry(
+            new T.CatmullRomCurve3(points),
+            Math.max(1, points.length - 1),
+            i === 4 ? 0.035 : color === amber ? 0.023 : 0.014,
+            8,
+            false,
+          ),
+          new T.MeshStandardMaterial({
+            color,
+            roughness: 0.23,
+            metalness: 0.56,
+            emissive: color,
+            emissiveIntensity: 0.35,
+          }),
+        ),
+      );
+      return;
+    }
     group.add(
       new T.Line(
         new T.BufferGeometry().setFromPoints(points),
@@ -216,10 +320,29 @@ export default function Stage({
   seed: string;
 }) {
   const [frame, step] = useState(0);
+  const [cycling, cycle] = useState(false),
+    [spin, orbit] = useState(false),
+    [gridOn, setGrid] = useState(true),
+    [zoom, adjust] = useState(1);
+  const sceneControls = useRef<() => void>(() => {}),
+    real = useRef(false);
+  const view = useRef({ spin, gridOn, zoom });
+  useEffect(() => {
+    view.current = { spin, gridOn, zoom };
+    sceneControls.current();
+  }, [spin, gridOn, zoom]);
   const showTime =
     (i === 4 || i === 6) && last && last.x === x && last.z === z && last.y > 0;
   const phase = showTime ? frame / 16 : 0;
-  useEffect(() => step(0), [x, z, last]);
+  useEffect(() => {
+    step(0);
+    cycle(false);
+  }, [x, z, last]);
+  useEffect(() => {
+    if (!cycling || !showTime) return;
+    const id = setInterval(() => step((n) => (n + 1) % 16), 150);
+    return () => clearInterval(id);
+  }, [cycling, showTime]);
 
   const mount = useRef<HTMLDivElement>(null),
     reset = useRef(() => {});
@@ -231,10 +354,15 @@ export default function Stage({
     camera.position.set(0, i === 8 ? 6 : 3, 9);
     let renderer: T.WebGLRenderer | SVGRenderer;
     const canvas = document.createElement("canvas");
+    let environment: T.Texture | undefined;
     if (canvas.getContext("webgl2")) {
       renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      environment = reflection();
+      scene.environment = environment;
+      real.current = true;
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     } else {
+      real.current = false;
       renderer = new SVGRenderer();
       renderer.setPrecision(2);
     }
@@ -245,8 +373,14 @@ export default function Stage({
     controls.saveState();
     const grid = new T.GridHelper(12, 24, 0x275277, 0x183047);
     grid.position.y = -1.44;
+    grid.material.transparent = true;
+    grid.material.opacity = 0.43;
+    grid.material.depthWrite = false;
     scene.add(grid);
-    scene.add(new T.AmbientLight(0xcddcff, 1.15));
+    scene.add(new T.HemisphereLight(0xd8eaff, 0x414f67, 1.35));
+    const rim = new T.DirectionalLight(0x9bddff, 3.5);
+    rim.position.set(3, 2, -4);
+    scene.add(rim);
     const light = new T.DirectionalLight(0xffffff, 2.5);
     light.position.set(-3, 5, 4);
     scene.add(light);
@@ -269,11 +403,42 @@ export default function Stage({
       draw();
     };
     controls.addEventListener("change", draw);
-    reset.current = () => controls.reset();
+    let animation = 0,
+      previous = 0;
+    const animate = (now: number) => {
+      if (!view.current.spin) return;
+      if (now - previous >= 32) {
+        camera.position.applyAxisAngle(
+          vec(0, 1),
+          Math.min(0.06, (now - previous) * 0.00033),
+        );
+        controls.update();
+        previous = now;
+      }
+      animation = requestAnimationFrame(animate);
+    };
+    sceneControls.current = () => {
+      cancelAnimationFrame(animation);
+      grid.visible = view.current.gridOn;
+      camera.zoom = view.current.zoom;
+      camera.updateProjectionMatrix();
+      draw();
+      if (view.current.spin) {
+        previous = performance.now();
+        animation = requestAnimationFrame(animate);
+      }
+    };
+    reset.current = () => {
+      orbit(false);
+      adjust(1);
+      setGrid(true);
+      controls.reset();
+      draw();
+    };
     const resize = new ResizeObserver(() => {
       const { clientWidth: w, clientHeight: h } = el;
       if (!w || !h) return;
-      camera.right = Math.max(4, (1.95 * w) / h);
+      camera.right = Math.max(4.35, (2.14 * w) / h);
       camera.left = -camera.right;
       camera.top = (camera.right * h) / w;
       camera.bottom = -camera.top;
@@ -295,6 +460,8 @@ export default function Stage({
     el.addEventListener("keydown", rotate);
     return () => {
       el.removeEventListener("keydown", rotate);
+      cancelAnimationFrame(animation);
+      environment?.dispose();
       controls.dispose();
       resize.disconnect();
       dispose(scene);
@@ -303,7 +470,7 @@ export default function Stage({
     };
   }, [i]);
   useEffect(
-    () => update.current(apparatus(i, x, z, seed, phase, last)),
+    () => update.current(apparatus(i, x, z, seed, phase, last, real.current)),
     [i, x, z, last, seed, phase],
   );
   return (
@@ -315,16 +482,71 @@ export default function Stage({
         aria-label={description[i] + ". Drag or use arrow keys to rotate."}
         ref={mount}
       />
-      <button aria-label="Reset camera" onClick={() => reset.current()}>
-        <RotateCcw />
-      </button>
+      <div className="cameraBar" role="group" aria-label="Camera controls">
+        <button
+          aria-label="Zoom out"
+          title="Zoom out"
+          disabled={zoom <= 0.75}
+          onClick={() => adjust((v) => Math.max(0.75, v - 0.25))}
+        >
+          <ZoomOut />
+        </button>
+        <output aria-label="Camera zoom">{zoom * 100}%</output>
+        <button
+          aria-label="Zoom in"
+          title="Zoom in"
+          disabled={zoom >= 2}
+          onClick={() => adjust((v) => Math.min(2, v + 0.25))}
+        >
+          <ZoomIn />
+        </button>
+        <button
+          aria-label="Orbit camera"
+          title="Orbit camera"
+          aria-pressed={spin}
+          onClick={() => orbit(!spin)}
+        >
+          {spin ? <Pause /> : <Orbit />} Orbit
+        </button>
+        <button
+          aria-label="Show reference grid"
+          title="Show reference grid"
+          aria-pressed={gridOn}
+          onClick={() => setGrid(!gridOn)}
+        >
+          <Grid3x3 />
+        </button>
+        <button
+          aria-label="Reset camera"
+          title="Reset camera"
+          onClick={() => reset.current()}
+        >
+          <RotateCcw />
+        </button>
+      </div>
       <span>{description[i]} · schematic</span>
       {showTime && (
         <div className="phase">
-          <button onClick={() => step((frame + 1) % 17)}>
+          <button onClick={() => cycle(!cycling)}>
+            {cycling ? <Pause /> : <Play />}
+            {cycling ? "Pause cycle" : "Play cycle"}
+          </button>
+          <button
+            onClick={() => {
+              cycle(false);
+              step((frame + 1) % 17);
+            }}
+          >
             Step 1/16 cycle
           </button>
-          <button onClick={() => step(0)}>Rewind</button>
+          <button
+            onClick={() => {
+              cycle(false);
+              step(0);
+            }}
+          >
+            Rewind
+          </button>
           <output>
             t ≈ {fmt((i === 4 ? last.y : (2 * Math.PI) / last.y) * phase)} s
           </output>

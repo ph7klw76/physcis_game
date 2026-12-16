@@ -88,7 +88,28 @@ for (const [i, w] of worlds.entries())
       page.locator(i === 7 ? ".viewport svg" : ".viewport canvas"),
     ).toBeVisible();
     await page.locator(".viewport").press("ArrowLeft");
+    await page.getByLabel("Zoom in", { exact: true }).click();
+    await expect(page.getByLabel("Camera zoom")).toHaveText("125%");
+    await page.getByLabel("Orbit camera").click();
+    await expect(page.getByLabel("Orbit camera")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await page.getByLabel("Show reference grid").click();
+    await expect(page.getByLabel("Show reference grid")).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
     await page.getByLabel("Reset camera").click();
+    await expect(page.getByLabel("Orbit camera")).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    await expect(page.getByLabel("Show reference grid")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.getByLabel("Camera zoom")).toHaveText("100%");
     await fits(page);
     const x = page.getByRole("slider").first();
     await page.getByText("Calibrate · 1 credit").click();
@@ -110,7 +131,14 @@ for (const [i, w] of worlds.entries())
     expect((await dl).suggestedFilename()).toContain(".csv");
     if (i === 4 || i === 6) {
       await page.getByRole("button", { name: "Step 1/16 cycle" }).click();
-      await expect(page.locator("output")).toContainText(" s");
+      const clock = page.locator(".phase output");
+      await expect(clock).toContainText(" s");
+      const before = await clock.innerText();
+      await page.getByRole("button", { name: "Play cycle" }).click();
+      await expect(clock).not.toHaveText(before);
+      await page.getByRole("button", { name: "Pause cycle" }).click();
+      await page.getByRole("button", { name: "Rewind" }).click();
+      await expect(clock).toContainText("0 s");
     }
     await page.getByLabel("Graph type").selectOption("errors");
     await expect(page.locator(".plot")).toHaveAccessibleName(

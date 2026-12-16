@@ -2,7 +2,13 @@
 
 This is a simulated first visit. I reviewed the narration, sampled frames from all six chapters in each of the eleven original and revised films, and checked the prompts against the controls in each lab. These are design judgments. No students were recruited and no retention or learning gain was measured.
 
-## Overall judgment
+## Crew edition
+
+On a phone I could miss a measurement when the captions crossed the graph. In the embedded player, English captions now appear below the image. The transcript pauses the film, direct buttons replay the incident, experiment or final order, and a speed selector gives me more time to follow the comparison. The atlas shows a different scene from each case. The captain shares the personal stakes and the flight director addresses the player directly. The archive photos are stills, and the recurring camera positions make this feel like a radio link. Facial animation and voices are synthetic.
+
+The same console appears behind the model in the lab. I can zoom, orbit and switch the reference grid on or off without using an experiment. After a suitable reading in 05 or 07, I can play, step or rewind a cycle. This is an illustration. The measurement table remains the source for calculations. Use the numerical readout for precise comparisons rather than judging distances or time from the animation.
+
+## Earlier cut and mission review
 
 The original distress call gave me a reason to care. By the third identical route map I could skip ahead without losing much story. The ship and station looked like icons, and some closing orders asked for a fictional outcome like recovering a message. I needed to know what I could actually measure.
 

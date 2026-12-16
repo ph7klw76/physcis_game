@@ -54,7 +54,42 @@ for (const width of [390, 1280])
         expect(
           await dialog.evaluate((el) => el.scrollWidth - el.clientWidth),
         ).toBeLessThanOrEqual(1);
+        if (i === 1) {
+          const inline = page.locator(".captionStrip");
+          await player.evaluate((v: HTMLVideoElement) => {
+            v.pause();
+            v.currentTime = 1.5;
+          });
+          await expect(inline).toContainText("[Captain]", { timeout: 12000 });
+          await player.evaluate((v: HTMLVideoElement) => {
+            v.textTracks[0].mode = "disabled";
+          });
+          await expect(inline).toBeEmpty();
+          await player.evaluate((v: HTMLVideoElement) => {
+            v.textTracks[0].mode = "showing";
+          });
+          await expect(inline).toContainText(/Captain|Control|beacon|falling/);
+          const speed = page.getByLabel("Playback speed");
+          await speed.selectOption("0.75");
+          await expect(player).toHaveJSProperty("playbackRate", 0.75);
+          await page
+            .getByRole("button", { name: "Experiment", exact: true })
+            .click();
+          await expect(page.locator(".filmDeck [aria-current]")).toContainText(
+            "Experiment",
+            { timeout: 16000 },
+          );
+          await speed.selectOption("1");
+          await page
+            .getByRole("button", { name: "Story", exact: true })
+            .click();
+          await expect(page.locator(".filmDeck [aria-current]")).toContainText(
+            "Story",
+            { timeout: 16000 },
+          );
+        }
         await dialog.getByText("Transcript and chapters").click();
+        await expect(player).toHaveJSProperty("paused", true);
         await expect(dialog.locator(".chapterLine")).toHaveCount(6);
         for (const j of [2, 5]) {
           await dialog.locator(".chapterLine button").nth(j).click();
