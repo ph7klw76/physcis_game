@@ -1,0 +1,457 @@
+import gc
+import hashlib
+import os
+import sys
+import time
+from pathlib import Path
+
+# Wan image-to-video. Only offline code and hashed weights, no inference service.
+os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["TOKENIZERS_PARALLELISM"] = "false"
+sys.path.insert(0, str(Path("../ComfyUI").resolve()))
+import av
+import comfy.latent_formats
+import comfy.model_sampling
+import numpy as np
+import torch
+from comfy import model_management as mm
+from comfy import sample, sd, utils
+from fetch_restoration import folder, models
+
+studio = folder.parent
+index = studio / "wan"
+index.mkdir(exist_ok=True)
+torch.set_num_threads(4)
+
+negative = "low quality, static image, CGI, three dimensional render, computer graphics, oversaturated, distorted reflection, plastic surfaces, jitter, watermarks, titles, text, time lapse, glitch, artificial, mutated, deformed, duplicated, morphing, excessive motion, smeared, soft focus, still frame, frozen, blur, aggressive camera move, dissolving objects, unnatural motion"
+
+# Shot identifiers 00-47 refer to the first unit, 48+ to the new production.
+action = {
+    0: "Side view of the woman in the orange jumpsuit. She turns slowly to look anxiously down the passageway past the lens. The people behind her are hurriedly evacuating. Subtle handheld camera movement.",
+    1: "Wide tracking view. The small beacon, a rigid mechanical object, slowly drifts towards the lower edge of the frame, rotating very gently, sun glinting on the antenna. Planetary clouds slip past below.",
+    2: "Side view. Two small silver probes on slightly different trajectories accelerate forward in the same direction, their thrusters leaving blue exhaust behind. The camera moves smoothly with them.",
+    3: "A dense swirl of turbulent golden vapor moves rapidly outside a cockpit window. The window frame shudders very slightly. The vapor gets thicker.",
+    4: "The camera arcs slowly to the right past the sunlit weathered surface of the orbiting communications relay. The intricate solar panels are mechanically rigid.",
+    5: "Macro tracking shot. A single brass watch balance wheel rocks rhythmically back and forth on a rigid central axle. The rim goes in and out of focus, the fine pinions glint as they turn.",
+    6: "A single pilotless scout with two thin rigid solar panels slowly banks away from us as soft curtains of green aurora ripple on the planet behind it. Smooth tracking shot.",
+    7: "Close macro tracking past the metal tuning knobs and glass face of an old oscilloscope. The green trace moves and changes shape. The camera slides smoothly right.",
+    8: "A careful macro shot going past two opposed rigid metal sensors on the bench. A single, tiny pulse of light flickers between them. Natural reflections, the camera moves steadily closer.",
+    9: "The station scientist in orange carefully adjusts a small control, looking concerned, then looks up toward the indicator lamps on the control panel. Lateral dolly past her profile.",
+    10: "Exhausted adult brother and sister wearing spacesuits hug one another tightly. She relaxes against his shoulder and closes her eyes, overcome with relief. The camera moves slowly around them, crew behind them moving, smiling.",
+    11: "An expansive space rescue ship glides past Earth. The camera tracks across the hull of the ship, the blue planet moving in the background.",
+    12: "Steadicam follows three adults wearing practical space coveralls running down the red lit metal corridor away from the camera. They take long strides as the camera chases them. Reflections of warm utility lights.",
+    13: "Close through a closed astronaut visor. The man blinks and looks down, reflections of the planet move slightly across his glass visor as his head turns. A tiny bead of perspiration runs down his temple.",
+    14: "Macro tracking shot. The pilot's one gloved hand gently pushes the two parallel metal levers forward in sync, blue cabin light catching the mechanisms.",
+    15: "Over the pilot's shoulder. He leans forward as thick clouds of luminous amber dust swirl across the outside of the viewport. The interior stays dark and the metal frame is rigid.",
+    16: "The camera tracks slowly forward towards a distant, slowly rotating space station framed between two contrasting massive planetary bodies. Clean restrained parallax.",
+    17: "Close up of an open antique pocket watch resting in the palm of a black glove. It tilts slightly in the light as the tiny brass gears turn, glinting. Intricate detail.",
+    18: "Soft green curtains of aurora ripple across the curved horizon. The camera drifts slowly forward from inside a cockpit, irregular grid of lights on the world far below.",
+    19: "The flight officer leans in and closes her eyes for a second, listening carefully on her headphones, keeping her hand still on the ear cup, then blinks. A small blue light reflects across her eyes. Quiet dolly.",
+    20: "The camera moves along a translucent violet crystal held in a laboratory rig. Slender purple caustics skim across fixed metal surfaces, refracted light shimmering subtly.",
+    21: "Tracking closeup over a regular array of tiny cyan glass indicators. They flicker and glow in sequence like a wave as the camera crosses above the rigid copper circuit boards.",
+    22: "From behind two exhausted astronauts, a man and a woman. They stand side by side watching the golden sun rising over the edge of Earth. She slowly leans towards his shoulder, quiet restrained emotion.",
+    23: "A pilot glances across the cockpit as a mechanical optic reflects a moving glint of blue light. Shallow focus. Gentle arc to the left.",
+    24: "A white ring-shaped orbital research station glides slowly over a blue planet. Many tiny sparkling pieces of debris float past the camera, the station rotates very slowly, emergency lights blink.",
+    25: "Tracking shot of a space shuttle banking slowly over the curved cloud deck of a blue planet, reflections sliding across its windows. Sunlight rakes along the hull.",
+    26: "The camera follows a pair of rigid unmanned space probes accelerating forward into the distance. The two engines glow a brighter blue, one probe overhauling the other.",
+    27: "A cargo ship on a straight course gradually disappears into a turbulent amber cloud, rolling orange vapor sweeping over the unlit mechanical hull.",
+    28: "Two docking collars slowly close the narrow gap between them. Close tracking shot over the interlocking rigid metal parts in a vacuum, small red and blue lights reflecting across the steel.",
+    29: "A single small brass bob attached to the lower end of a spring oscillates vertically by a very short distance inside a stationary glass cylinder. The camera is locked and the rest of the rig stays still.",
+    30: "A solar-powered scout with two rigid flat solar panels gradually banks sideways through an emerald aurora over a planet, moving steadily away from us on a luminous curving trail.",
+    31: "A large radio dish slowly tilts upward and the camera tracks across it as blue curtains of light ripple in the distant night sky.",
+    32: "A woman engineer in safety glasses leans over a precision optical bench, glances to her left and focuses her attention on a tiny light inside the sensor. Reflected light brushes over her face.",
+    33: "The camera glides slowly over the rim of a rigid wheel-shaped orbital station with banks of solar panels, dozens of small yellow lights coming on in sequence. The entire station makes a very slow rotation.",
+    34: "The glowing blue engines on the rescue vessel ignite, the ship slowly shrinks as it moves smoothly away towards Earth. The sun rises gradually over a sharply curved horizon.",
+    35: "Tight closeup of the central optical lens of the flight computer. The mechanical iris contracts smoothly as a tiny blue focus light brightens and dims. The camera arcs slightly, a glint on the lens.",
+    36: "A rigid silver robotic arm slowly retracts, drawing a blinking gold beacon closer into the dark metal cargo hold. A planet glides past below. The person in the foreground watches.",
+    37: "Viewed from inside the cockpit, two tiny silver spacecraft continue forward in formation through the glowing cyan boundary beyond the glass. The seated pilot turns to look. Tracking camera.",
+    38: "A silver pressure vessel flies smoothly up and away from the golden cloud layer behind. Sunlight skims the hull as the turbulent glowing storm recedes.",
+    39: "Extreme closeup of a single circular pressure door, three metal latches turn firmly into place. The indicator lamps glow a steady green. The camera pushes in gently, stopping with a slight judder.",
+    40: "In extreme close up, the tiny brass gears mesh cleanly and a single balance wheel turns back and forth. Three small warm glass indicator lamps glow, reflecting in the polished brass.",
+    41: "From inside a circular receiver bay a small solar winged satellite slowly glides straight towards the center of the window. Slight vibration as it comes to a stop. Rippling aurora far behind.",
+    42: "A woman in an orange flight suit listens silently, smiling with her eyes closed, her cheek pressed against a black radio handset. Her lips stay closed. Her shoulders relax as a single tear trickles down her cheek.",
+    43: "The camera glides past a bank of glass detector lenses. The fourth detector catches a single sharp violet pulse of light that blooms across the lens then quickly fades.",
+    44: "A crowd of exhausted adult survivors in orange flight suits walk towards us through a metal airlock smiling in relief. Two in front share a look, the camera tracks backward. Natural restrained expressions.",
+    45: "Two astronauts stand in warm rain. They turn their heads skywards and smile. Their arms stay low. Raindrops fall through warm sunlight, rain on skin and fabric, damp hair.",
+    46: "A worried pilot turns to look forward out the spacecraft window. The red light reflects across the glass.",
+    47: "A gloved hand reaches for a switch. The red light glints off the glass.",
+    48: "The tiny gold box rapidly shrinks and drifts away towards the upper right OUT OF REACH of the OPEN stationary metal claws at bottom center. The distance between the glowing red point and the motionless gripper increases. The camera is fixed, watching the beacon recede into the distance and vanish.",
+    49: "The two small cylindrical research probes move apart, only one of them has a bright engine. One banks and leaves the frame, reflected in the dark glass of the port.",
+    50: "Extreme close-up of a glass fuel gauge, lively little air bubbles rise inside it as the amber liquid drains away. Red practical lamp starts to glow behind it. Slight forward camera movement.",
+    51: "A metal hook approaches the misaligned slot but misses. The two rigid pieces then move slowly apart, revealing an increasing gap. Red warning light glints on the metal edges.",
+    52: "An antique watch movement in macro close up. The brass balance wheel slows to a stop. A tiny violet light fades from its surface. A very gentle dolly forward.",
+    53: "A small glinting rigid solar satellite flies to the right and out of sight, missing the circular receiver. Curtains of aurora move across the sky. The camera follows it just a little too late.",
+    54: "Closeup of the woven metal grille of an analog receiver. Racking focus from the speaker grille to headphones resting beside it as the single purple light dims.",
+    55: "A very slow camera move along the steel and black glass of an unlit optical sensor. The three indicator lamps stay dark. Dim purple light reflects on the edges.",
+    56: "Down a row of tiny glass bulbs the last two illuminated filaments fade away. The distant amber lamp dims. The darkness becomes still as the camera dollies close.",
+    57: "The tiny blue Earth drifts slowly away to the side against deep black outside the icy window. Focus pulls to the frost and small scratches on the glass.",
+    58: "Two small loose metal nuts drift past camera in a dark zero gravity corridor. A dim emergency light pulses behind, reflected in the spinning metal.",
+    59: "A stationary battered white reentry capsule in an open meadow in pouring golden rain. The camera glides past wet grass blades, the wind blowing waves through the grass, backlit raindrops.",
+    60: "Close-up. A dark haired astronaut suddenly looks downward through the window, his eyes following something just out of reach. A troubled blink. Fragments of reflected sunlight move across the glass.",
+    61: "Profile of a weary male astronaut. He frowns, swallows, and very slightly lowers his head, blinking in dismay. Warm red light slowly pulses behind him.",
+    62: "Over a man's shoulder. His head turns as he watches the green glow of the aurora gently drifting over the edge of a planet through a circular window.",
+    63: "A weary man with a mustache looking out the window of a spacecraft blinks and closes his eyes, his faint reflection on the glass moving with him. A distant Earth. The camera moves a few centimeters.",
+    64: "An extreme close up of the eyes of a woman in a control room tracking a fast moving signal. She blinks then glances sharply to the right, blue reflections moving in her eyes.",
+    65: "An officer in a dark work shirt watches from a mezzanine as engineers hurry below in the busy control room. Camera moves forward past her shoulder. Natural practical lighting.",
+    66: "A woman leans forward over the console in front of her, looks down, then sighs and slowly shakes her head in disappointment. Blurred engineers move behind her.",
+    67: "The woman in clear protective goggles watches a dark optical instrument expectantly in purple light. She blinks, turns her head slightly and glances towards a console.",
+    68: "An exhausted woman in an orange spacesuit listens to a microphone, tears welling in her eyes. She blinks and bites her lower lip in silence waiting for the message.",
+    69: "A woman looks towards a row of tiny dying cyan lights, her face growing dark as the light fades and she looks down, subtly shaking her head.",
+    70: "A woman in an orange pressure suit looks up sharply towards the noise of a hatch to her left, the camera tracking her glance. The red light overhead flickers once.",
+    71: "A weary woman with dark curly hair rests her forehead against a wall, her eyes closed. A long breath and a tiny worried frown, glints of warm golden light.",
+    72: "Profile. The adult woman closes her eyes and tips her face up, letting real droplets of rain stream down her forehead and cheeks. She exhales a small silent smile, shoulders relaxing. Her dark wet curls move in the breeze. Close focus in beautiful warm rain.",
+    73: "In warm pouring rain, the tired dark haired man in the harness turns his eyes towards his sister and smiles with quiet relief. A real raindrop runs down his face. The breeze moves his dark wet hair.",
+    74: "A man and woman sit side by side in the wet grass gazing out at the valley, seen from behind. She leans gently against his shoulder. Tall grass waves in the wind and warm rain falls through real golden sunlight. Extremely slow dolly back.",
+    75: "Macro closeup as rain falls gently on an old pocket watch among wet grass, a large drop rolling across the metal lid. The gears glint in golden light.",
+    76: "Locked macro shot. A SINGLE hanging weight made from brass visibly bounces vertically up and down on the end of its thin silver spring. The spring shortens and lengthens as the brass sphere oscillates up and down. The background and the camera stay completely fixed.",
+    77: "One tiny gold mechanical pocket watch fastened to the fabric and orange webbing of a suit, tilting a little with the astronaut's breathing. Violet light shimmers across the fine metal gears inside the watch.",
+    78: "Three tiny vacuum tubes glow amber in a row, their tungsten filaments slowly getting brighter, reflecting across the rough instrument panel. A slight forward dolly, rack focus across three lamps.",
+    79: "Extreme close up of a locking pin sliding home into a solid steel catch, the round indicator changing to green. A slight camera shake with the click of the metal latch.",
+    80: "Viewed from the side, the metal mechanical gripper slowly settles around the floating gold satellite. A red beacon light blinks. Distant blue horizon gliding across the background.",
+    81: "The two identical rigid probes accelerate forward together and cross a faint cyan boundary in close formation. The blue streaks of exhaust strengthen, the probes glide out ahead of the camera.",
+    82: "The hull of the vessel flies out of a cloud of golden particles into clear space. Small eddies of dust roll off the edges of the hull into the darkness.",
+    83: "The exposed metal docking collars slowly move together, their steel flanges coming into gentle contact. Hard sunlight reflects across the stationary hardware.",
+    84: "Macro camera move. Bright amber bulbs glow in sequence. Shifting focus along their thin tungsten filaments, the old clock clearly ticking behind.",
+    85: "A small rigid metal satellite slowly glides into the center of the round opening in the receiver in carefully aligned straight flight. The green glow of aurora fades behind it.",
+    86: "An oscilloscope plays back a series of three bright green notes against the dark rounded glass. Light reflections slide over worn chrome switches and dials as the camera tracks across the radio receiver.",
+    87: "Four lenses in an optical receiver, only the outermost one catches a sharp flash of violet light, followed by the glow slowly fading. The camera gently moves from left to right along the rigid laboratory bench.",
+    88: "Pressure doors in the terminal slowly slide apart revealing exhausted astronauts in orange suits stepping through mist in backlight. The camera moves towards the door.",
+    89: "In a crowd at the entryway of a spaceship, exhausted evacuees in orange flight suits slowly walk past rescue workers, their shoulders brushing as the camera glides by from behind.",
+    90: "The space capsule begins to glow as it enters the upper atmosphere, warm air plasma streaming around the curved heat shield, the blue planet far below.",
+    91: "As seen through a thick cockpit window, a tiny rigid gold retrieval beacon slowly drifts across a blue planet, its red indicator pulsing. The reflection of the clouds moves over the curved glass.",
+    92: "A fine torsion balance in a spacecraft lab. Camera slides laterally past two suspended spheres, the smaller one gently swings a little closer to the massive one, reflections of window light move across the metal.",
+    93: "In an air rail experiment, a red sled glides smoothly along the metal track. The camera tracks alongside at rail level, blue lights skimming along the polished surface.",
+    94: "A steady amber stream swirls in a fine wake behind a small fixed round probe in a wind tunnel. Turbulence increases as the camera presses gently towards the glass.",
+    95: "Two polished spheres between copper coils sway a tiny amount on threads, the center-to-center separation changes very slightly. The camera slides along a calibration bench.",
+    96: "A single brass mass fixed to the end of a horizontal wound steel spring. It slides a short distance along a smooth linear rail in a laboratory timing apparatus. A close camera glides along the row of spring coils.",
+    97: "Around the curve of a glowing green electron beam moving through a glass tube, metal windings of two copper coils. Camera tracks along the glass. The luminous arc bends more sharply.",
+    98: "Close oblique tracking camera over a tank of water ripples, the wave crests passing steadily along the narrow experiment as the reflections of blue practical lights dance.",
+    99: "Macro tracking over a laboratory scanning microscope. Rigid metal probes move a fraction closer together as the focus moves between two sharp metal tips, highlights on the polished metal.",
+    104: "Camera tracks along a bench of dozens of identical magnetic compass needles, fitted with red tips, moving slightly on their miniature pivots, real reflections of laboratory lighting.",
+    105: "Several brass orbs on slim metal rods revolve slowly about a central sphere on a polished mechanical orrery, the camera gliding over the brass circles. Blue light reflected in gold.",
+    106: "The tiny red recording light of the microphone comes on. The astronaut moves slightly in soft focus far behind it. Slow macro focus pull and slide along the front face of an old analog radio.",
+    108: "Tracking shot down an abandoned pressure corridor. The overhead utility lights blink out one after another and the warm lamp in the foreground dies, leaving a single red safety lamp.",
+    109: "A compact gold beacon on two polished rails moves smoothly forward to the right. One ruby lamp blinking and metal foil catching the sun. Space and the horizon beyond.",
+    110: "A narrow bar of sunlight sweeps across the contacts of a gold satellite data recorder, the indicator slowly glowing amber, as the camera moves closer.",
+    111: "A single small metallic beacon directly below a white hull falls further down and away, the beacon light blinking. Clouds of a blue planet rushing past far below. Tracking camera.",
+    112: "Tracking past a pair of dark mechanical jet nozzles. They glow blue together and two identical beams of exhaust flare brightly from them.",
+    113: "A low even sideways tracking movement past two identical rigid cylindrical scouts resting on their maintenance cradles. The glowing blue lights come on and reflect off the surrounding metal.",
+    114: "From the inner airlock, the heavy steel walls at the edges slowly begin to close in from the sides. The gap in the middle, opening onto distant stars, gets smaller.",
+    115: "A pair of small cylindrical research probes fly to the left, tiny blue ion exhaust thrusters glowing, one small probe in the background moving out ahead of the closer one. Smooth tracking shot.",
+    116: "Extreme closeup of a pilot's eyes. His gaze darts down and back up. Two little blue reflections move in his brown eyes as he blinks.",
+    117: "Extreme closeup on the single red needle of a damp mechanical pressure gauge, trembling slightly at its low limit as the dial vibrates. A single tiny droplet runs down the glass.",
+    118: "A tiny powerless scout ship drifting away into turbulent masses of golden vapor. A golden current swirls over the ship until it is almost completely lost from sight.",
+    119: "Close tracking movement past a cold, dark engine bell. Glittering specks of ice float away past the camera, swirls of dim amber dust rolling past outside.",
+    120: "Extreme close up. A latch on an orbital docking ring twitches as it tries to settle into its catch. A red indicator lamp dims and brightens. Tight handheld shot.",
+    121: "A vintage black box recording is played back. The two brass tape spools spin quickly inside the scratched transparent case. The camera moves about an inch closer.",
+    122: "Close on the worn grip of an unused control lever. The gloved hand in the distance withdraws away leaving the joystick untouched. A faint vibration in the mechanism.",
+    123: "Gentle dolly towards three distinct little marks on an old blue wall. The star-shaped night lamp in the background twinkles and the moonlight shifts across the wooden wall.",
+    124: "A tired, dark haired pilot looks down at his pocket watch in his cockpit. He blinks, an old memory bringing the slightest smile to his face. Very slight camera movement.",
+    125: "A small spacecraft with two flat solar panels drifts slightly off to one side. Green light ripples across the surface of the planet in the distance. Slow steady camera move.",
+    126: "Looking through the window at a weary female scientist, her eyes widen and she blinks as the reflected green aurora moves across her eyes. The glow fades gently.",
+    127: "A compass needle wobbles in the glass between two heavy coils. Natural light slides over polished copper, green reflections. The camera glides past.",
+    128: "A rigid white satellite with a flat panel on each side drifts to the left, missing the center of the giant orbital station in the distance. Emerald lights ripple across the atmosphere far below.",
+    129: "The camera skims smoothly over the tiny patterned segments of a solar panel. Green light ripples in reflection across a regular series of solar cells as part of a satellite turns slowly.",
+    130: "A sideways travelling wave undulates down a flexible spring between mechanical drivers on an engineering bench. The camera moves from left to right along its coils, blue light catching the metal ridges.",
+    131: "An anxious man listening to the radio, his eyes very slightly moving. He blinks and presses his head against the receiver, searching for a word. A faint blue flicker glows on his cheek.",
+    132: "Extreme closeup of a woman intently scanning for a signal. Eyes flick side to side and blink once, a tiny violet reflection lights her pupils, the camera moves closer a little.",
+    133: "Macro slide along the length of a dark laboratory optical table. A very slender objective comes into sharp focus, a dim purple point of light shining on transparent glass.",
+    134: "The scientist in clear goggles leans forward at a real laboratory bench. Violet light moves across her glasses as she blinks and peers intently into the experiment.",
+    135: "Macro push in toward a small single optical detector seen through a metal mounting ring. A restrained purple glint on the glass moves to the left. A slight focus shift.",
+    136: "Move rapidly along the edge of an array of tiny turquoise glass lights as they dim one by one, fading into the dark. Light reflecting on the smooth edges, very shallow depth of field.",
+    137: "A dark haired woman in an orange pressure suit looks down and blinks. Her expression brightens as a soft ripple of light moves across the glass indicators before her.",
+    138: "Macro slide across a circuit board. Through a row of very small precision copper windings, tiny cyan points of light blink in sequence. Shifting light across the intricate details.",
+    139: "An older evacuee in orange looks up hopefully. A cyan lamp in the old window in front of her glints in her eyes. She blinks as distant figures move slowly behind her.",
+    140: "Rack focus from a turning brass pocket watch mechanism to two adults in spacesuits sitting together in the comforting glow of sunrise. They tip their heads together.",
+    141: "The flight director looks up from her duties to the small glimmer of sunrise lighting her face from the side. She breathes in with a hint of relief as the distant workers move behind her.",
+    142: "A huge radio telescope on a ridge tilts up toward the sun. Sun breaking through shifting golden clouds of morning fog in the valleys below. Slow drone approach.",
+    143: "A pilot in his cockpit lets out a sigh, leans back and smiles, glancing at the stars in front of him as amber dust clears from outside the glass. Gentle camera movement.",
+    144: "Tracking wide past a weathered rescue ship gliding low over blue clouds, an open mechanical gripper extending from the hull towards a tiny floating golden box. A red light winks in the approaching shadows.",
+    145: "Camera pushes close between dual worn throttle levers vibrating gently. The blue horizon visible outside the window behind them gradually tilts.",
+    146: "Expansive view of the planet Earth rotating slowly, the sun emerging over the horizon. Slow dolly towards the planet, a single soft flare.",
+    147: "From behind a long line of adults wearing orange evacuation suits. They look up one by one as a single bright light glows far ahead. The line begins to advance slowly.",
+    148: "The white conical capsule slices through the thin air above the clouds on Earth. Tracking shot as the heat shield glows orange at the leading edge. Wisps of plasma stream away to the left.",
+    149: "A single small metal reentry capsule descends steadily toward green fields beneath three round fully inflated orange and white parachutes swaying as one. Gentle rain streams through golden sunlight.",
+    150: "An older woman with grey hair in an orange spacesuit steps forward and looks up toward the sunlight, her face breaking into a relieved smile. More exhausted survivors file along behind her.",
+    151: "A bank of three small vacuum tubes. The central lamp starts to glow bright amber and then the third lamp to its right also comes on. A very slight motion of the gears behind the three lamps.",
+    107: "Extreme close up of the rotating blue iris of an old analog optical computer. Tiny blue light refracts in curved glass surfaces, wires and warm tungsten filaments subtly glowing behind. Slow push in.",
+}
+
+portraits = {100: "captain", 101: "control", 102: "lena", 103: "recovered"}
+action.update(
+    {
+        100: "In a steady locked-off medium closeup, this adult pilot gazes directly at the camera and listens in silence, breathing steadily. He blinks and his eyes narrow slightly. His head remains centered. Reflections slip past outside the window, faint amber lights in the background.",
+        101: "Continous locked shot. In the middle of a busy situation room a female flight director is listening to instructions, looking straight at the camera, lips closed. She breathes and blinks. Head steady and centered. People at the sides move and turn at their desks behind her in soft focus, working in a hurry, glowing instrument panels.",
+        102: "Steady camera, the astronaut with dark hair center frame looks directly at the camera with a single worried blink and takes a breath. She remains centered, lips shut. Evacuees behind her move in the corridor under dim red emergency lights. Subtle motion in the background.",
+        103: "A woman in an orange flight suit aboard a rescue ship looks directly into the camera and listens intently with a faint smile of relief. Steady centered head, lips closed, she blinks naturally, warm light from the rising sun glints in her eyes. Distant figures move gently. Static camera.",
+    }
+)
+# Each performed line has its own base motion, including a separate camera
+# at the director's desk and on the personal recorder from before the alarm.
+for episode in range(11):
+    for slot in (0, 1, 5, 6):
+        from edit_list import performance
+
+        code = int(performance(episode, slot)[0].split("-")[-1])
+        if code in portraits:
+            continue
+        if slot == 0:
+            name = (
+                "captain-night"
+                if episode in (1, 4, 6, 8)
+                else "captain-sun"
+                if episode in (3, 9, 10)
+                else "captain"
+            )
+            acting = "The pilot watches us silently, calm measured breathing, his eyes glancing down then back to the camera. The sky moves beyond the cabin glass."
+        elif slot == 6:
+            name = "lena-log" if episode in (1, 2, 3, 4, 5, 6) else "lena"
+            acting = "The dark haired engineer keeps her face toward the camera. She listens intently in silence, shoulders gently rising and falling. Reflected lights move behind her."
+        else:
+            if slot == 5:
+                name = (
+                    "control-desk"
+                    if episode in (0, 2, 5, 8, 9, 10)
+                    else "control-late"
+                    if episode in (4, 7)
+                    else "control"
+                )
+            else:
+                name = (
+                    "control"
+                    if episode in (2, 4, 5, 7, 9)
+                    else "control-late"
+                    if episode in (1, 3, 6, 8)
+                    else "control-desk"
+                )
+            acting = "A woman in a navy work shirt watches us silently. Her eyes track us as engineers turn to their work, silhouettes moving in the space behind her. A slight glance to the side, then back to us."
+        tone = [
+            "Quiet confidence and curiosity.",
+            "A trace of fear crosses the face.",
+            "A questioning look, a slight lift of one eyebrow.",
+            "The person takes a steady breath, amber reflected light.",
+            "An intent, determined gaze.",
+            "Quiet wistful expression. A memory.",
+            "Gazing in astonishment, a little green reflected light.",
+            "Listening with extraordinary intensity.",
+            "Quiet concentration in soft, slightly violet light.",
+            "A small glimmer of hope, eyes widening in recognition.",
+            "A soft, very restrained closed-mouth smile of relief.",
+        ][episode]
+        portraits[code] = name
+        action[code] = (
+            "Steady centered medium closeup on locked camera. "
+            + acting
+            + " "
+            + tone
+            + " A natural blink. Mouth CLOSED, head steady, no speaking."
+        )
+
+
+def prompt(k):
+    if k == -1:
+        return negative
+    return (
+        action[k]
+        + " Natural cinematic live action, restrained camera motion, filmed with a real lens, crisp photographic detail. One continuous shot."
+    )
+
+
+def modelpath(i):
+    return str(folder / Path(models[i][2]).name)
+
+
+def txt(k):
+    tag = hashlib.sha256(prompt(k).encode()).hexdigest()[:10]
+    return index / f"prompt-{k}-{tag}.safetensors"
+
+
+def text(ids):
+    ids = [k for k in [-1, *ids] if not txt(k).exists()]
+    if not ids:
+        return
+    print("Loading text encoder", flush=True)
+    clip = sd.load_clip([modelpath(1)], clip_type=sd.CLIPType.WAN)
+    for k in ids:
+        t = time.time()
+        tokens = clip.tokenize(prompt(k))
+        c = (
+            clip.encode_from_tokens_scheduled(tokens, show_pbar=False)[0][0]
+            .contiguous()
+            .cpu()
+        )
+        assert torch.isfinite(c).all()
+        utils.save_torch_file({"c": c}, str(txt(k)))
+        print("encoded", k, c.shape, round(time.time() - t, 2), flush=True)
+    mm.unload_all_models()
+
+
+def startframe(k, w, h):
+    import subprocess
+
+    if k in portraits:
+        name = portraits[k]
+        crop = ""
+    else:
+        name = (
+            (
+                ["archive", "unit", "exterior", "return"][k // 12]
+                + "-"
+                + str(k % 12 // 4)
+            )
+            if k < 48
+            else f"pickup-{(k - 48) // 4 if k < 100 else (k - 52) // 4}"
+        )
+        crop = f"crop=trunc(iw/2)-18:trunc(ih/2)-16:{k % 2}*trunc(iw/2)+9:{k // 2 % 2}*trunc(ih/2)+8,"
+    path = "film/cast/" + name + ".png"
+    vf = (
+        crop
+        + f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h}"
+    )
+    b = subprocess.check_output(
+        [
+            os.environ.get("FFMPEG", "ffmpeg"),
+            "-v",
+            "error",
+            "-i",
+            path,
+            "-vf",
+            vf,
+            "-pix_fmt",
+            "rgb24",
+            "-f",
+            "rawvideo",
+            "-",
+        ]
+    )
+    return (
+        torch.from_numpy(np.frombuffer(b, np.uint8).copy().reshape(1, h, w, 3)).float()
+        / 255
+    )
+
+
+class Flow(comfy.model_sampling.ModelSamplingDiscreteFlow, comfy.model_sampling.CONST):
+    pass
+
+
+class Camera:
+    def __init__(self, strength, shift):
+        self.vae = sd.VAE(sd=utils.load_torch_file(modelpath(2)))
+        assert self.vae.latent_channels == 48
+        base = sd.load_diffusion_model(modelpath(3))
+        if strength:
+            lora = utils.load_torch_file(modelpath(4))
+            base, _ = sd.load_lora_for_models(base, None, lora, strength, 0)
+            print("adapter layers", len(base.patches), flush=True)
+            assert len(base.patches) > 35
+        sampling = Flow(base.model.model_config)
+        sampling.set_parameters(shift=shift, multiplier=1000)
+        base.add_object_patch("model_sampling", sampling)
+        self.base = base
+        self.latent = comfy.latent_formats.Wan22()
+        print("Camera ready", flush=True)
+
+    def shoot(self, k, path, w, h, length, steps, cfg, seed, sampler):
+        start = time.time()
+        torch.manual_seed(seed)
+        print("start", k, (w, h, length), steps, cfg, seed, flush=True)
+        condition = lambda j: [[utils.load_torch_file(str(txt(j)))["c"], {}]]
+        initial = self.vae.encode(startframe(k, w, h))
+        latent = self.latent.process_out(
+            torch.zeros([1, 48, 1 + (length - 1) // 4, h // 16, w // 16])
+        )
+        latent[:, :, :1] = initial.cpu()
+        mask = torch.ones((1, 1, latent.size(2), h // 16, w // 16))
+        mask[:, :, :1] = 0
+        noise = sample.prepare_noise(latent, seed)
+        print("encoded camera", k, time.time() - start, flush=True)
+        data = sample.sample(
+            self.base,
+            noise,
+            steps,
+            cfg,
+            sampler,
+            "simple",
+            condition(k),
+            condition(-1),
+            latent,
+            denoise=1.0,
+            noise_mask=mask,
+            seed=seed,
+            disable_pbar=True,
+            callback=lambda num, *rest: print(
+                "step", num + 1, round(time.time() - start, 1), flush=True
+            ),
+        )
+        print("sampled", round(time.time() - start, 1), flush=True)
+        mm.unload_all_models()
+        mm.soft_empty_cache()
+        # Decode the entire time axis together. Temporal tiles lose causal
+        # state on the boundary, especially obvious on eyes and metalwork.
+        tile_h = 34 if h <= 544 else (h // 16 + 8) // 2
+        tile_w = 34 if w <= 960 else ((w // 16 + 16) + 2) // 3
+        movie = self.vae.decode_tiled(
+            data, tile_x=tile_h, tile_y=tile_w, overlap=8, tile_t=999, overlap_t=1
+        ).reshape(-1, h, w, 3)
+        assert len(movie) == length and torch.isfinite(movie).all()
+        assert movie.std() > 0.017
+        temp = path.with_suffix(".tmp.mp4")
+        with av.open(str(temp), "w") as mux:
+            s = mux.add_stream("libx264", rate=24)
+            s.cctx.width = w
+            s.cctx.height = h
+            s.cctx.pix_fmt = "yuv444p"
+            s.cctx.options = {"preset": "veryfast", "crf": "10", "threads": "3"}
+            for idx, x in enumerate(movie):
+                frame = av.VideoFrame.from_ndarray(
+                    (x.clamp(0, 1) * 255 + 0.5).byte().cpu().numpy(), format="rgb24"
+                )
+                frame.pts = idx
+                for p in s.encode(frame):
+                    mux.mux(p)
+            for p in s.encode():
+                mux.mux(p)
+        temp.replace(path)
+        print("Finished", path.name, round(time.time() - start, 2), flush=True)
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("ids", type=int, nargs="*")
+    parser.add_argument("--text", action="store_true")
+    parser.add_argument("--width", type=int, default=960)
+    parser.add_argument("--height", type=int, default=544)
+    parser.add_argument("--frames", type=int, default=81)
+    parser.add_argument("--steps", type=int, default=6)
+    parser.add_argument("--cfg", type=float, default=1.0)
+    parser.add_argument("--shift", type=float, default=8.0)
+    parser.add_argument("--strength", type=float, default=1.0)
+    parser.add_argument("--seed", type=int, default=776658)
+    parser.add_argument("--sampler", default="euler")
+    parser.add_argument("--roll", default="first")
+    args = parser.parse_args()
+    shots = args.ids or sorted(action)
+    with torch.inference_mode():
+        text(shots)
+        gc.collect()
+        mm.soft_empty_cache()
+        if not args.text:
+            cam = Camera(args.strength, args.shift)
+            for k in shots:
+                path = index / f"{args.roll}-{k:03}.mp4"
+                if not path.exists():
+                    cam.shoot(
+                        k,
+                        path,
+                        args.width,
+                        args.height,
+                        args.frames,
+                        args.steps,
+                        args.cfg,
+                        args.seed + 67 * k,
+                        args.sampler,
+                    )
+                    gc.collect()
+                    mm.soft_empty_cache()

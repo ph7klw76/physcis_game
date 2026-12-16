@@ -6,3 +6,4 @@
 *.mp4 binary
 *.jpg binary
 *.vtt text eol=lf
+*.wav binary
