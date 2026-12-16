@@ -1,5 +1,7 @@
 # Last Light through a first-year student's eyes
 
+This page records earlier editions. See [the restoration review](restoration-review.md) for the current films.
+
 This is a simulated first visit. I reviewed the narration, sampled frames from all six chapters in each of the eleven original and revised films, and checked the prompts against the controls in each lab. These are design judgments. No students were recruited and no retention or learning gain was measured.
 
 ## Director’s cut

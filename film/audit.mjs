@@ -142,18 +142,21 @@ for (const [index, record] of results.entries()) {
       const expected = endings[i][clear ? 1 : 2];
       assert.equal(alignment[record.id].text, expected);
       const dialogue = cues.filter(
-        (c) => !["[Rain falls]", "[Three notes]"].includes(c.body),
+        (c) =>
+          !["[Rain falls]", "[Three notes]", "[Elias exhales]"].includes(
+            c.body,
+          ),
       );
       assert.ok(
         Math.abs(
           dialogue.at(-1).end -
-            dialogue[0].start -
+            (record.id === "end-04-clear" ? cues[0] : dialogue[0]).start -
             alignment[record.id].samples / 24000,
         ) < 0.0011,
       );
       const spoken = file
         .replace(
-          /WEBVTT|[\d:.]+ --> [\d:.]+|\[Rain falls\]|\[Three notes\]/g,
+          /WEBVTT|[\d:.]+ --> [\d:.]+|\[Rain falls\]|\[Three notes\]|\[Elias exhales\]/g,
           "",
         )
         .trim()
@@ -167,11 +170,41 @@ for (const [index, record] of results.entries()) {
 }
 // Decode-derived cadence measurements are bound to the actual published bytes.
 // This detects stale checks after a re-encode. It does not assess aesthetics.
+const shotChecks = read("shot-checks");
+const camera = read("reels");
+const used = new Set();
 const motion = read("continuity");
 const prior = read("continuity-before");
 assert.equal(motion.length, 31);
 assert.equal(prior.length, 31);
+assert.equal(shotChecks.length, 31);
 for (const [i, record] of [...checks, ...results].entries()) {
+  const print = shotChecks[i];
+  assert.equal(print.id, record.id);
+  assert.equal(print.sha256, record.hashes.mp4);
+  assert.ok(print.poster > 0.95 && print.poster <= 1);
+  let end = 0,
+    cast = 0;
+  for (const {
+    shot,
+    roll,
+    at,
+    frames,
+    first,
+    last,
+    samples,
+    match,
+  } of print.shots) {
+    assert.ok(roll in camera && !used.has(roll), roll);
+    used.add(roll);
+    if (roll.startsWith("cast-")) cast++;
+    assert.ok(at >= end && (i < 11 || at === end), shot);
+    end = at + frames;
+    assert.ok(first >= 0 && last > first && last < camera[roll].frames, shot);
+    assert.ok(samples >= 5 && match > 0.9 && match <= 1, shot);
+  }
+  assert.equal(end, record.frames);
+  assert.equal(cast, i < 11 ? 4 : 0);
   const m = motion[i];
   assert.equal(m.id, record.id);
   assert.equal(prior[i].id, record.id);
@@ -184,6 +217,8 @@ for (const [i, record] of [...checks, ...results].entries()) {
   assert.ok(m.pairs > 0.4 * m.frames && m.pairs < m.frames, record.id);
   assert.ok(m.isolated >= 0 && m.isolated / m.pairs < 0.01, record.id);
 }
+assert.equal(used.size, Object.keys(camera).length);
+console.log(used.size, "separate camera shots verified against release files.");
 console.log(
   "Campaign files, measured timings and 44 character takes verified for eleven films and 20 outcome clips.",
 );

@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Last Light · Picture review</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0c1117;
+      color: #f2f2eb;
+      font:
+        16px/1.6 system-ui,
+        sans-serif;
+    }
+    main {
+      width: min(1510px, 95%);
+      margin: auto;
+      padding: 1.5em 0;
+    }
+    header,
+    .bar,
+    .strip,
+    figcaption,
+    .tools,
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65em;
+      justify-content: space-between;
+    }
+    header {
+      border-bottom: 1px solid #334253;
+      padding-bottom: 1.15em;
+    }
+    header strong {
+      font:
+        italic 1.7em Georgia,
+        serif;
+      color: #f3e1bc;
+    }
+    .small,
+    figcaption,
+    th {
+      font-size: 0.8rem;
+      letter-spacing: 0.075em;
+      font-weight: 650;
+      text-transform: uppercase;
+    }
+    .small {
+      color: #92d8d1;
+    }
+    aside,
+    .sub {
+      color: #b8c6d0;
+    }
+    p {
+      margin: 0.4em 0 0.8em;
+    }
+    aside {
+      max-width: 70em;
+      font-size: 0.95rem;
+    }
+    h1 {
+      font:
+        normal clamp(2rem, 3.1vw, 3.25rem)/1.2 Georgia,
+        serif;
+      margin: 0.08em 0;
+    }
+    .bar {
+      padding: 1em 0;
+    }
+    .tools {
+      justify-content: flex-start;
+    }
+    button,
+    select,
+    a {
+      font: inherit;
+      color: #f3f5ef;
+      background: #18242d;
+      cursor: pointer;
+      min-height: 44px;
+      border: 1px solid #485966;
+      border-radius: 6px;
+      text-decoration: none;
+      padding: 0.48em 0.9em;
+    }
+    select {
+      max-width: 100%;
+      padding-right: 1.3em;
+    }
+    button:hover,
+    select:hover,
+    a:hover,
+    summary:hover {
+      color: #a9ece4;
+      border-color: #95e5d8;
+    }
+    a {
+      background: #f1d7a9;
+      color: #16212b;
+      border-color: transparent;
+      font-weight: 680;
+    }
+    a:hover {
+      background: #f7e8ca;
+      color: #16212b;
+    }
+    :focus-visible {
+      outline: 3px solid #ffcc80;
+      outline-offset: 3px;
+    }
+    button[aria-pressed="true"] {
+      color: #11262c;
+      background: #a5e5dd;
+      border-color: #a5e5dd;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    .strip {
+      padding: 1em 0 0.55em;
+      align-items: center;
+    }
+    .strip > div {
+      max-width: 100%;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.1rem;
+    }
+    figure {
+      margin: 0;
+    }
+    figcaption {
+      padding: 0.6em 0;
+      color: #d2ddd9;
+    }
+    time {
+      color: #a8bbc7;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+    img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16/9;
+      display: block;
+      background: #06090b;
+    }
+    figure p {
+      margin: 0.95em 0 0;
+      max-width: 70ch;
+    }
+    figure:last-of-type figcaption {
+      color: #9ddbd4;
+    }
+    footer {
+      margin: 1.5em 0 0;
+      padding: 1.15em 0;
+      border-top: 1px solid #3a4952;
+      gap: 1em;
+      align-items: flex-start;
+    }
+    footer > div {
+      flex: 1 1 24em;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+      margin-top: 0.75em;
+    }
+    td,
+    th {
+      padding: 0.45em 0.15em;
+      border-bottom: 1px solid #34424c;
+      text-align: right;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    th {
+      color: #b8c6d0;
+    }
+    th:last-child,
+    td:last-child {
+      color: #a5e5dd;
+    }
+    summary {
+      cursor: pointer;
+      color: #f3e1bc;
+      padding: 0.35em 0;
+    }
+    details p,
+    footer p {
+      font-size: 0.93em;
+      color: #bdcbd7;
+    }
+    #quick {
+      margin-top: 1em;
+    }
+    @media (max-width: 780px) {
+      main {
+        width: 92%;
+      }
+      .pair {
+        grid-template-columns: 100%;
+        gap: 0.7em;
+      }
+      .bar,
+      .strip {
+        align-items: flex-start;
+      }
+      .small {
+        font-size: 0.73em;
+      }
+      .tools {
+        width: 100%;
+      }
+      .bar .tools {
+        justify-content: space-between;
+      }
+      .tools select {
+        width: 100%;
+      }
+      button,
+      select,
+      a {
+        padding: 0.5em 0.72em;
+      }
+      .pair p {
+        margin: 0.5em 0;
+      }
+      table {
+        font-size: 0.94em;
+      }
+      header strong {
+        font-size: 1.4em;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <strong>Last Light</strong
+      ><span class="small"
+        >Picture review &nbsp; / &nbsp; 11 films · 20 endings</span
+      >
+    </header>
+    <div class="bar">
+      <div class="tools">
+        <label for="choice" class="small" id="counter">Select a film</label>
+        <select id="choice" aria-label="Choose a film"></select>
+        <button id="prev">← Previous</button>
+        <button id="next">Next →</button>
+      </div>
+      <a id="watch" target="_blank" rel="noopener">Watch on the site ↗</a>
+    </div>
+    <div class="strip">
+      <div aria-live="polite">
+        <span class="small" id="where"></span>
+        <h1 id="title"></h1>
+      </div>
+      <div class="tools" role="group" aria-label="Select a comparison">
+        <button id="first" aria-pressed="true">Moment 1</button
+        ><button id="second" aria-pressed="false">Moment 2</button>
+      </div>
+    </div>
+    <div class="pair">
+      <figure>
+        <figcaption>Director’s cut <time id="oldTime"></time></figcaption>
+        <img id="old" alt="" width="1120" height="630" />
+        <p id="issue"></p>
+      </figure>
+      <figure>
+        <figcaption>Restored edition <time id="newTime"></time></figcaption>
+        <img id="new" alt="" width="1120" height="630" />
+        <p id="revision"></p>
+      </figure>
+    </div>
+    <footer>
+      <div>
+        <span class="small">Checks for this film</span>
+        <table>
+          <thead>
+            <tr>
+              <th>Measure</th>
+              <th>Earlier</th>
+              <th>Restored</th>
+            </tr>
+          </thead>
+          <tbody id="numbers"></tbody>
+        </table>
+      </div>
+      <div>
+        <span class="small">Across all 31</span>
+        <p id="summary"></p>
+        <details>
+          <summary>How to read the comparison</summary>
+          <p>
+            The frames come from the delivered MP4 files at the times shown.
+            Each pair compares story moments. Timings and camera positions
+            changed with the edit. Frames have been scaled and compressed for
+            this review. The live player shows the full films and sound. It
+            requires an internet connection and includes story spoilers.
+          </p>
+          <p>
+            For each pair of adjacent frames, the test measures average absolute
+            brightness change in a central crop on a 0–255 scale. A change below
+            0.12 flanked by two changes above 0.5 counts as an isolated hold.
+            The comparison excludes the teaching diagrams, chapter edges and
+            picture tails. Natural stillness can also produce low readings. The
+            black-frame check allows a final 18-frame fade on the briefings.
+          </p>
+          <p>
+            The people, action and voices are synthetic. These checks can flag a
+            pause or a misplaced black frame. They cannot certify lifelike
+            expression, the accuracy of every reflection, or the absence of
+            visual defects. The educational diagrams and scales are deliberate.
+          </p>
+        </details>
+      </div>
+    </footer>
+  </main>
+  <script>
+    const reviews = /*REVIEWS*/ [];
+    const el = (id) => document.getElementById(id);
+    const choose = el("choice");
+    const name = (item) =>
+      (item.world
+        ? "Universe " + String(item.world).padStart(2, "0") + " · "
+        : "") + item.kind;
+    const label = (item) => name(item) + " · " + item.title;
+    reviews.forEach((item, i) =>
+      choose.add(new Option(label(item), String(i))),
+    );
+    const count = (side, metric) =>
+      reviews.reduce((sum, r) => sum + r[side][metric], 0);
+    const format = (n) => n.toLocaleString("en-US");
+    const rate = (k) =>
+      ((100 * count(k, "isolated")) / count(k, "pairs")).toFixed(2) + "%";
+    el("summary").textContent =
+      "Isolated holds occurred in " +
+      rate("old") +
+      " of tested frame pairs in the earlier cut and " +
+      rate("new") +
+      " in the restoration. The count of internal black frames changed from " +
+      format(count("old", "black")) +
+      " to " +
+      format(count("new", "black")) +
+      ".";
+    let current = 0;
+    function view(which) {
+      const r = reviews[current];
+      el("first").setAttribute("aria-pressed", String(which === 0));
+      el("second").setAttribute("aria-pressed", String(which === 1));
+      for (const k of ["old", "new"]) {
+        const frame = r[k].frames[which];
+        const stamp = frame.seconds.toFixed(2) + " s";
+        el(k + "Time").textContent = stamp;
+        el(k).alt =
+          (k === "old" ? "Earlier" : "Restored") +
+          " frame from " +
+          label(r) +
+          " at " +
+          stamp;
+        el(k).src = frame.image;
+      }
+    }
+    function show(n) {
+      current = n;
+      choose.value = String(n);
+      const r = reviews[n];
+      el("watch").href =
+        "https://ph7klw76.github.io/physcis_game/screening.html#" + r.id;
+      el("counter").textContent =
+        String(n + 1).padStart(2, "0") + " / " + reviews.length;
+      el("where").textContent = name(r);
+      el("title").textContent = r.title;
+      document.title = label(r) + " · Picture review";
+      el("prev").disabled = n === 0;
+      el("next").disabled = n === reviews.length - 1;
+      for (const key of ["issue", "revision"]) el(key).textContent = r[key];
+      const body = el("numbers");
+      body.replaceChildren();
+      for (const [legend, field] of [
+        ["Duration", "length"],
+        ["Pairs checked", "pairs"],
+        ["Isolated holds", "isolated"],
+        ["Internal black frames", "black"],
+      ]) {
+        const row = body.insertRow();
+        row.insertCell().textContent = legend;
+        for (const side of ["old", "new"])
+          row.insertCell().textContent =
+            format(r[side][field]) + (field === "length" ? " s" : "");
+      }
+      view(0);
+    }
+    choose.onchange = () => show(Number(choose.value));
+    el("prev").onclick = () => show(current - 1);
+    el("next").onclick = () => show(current + 1);
+    el("first").onclick = () => view(0);
+    el("second").onclick = () => view(1);
+    show(
+      Math.max(
+        0,
+        reviews.findIndex((r) => r.id === location.hash.slice(1)),
+      ),
+    );
+  </script>
+</html>

@@ -1,0 +1,40 @@
+# Last Light • picture and sound review
+
+**Review target** [Director’s cut, 8a88a5e](https://github.com/ph7klw76/physcis_game/tree/8a88a5e/public/films). The times below refer to that version. All characters are fictional adults. This is an editorial and software review. No student participants or focus groups were recruited.
+
+## What a player needs to see
+
+An undergraduate should recognize the same equipment on both sides of an edit, understand what just failed without reading the grade, and still be able to read the variables and units. The camera is free to show an imagined incident. A screen marked as a simulated experiment must agree with the game's calculations. The two need visibly different treatments. The quantitative panels deliberately retain diagrams and calibrated plots. They share the score and the surrounding flight console with the narrative.
+
+### Eleven films
+
+| Film | Issue in the original, including useful inspection points | Revision |
+| --- | --- | --- |
+| Prologue | The evacuation at 1.6 s is followed by a long lens close-up. People stand still behind Lena and Mira around 12.5 and 31 s. The ship switches to a conspicuously different visual style late in the film. | Cut from the evacuating crew to free-floating hardware, then the source of the alarm. Leave the room moving during the call. Carry three notes from the prologue into the last landing. |
+| 01 • The long fall | The marker around 6 s and the satellite at recovery have different bodies. The dark computer view gives little sense of a falling object. | Follow the small gold cube with its red light from the cockpit through the approach. Keep the same cube across the capture cut. |
+| 02 • At ignition | The glove around 8.5 s is ambiguous. The scouts around 18 and 60 s look like different kinds of vehicle. | Show the engine pair, common start and separation. Carry the two silver cylinders through the crossing. |
+| 03 • The invisible tide | Bright cockpit highlights around 22 s and a simplified exterior around 55 s break continuity. | Use vapor through real-looking glass, a trembling reserve gauge and a low view along the engine. |
+| 04 • The still point | A docking hook moves without a convincing moment of contact. Lena mentions a sound that is hard to hear. | Let the two clicks be audible in her pause. Show the catch, the gap and the final pin on the same mechanical axis. |
+| 05 • A clock out of time | A second weight seems to appear around 59 s. The family memory has no image of its own. | Give the clock and the laboratory distinct roles. Show the three marks on the wall and the kept watch. Leave a gap for the three taps. |
+| 06 • The sideways wind | The glowing track around 59 s can be read as measured trajectory data. | Follow the off-course scout by eye, then cut to the field apparatus. Reserve signed vectors and numbers for the experiment. |
+| 07 • The scattered call | The listener around 9 s seems like a new character. The restored voice needs a clearer emotional payoff. | Show who is listening at each end of the line, the receiver and a broken sound motif. |
+| 08 • A thread through stone | The apparatus changes from red to violet. It is hard to tell which part is the receiver. | Keep the optics in one violet-lit space. The scientific display now includes the reflected wave and the phase of the transmitted wave. |
+| 09 • Forty lights | A close-up of a hand around 14 s and the distant station near 58 s give no sense of the people in danger. | Follow one older passenger from the waiting line to the airlock. The spin display still identifies its forty sites as illustrative. |
+| 10 • Bring them home | Lena is still in a red emergency compartment after her rescue. The final orbit has little connection with the opening transmission. | Relight the recovered scientist aboard Dawn. Pair her reunion with the watch, the ground receiver and the three-note reply. |
+
+### Twenty possible consequences
+
+The former ten hold clips used short simulated exteriors and frequently repeated a button or a pilot turning around. The successful clips often reused a shortened narrative shot. A student who silenced the sound could easily miss the difference between missions. Each row below covers two separate edits. Neither branch changes the grade.
+
+| Crossing | Hold | Clear |
+| --- | --- | --- |
+| 01 | The marker floats beyond the empty gripper. The captain looks down. | The approaching jaws cut to contact, then the recovered cube comes into the bay. |
+| 02 | One scout escapes the other's reach. A tight view of the pilot’s eyes follows the split. | The paired engines stay together through the boundary. |
+| 03 | A nearly empty reservoir gives the pilot a reason to look down. | The ship emerges from the vapor, then the pilot exhales. The old tank cut at 2.4 s could suggest the opposite. |
+| 04 | A misaligned latch and a worried observer. | The two collars meet. A separate close view confirms the catch. |
+| 05 | An irregular clock and Elias staring down at the watch. | The third note resolves before Elias speaks. A mechanism replaces the extra weight visible near 1 s in the former version. |
+| 06 | A scout slips past its mark. The captain watches from the port. | The scout and the receiver line up again. |
+| 07 | An empty speaker and a listening scientist. | The signal is audible and Lena reacts on the far end. Avoid the earlier unsynchronized laugh around 2.5 s. |
+| 08 | The receiver stays dark as the pilot studies his reflection in the glass. | A single violet pulse and one click precede the words “One flash”. Cut to the engineer as the ship hears the beacon. |
+| 09 | The last two signal lamps go out in sequence. Behind a closed port, an older passenger watches for help. | The same passenger steps through the airlock. Seeing a familiar face replaces the crowd of raised arms. |
+| 10 | Earth shifts out of reach. The pilot sees it reflected in the port. | Re-entry, parachutes, wet grass, two faces, a watch and a wide view of home. The raised arm that distorted around 3–5 s is out of the cut. |
