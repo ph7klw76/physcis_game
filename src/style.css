@@ -266,8 +266,8 @@ p {
 }
 .primary,
 .secondary {
-  height: 46px;
-  padding: 0 20px;
+  min-height: 46px;
+  padding: 8px 20px;
   border-radius: 9px;
   font-size: 14px;
   font-weight: 620;
@@ -1244,7 +1244,8 @@ th {
   background: #0d1d2c;
   border-color: #294960;
   color: #86e0ff;
-  height: 36px;
+  min-height: 36px;
+  height: auto;
   font-variant-numeric: tabular-nums;
 }
 .control-line {
@@ -1531,17 +1532,10 @@ th {
   .data td {
     font-size: 12px;
     padding: 7px 3px;
-    white-space: normal;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
   .data table {
-    table-layout: fixed;
-  }
-  .data :is(th, td):first-child {
-    width: 13%;
-  }
-  .data :is(th, td):is(:nth-child(2), :nth-child(3)) {
-    width: 16%;
+    table-layout: auto;
   }
   .data .reload {
     padding: 0;
@@ -1563,4 +1557,255 @@ th {
   .tabs button {
     min-height: 35px;
   }
+}
+.skip {
+  position: fixed;
+  top: 6px;
+  left: 8px;
+  z-index: 20;
+  padding: 12px;
+  background: var(--pane);
+  color: var(--cyan);
+  transform: translateY(-160%);
+}
+.skip:focus {
+  transform: none;
+}
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
+.tools button,
+.stage > button,
+.data .reload,
+summary {
+  min-width: 32px;
+  min-height: 32px;
+}
+summary {
+  padding-block: 6px;
+}
+#frozen-heading {
+  display: block;
+}
+[id][tabindex="-1"] {
+  scroll-margin-top: 16px;
+}
+:where(h1, h2, strong)[tabindex="-1"]:focus {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+.control-line input[type="number"] {
+  width: min(8ch, 48%);
+  min-width: min(88px, 48%);
+}
+.reach,
+.recovery,
+.compareReadings[open] {
+  margin: 14px 0;
+  padding: 14px;
+  background: #101e2d;
+  border: 1px solid #2a4257;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.reach .row {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 9px;
+}
+.reach .row span {
+  color: var(--cyan);
+  font-variant-numeric: tabular-nums;
+}
+.rangeRow {
+  display: grid;
+  grid-template-columns: 1.4em 1fr 4em;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: #d7e4fa;
+}
+.rangeRow progress {
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+}
+.rangeRow span:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.reach p,
+.recovery p,
+.compareReadings p,
+.plotReadings p {
+  font-size: 14px;
+  margin: 8px 0;
+}
+.reach summary {
+  font-size: 13px;
+}
+.plotReadings ol {
+  list-style: none;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.plotReadings li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.plotReadings li span {
+  display: inline-block;
+  margin-left: 6px;
+  color: var(--cyan);
+}
+.compareReadings label {
+  min-width: 0;
+}
+@media (max-width: 500px) {
+  .data .tableWrap {
+    max-height: 20rem;
+  }
+  .data table,
+  .data tbody {
+    display: block;
+  }
+  .data thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .data tr {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr;
+    gap: 5px 8px;
+    align-items: center;
+    padding: 6px 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .data td {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 3px 0;
+    border: 0;
+    font-size: 14px;
+  }
+  .data td:nth-child(n + 4) {
+    grid-column: 1/-1;
+  }
+  .data td[data-key]::before {
+    content: attr(data-key);
+    color: var(--soft);
+  }
+}
+@media (forced-colors: active) {
+  :root {
+    color-scheme: light dark;
+    background: Canvas !important;
+  }
+  body,
+  header,
+  main,
+  footer,
+  section,
+  aside,
+  nav,
+  div:not(.viewport),
+  dialog,
+  .stage span,
+  .skip {
+    background: Canvas !important;
+  }
+  body *,
+  body *::before,
+  body *::after {
+    color: CanvasText !important;
+  }
+  .banner,
+  .card .art {
+    visibility: hidden;
+  }
+  .card .index {
+    background-color: Canvas !important;
+  }
+  button:disabled {
+    color: GrayText !important;
+  }
+  button,
+  input,
+  select,
+  textarea,
+  code,
+  summary,
+  th {
+    background-color: ButtonFace !important;
+    color: ButtonText !important;
+  }
+  .viewport {
+    background-color: #050c17;
+  }
+  .plot path[fill]:not([fill="none"]) {
+    fill: Canvas;
+  }
+  .plot path:not([fill]) {
+    fill: none;
+  }
+  .plot text {
+    stroke: none;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: GrayText !important;
+  }
+  .card::after,
+  .art::after {
+    background: none !important;
+  }
+
+  :focus-visible,
+  .tabs button[aria-pressed="true"],
+  nav button[aria-current] {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+  button,
+  summary,
+  .objective,
+  .reach,
+  .panel {
+    border: 1px solid ButtonText;
+  }
+  .plot path,
+  .plot circle,
+  .plot rect {
+    stroke: CanvasText;
+  }
+  .plot text,
+  .plot circle {
+    fill: CanvasText;
+  }
+}
+
+.intervalPreview {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  color: var(--cyan);
+  font-size: 14px;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.intervalPreview small {
+  display: block;
+  margin-top: 4px;
+}
+.coverageReview {
+  margin: 20px 0 28px;
+}
+.coverageReview p {
+  margin-bottom: 0;
 }

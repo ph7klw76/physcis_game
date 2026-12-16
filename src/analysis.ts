@@ -382,7 +382,7 @@ export function init(i: number, seed: string, level: number): Lab {
     i,
     seed,
     level,
-    edition: 2,
+    edition: 3,
     budget: 18 + Math.floor(i / 3) - level * 3,
     spent: 0,
     calAt: null,
@@ -485,6 +485,39 @@ export function verdict(l: Lab) {
   return { da, db, best, sa, sb, sep: Math.abs(t.a - t.b) / Math.max(sa, sb) };
 }
 export const valid = (n: number) => Number.isFinite(n) && Math.abs(n) < 1e12;
+// A narrow scan supports only a local claim. A matched z comparison
+// must hold x fixed. Repeated readings never widen either span.
+export function coverage(l: Lab) {
+  const w = worlds[l.i],
+    d = l.data;
+  let xSpan = 0,
+    zSpan = 0;
+  for (const a of d)
+    for (const b of d) {
+      if (a.x === b.x)
+        zSpan = Math.max(zSpan, Math.abs(a.z - b.z) / (w.z[3] - w.z[2]));
+      if (a.z === b.z)
+        xSpan = Math.max(xSpan, Math.abs(a.x - b.x) / (w.x[3] - w.x[2]));
+    }
+  const ceiling = 6 + 4.5 * (Math.min(1, 2 * xSpan) + Math.min(1, 4 * zSpan));
+  const repeat = d.some((p, j) =>
+    d.slice(j + 1).some((q) => q.x === p.x && q.z === p.z),
+  );
+  return { xSpan, zSpan, ceiling, repeat };
+}
+export function adaptiveLevel(
+  i: number,
+  prior: { total: number; skill: number }[],
+) {
+  if (i === 0) return 0;
+  if (!prior.length) return 1;
+  const recent = prior.slice(0, 3);
+  const mean = recent.reduce((s, x) => s + x.total, 0) / recent.length;
+  if (mean < 55 || recent[0].skill < 35) return 0;
+  return recent.length >= 2 && mean >= 80 && recent.every((x) => x.skill >= 65)
+    ? 2
+    : 1;
+}
 export function assess(l: Lab) {
   const t = l.trial!,
     { da, db, best, sep } = verdict(l),
@@ -527,10 +560,9 @@ export function assess(l: Lab) {
   const pairZ = l.data.some((p) =>
     l.data.some((q) => q.x === p.x && q.z !== p.z),
   );
-  const repeat = l.data.some((p, j) =>
-    l.data.slice(j + 1).some((q) => q.x === p.x && q.z === p.z),
-  );
-  const mission = investigate(l.i, l.data);
+  const reach = coverage(l);
+  const { repeat } = reach;
+  const mission = investigate(l.i, l.data, l.edition ?? 1);
   const design =
     Number(pairX) * 2 +
     Number(pairZ) * 3 +
@@ -539,6 +571,14 @@ export function assess(l: Lab) {
     3 * Math.min(1, (l.budget - l.spent) / (l.budget - 7));
   const credibility = Math.min(t.qualityA ?? 1, t.qualityB ?? 1);
   const support = t.preferred === "A" ? t.qualityA : t.qualityB;
+  const updated = (l.edition ?? 1) >= 3;
+  const fitMax = updated ? reach.ceiling : 15;
+  const chosenSE = (t.preferred === "A" ? t.seA : t.seB) ?? 0;
+  const noise = (t.observed ?? l.data[t.index]).sigma;
+  // Penalize diffuse forecasts without changing the diagnostic verdict.
+  const uncertaintyCost = updated
+    ? 0.5 * Math.log(Math.hypot(1, chosenSE / noise))
+    : 0;
   const rows: [string, number, number, string][] = [
     [
       "Experiment design",
@@ -575,12 +615,13 @@ export function assess(l: Lab) {
       Math.round(
         support === undefined
           ? 15 / (1 + chosen / 4)
-          : 6 * support + 9 / (1 + chosen / 4),
+          : 6 * support + 9 / (1 + chosen / 4 + uncertaintyCost),
       ),
       15,
       (support === undefined
         ? ""
         : "Prior fit support " + fmt(100 * support) + "%. ") +
+        (uncertaintyCost > 0.3 ? "A wide forecast reduced your score. " : "") +
         "Your original choice missed the independent reading by " +
         fmt(chosen) +
         "σ. " +
@@ -590,7 +631,7 @@ export function assess(l: Lab) {
     ],
     [
       "Mathematical fit",
-      Math.round(15 * Math.exp(-4 * err)),
+      Math.round(fitMax * Math.exp(-4 * err)),
       15,
       "Model " +
         revisedModel(l) +
@@ -598,7 +639,14 @@ export function assess(l: Lab) {
         (Number.isFinite(err)
           ? fmt(100 * err) + "% scaled RMS error."
           : "an invalid fit.") +
-        " Inspect residuals for structure.",
+        (updated
+          ? " Maximum from range tested " + fmt(fitMax) + "/15. "
+          : " ") +
+        (updated && reach.xSpan < 0.5
+          ? "Test more of the x range at fixed z. "
+          : updated && reach.zSpan < 0.25
+            ? "Change z further at fixed x. "
+            : "Inspect residuals for structure."),
     ],
     [
       "Falsification",
@@ -631,6 +679,7 @@ export function assess(l: Lab) {
         (_, j) => Math.abs(actual[j] - predicted[j]) <= +l.widths[j],
       ).length +
         "/3 intervals covered the truth. " +
+        (updated ? "Three cases alone cannot establish 80% coverage. " : "") +
         (l.calAt === null
           ? "Uncorrected gain can bias a sweep. "
           : "Gain corrected. ") +

@@ -16,7 +16,7 @@ const report = {
   revision: process.env.GITHUB_SHA,
   time: new Date().toISOString(),
   node: process.version,
-  checks: ["science", "production build", "browser"],
+  checks: ["science", "synthetic pilot", "production build", "browser"],
   files,
 };
 writeFileSync("dist/release.json", JSON.stringify(report, null, 2));

@@ -13,7 +13,7 @@ import {
   type History,
 } from "./home.tsx";
 import { Laboratory } from "./Lab.tsx";
-import { init, assess, type Lab } from "./analysis.ts";
+import { init, assess, adaptiveLevel, type Lab } from "./analysis.ts";
 import { worlds } from "./physics.ts";
 import "./style.css";
 type Store = { seed: string; mode: string; history: History };
@@ -33,11 +33,14 @@ function restore(): Store {
   return store;
 }
 function level(s: Store, i: number) {
-  const prev = s.history[id(s.seed, i - 1)];
   if (s.mode !== "Adaptive") return Math.max(0, levels.indexOf(s.mode));
-  if (!prev?.final) return i === 0 ? 0 : 1;
-  const score = assess(prev).total;
-  return score >= 80 ? 2 : score < 55 ? 0 : 1;
+  const prior = Array.from(
+    { length: i },
+    (_, j) => s.history[id(s.seed, i - j - 1)],
+  )
+    .filter((l) => l?.final)
+    .slice(0, 3);
+  return adaptiveLevel(i, prior.map(assess));
 }
 function App() {
   const [store, save] = useState(restore),
@@ -98,12 +101,15 @@ function App() {
     );
   return (
     <>
+      <a className="skip" href="#main">
+        Skip to main content
+      </a>
       <Header
         page={page === "Lab" ? "Universes" : page}
         navigate={navigate}
         modal={open}
       />
-      <main className="wrap" tabIndex={-1}>
+      <main id="main" className="wrap" tabIndex={-1}>
         {error && (
           <p role="alert">
             Storage unavailable. Export this session before leaving.
@@ -214,10 +220,13 @@ function App() {
                 </select>
               </label>
               <p>
-                Adaptive starts with guidance in universe 01. The previous
-                report sets noise and credits for the next lab. Scores below 55
-                give guidance, 80 or higher select expert mode. Existing
-                investigations retain their settings.
+                Adaptive starts with guidance in universe 01. It uses up to
+                three preceding completed universes on this seed, nearest first.
+                Mean scores below 55 or a nearest predictive index below 35 give
+                guidance. Expert needs at least two reports averaging 80 or
+                higher, each with a predictive index of at least 65. Other labs
+                start on Standard. Existing investigations retain their
+                settings.
               </p>
               <button
                 className="primary"

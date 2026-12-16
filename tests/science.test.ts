@@ -19,6 +19,8 @@ import {
   assess,
   verdict,
   opponent,
+  coverage,
+  adaptiveLevel,
 } from "../src/analysis.ts";
 const near = (x: number, y: number, tol = 1e-9) =>
   assert.ok(Math.abs(x - y) < tol * (1 + Math.abs(y)), x + " vs " + y);
@@ -156,7 +158,7 @@ test("budgets, frozen predictions, calibration and assessment", () => {
   assert.equal(sample(l), l);
   assert.equal(sample({ ...l, final: true }).spent, l.spent);
 });
-import { investigate, domain } from "../src/inquiry.ts";
+import { investigate, domain, pooled, difference } from "../src/inquiry.ts";
 import { release } from "../src/physics.ts";
 import { validation, quality, revisedModel } from "../src/analysis.ts";
 test("all ten missions require the corresponding controlled evidence", () => {
@@ -320,4 +322,94 @@ test("range-based uncertainty is not a continuous readout of the hidden law", ()
   assert.equal(new Set(data.map((p) => p.y)).size, 90);
   assert.ok(domain(7, -0.1) && domain(7, 1.2) && domain(8, -0.1));
   assert.equal(domain(3, -0.2), "");
+});
+
+test("replicate pooling, matched changes, and propagated mission errors", () => {
+  const reading = (x: number, z: number, y: number, sigma: number) => ({
+    x,
+    z,
+    y,
+    sigma,
+    precision: false,
+  });
+  const rows = [
+    reading(1, 1, 10, 1),
+    reading(1, 1, 15, 2),
+    reading(2, 1, 5.5, 0.5),
+    reading(1, 2, 9, 1),
+  ];
+  const groups = pooled(rows);
+  assert.equal(groups.length, 3);
+  near(groups[0].y, 11);
+  near(groups[0].sigma, Math.sqrt(0.8));
+  assert.equal(groups[0].no, "1+#2");
+  assert.equal(difference(rows, 0, 0), null);
+  const diff = difference(rows, 0, 2)!;
+  near(diff.delta, -2);
+  near(diff.se, Math.sqrt(1.8));
+  assert.equal(diff.kind, "z");
+  assert.equal(difference(rows, 1, 2)?.kind, "both");
+  const mission = investigate(0, rows);
+  assert.match(mission.evidence, /#1\+#2 & #3/);
+  assert.match(mission.evidence, /Pull ratio = 0.5 ± 0.06098/);
+  assert.match(mission.evidence, /slope = -1 ±/);
+  assert.doesNotMatch(investigate(0, rows, 2).evidence, /±/);
+  assert.match(
+    investigate(3, [reading(1, 1, 0.1, 1), reading(2, 1, -2, 1)]).evidence,
+    /within 2σ/,
+  );
+});
+test("fit credit requires matched spans and hypothesis credit penalizes diffuse forecasts", () => {
+  const l = init(0, "scope", 1);
+  assert.equal(l.edition, 3);
+  const p = (x: number, z: number) => ({
+    x,
+    z,
+    y: 3,
+    sigma: 0.2,
+    precision: false,
+  });
+  const narrow = [p(1, 1), p(1.1, 1), p(1.2, 1), p(1.3, 1)];
+  const broad = [p(1, 1), p(3, 1), p(3, 2), p(8, 1)];
+  near(coverage({ ...l, data: [p(1, 1), p(10, 5)] }).ceiling, 6);
+  near(coverage({ ...l, data: broad }).ceiling, 15);
+  const score = (data: typeof narrow, seA = 0, edition = 3) =>
+    assess({
+      ...l,
+      data,
+      edition,
+      A: "Linear",
+      revised: "A",
+      forecasts: ["1", "2", "3"],
+      widths: ["1", "2", "3"],
+      trial: {
+        a: 3,
+        b: 1,
+        fa: "3",
+        fb: "1",
+        index: 3,
+        preferred: "A",
+        seA,
+        seB: 0,
+        qualityA: 1,
+        qualityB: 1,
+        claim: "fixed",
+        plan: "extrapolate",
+      },
+    });
+  assert.equal(score(narrow).rows[2][1], 6);
+  assert.equal(score(narrow, 0, 2).rows[2][1], 15);
+  assert.equal(score(broad).rows[2][1], 15);
+  assert.ok(score(broad, 100).rows[1][1] < score(broad).rows[1][1]);
+  assert.equal(score(narrow).skill, score(narrow, 0, 2).skill);
+});
+test("adaptation needs sustained success and responds to transfer difficulty", () => {
+  const high = { total: 90, skill: 85 },
+    low = { total: 44, skill: 33 };
+  assert.equal(adaptiveLevel(0, []), 0);
+  assert.equal(adaptiveLevel(4, []), 1);
+  assert.equal(adaptiveLevel(1, [high]), 1);
+  assert.equal(adaptiveLevel(2, [high, high]), 2);
+  assert.equal(adaptiveLevel(5, [low, high, high]), 0);
+  assert.equal(adaptiveLevel(5, [high, { total: 85, skill: 55 }]), 1);
 });

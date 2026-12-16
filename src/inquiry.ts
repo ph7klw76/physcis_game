@@ -42,18 +42,73 @@ export const missions = [
     "At two radii, pair equal and opposite nonzero velocities. Keep the same speed magnitude for all four trials.",
   ],
 ];
-export function investigate(i: number, rows: Reading[]) {
+// A setting contributes once. Preserve original reading numbers for audit.
+export function pooled(rows: Reading[]) {
+  const groups = new Map<
+    string,
+    { x: number; z: number; weight: number; total: number; ids: number[] }
+  >();
+  rows.forEach(({ x, z, y, sigma }, j) => {
+    const key = x + "," + z;
+    const entry = groups.get(key) ?? {
+      x,
+      z,
+      weight: 0,
+      total: 0,
+      ids: [] as number[],
+    };
+    const w = 1 / (sigma * sigma);
+    entry.weight += w;
+    entry.total += w * y;
+    entry.ids.push(j + 1);
+    groups.set(key, entry);
+  });
+  return Array.from(groups.values(), (g) => ({
+    x: g.x,
+    z: g.z,
+    y: g.total / g.weight,
+    sigma: 1 / Math.sqrt(g.weight),
+    no: g.ids.join("+#"),
+  }));
+}
+export function difference(rows: Reading[], first: number, last: number) {
+  const groups = pooled(rows);
+  const a = groups[first],
+    b = groups[last];
+  if (!a || !b || first === last) return null;
+  const delta = b.y - a.y,
+    se = Math.hypot(a.sigma, b.sigma);
+  const kind = a.z === b.z ? "x" : a.x === b.x ? "z" : "both";
+  return { kind, delta, se };
+}
+
+export function investigate(i: number, rows: Reading[], edition = 3) {
   const [title, task] = missions[i];
-  const sorted = rows
-    .map((p, j) => ({ ...p, no: j + 1 }))
-    .sort((a, b) => a.x - b.x || a.z - b.z);
+  const updated = edition >= 3;
+  const sorted = (
+    updated ? pooled(rows) : rows.map((p, j) => ({ ...p, no: String(j + 1) }))
+  ).sort((a, b) => a.x - b.x || a.z - b.z);
   type Row = (typeof sorted)[number];
+  const show = (value: number, se: number) =>
+    fmt(value) + (updated ? " ± " + fmt(se) : "");
+  const half = (a: Row, b: Row, sign = 1) =>
+    show((b.y + sign * a.y) / 2, Math.hypot(a.sigma, b.sigma) / 2);
+  const fractional = (a: Row, b: Row) =>
+    Math.hypot(a.sigma / a.y, b.sigma / b.y);
   let evidence = "",
     best = -Infinity;
   const report = (score: number, p: Row[], text: string) => {
     if (score > best) {
       best = score;
-      evidence = p.map((r) => "#" + r.no).join(" & ") + " · " + text;
+      evidence =
+        p.map((r) => "#" + r.no).join(" & ") +
+        " · " +
+        text +
+        (updated &&
+        [0, 1, 2, 4, 7].includes(i) &&
+        p.some((r) => Math.abs(r.y) < 3 * r.sigma)
+          ? " Near zero, ratios and log slopes can be unreliable."
+          : "");
     }
   };
   for (const a of sorted)
@@ -65,7 +120,7 @@ export function investigate(i: number, rows: Reading[]) {
           Math.abs(a.y) / a.sigma,
           [a, b],
           "Drag ratio at twice the density = " +
-            fmt(b.y / a.y) +
+            show(b.y / a.y, (b.y / a.y) * fractional(a, b)) +
             ". Compare with 2.",
         );
       if (i === 9 && a.z < 0 && b.z === -a.z && dx === 0) {
@@ -76,13 +131,13 @@ export function investigate(i: number, rows: Reading[]) {
             c.x - a.x,
             [a, b, c, d],
             "Even parts " +
-              fmt((a.y + b.y) / 2) +
+              half(a, b) +
               " and " +
-              fmt((c.y + d.y) / 2) +
+              half(c, d) +
               " m/s². Odd parts " +
-              fmt((b.y - a.y) / 2) +
+              half(a, b, -1) +
               " and " +
-              fmt((d.y - c.y) / 2) +
+              half(c, d, -1) +
               " m/s². Which depends on radius?",
           );
         }
@@ -93,9 +148,9 @@ export function investigate(i: number, rows: Reading[]) {
           a.x,
           [a, b],
           "Pull ratio = " +
-            fmt(b.y / a.y) +
+            show(b.y / a.y, (b.y / a.y) * fractional(a, b)) +
             ". Local log slope = " +
-            fmt(Math.log2(b.y / a.y)) +
+            show(Math.log2(b.y / a.y), fractional(a, b) / Math.LN2) +
             ".",
         );
       if (i === 1 && a.x === 0 && b.x >= 4 && a.y > 0 && b.y > 0)
@@ -103,29 +158,41 @@ export function investigate(i: number, rows: Reading[]) {
           dx,
           [a, b],
           "Effective masses " +
-            fmt(a.z / a.y) +
+            show(a.z / a.y, (Math.abs(a.z) * a.sigma) / a.y ** 2) +
             " and " +
-            fmt(b.z / b.y) +
+            show(b.z / b.y, (Math.abs(b.z) * b.sigma) / b.y ** 2) +
             " kg. Does a constant mass work?",
         );
       if (i === 3 && a.y > 0 && b.y < 0)
         report(
           -dx,
           [a, b],
-          "Zero bracketed between " +
+          (updated
+            ? "Opposite measured signs between "
+            : "Zero bracketed between ") +
             a.x +
             " and " +
             b.x +
             " m. A straight segment gives ≈ " +
-            fmt(a.x + (dx * a.y) / (a.y - b.y)) +
-            " m. Check the signs against noise.",
+            show(
+              a.x + (dx * a.y) / (a.y - b.y),
+              (dx * Math.hypot(b.y * a.sigma, a.y * b.sigma)) /
+                (a.y - b.y) ** 2,
+            ) +
+            " m. Check the signs against noise." +
+            (updated && Math.min(a.y / a.sigma, -b.y / b.sigma) < 2
+              ? " At least one sign is within 2σ of zero. Repeat before inferring a crossing."
+              : ""),
         );
       if (i === 4 && a.x <= 0.5 && b.x >= 2 && a.y > 0)
         report(
           dx,
           [a, b],
           "Period changes by " +
-            fmt(100 * (b.y / a.y - 1)) +
+            show(
+              100 * (b.y / a.y - 1),
+              100 * Math.hypot(b.sigma / a.y, (b.y * a.sigma) / a.y ** 2),
+            ) +
             "% between releases.",
         );
       if (i === 5 && a.x === -b.x && a.z !== 0)
@@ -133,9 +200,9 @@ export function investigate(i: number, rows: Reading[]) {
           dx,
           [a, b],
           "Half-sum " +
-            fmt((a.y + b.y) / 2) +
+            half(a, b) +
             " N, half-difference (+ minus −) " +
-            fmt((b.y - a.y) / 2) +
+            half(a, b, -1) +
             " N. Which survives reversal?",
         );
       if (i === 6 && b.x >= 3 * a.x)
@@ -143,9 +210,9 @@ export function investigate(i: number, rows: Reading[]) {
           dx,
           [a, b],
           "Phase speeds ω/k = " +
-            fmt(a.y / a.x) +
+            show(a.y / a.x, a.sigma / a.x) +
             " and " +
-            fmt(b.y / b.x) +
+            show(b.y / b.x, b.sigma / b.x) +
             " m/s. Is a single speed tenable?",
         );
       if (i === 7 && dx >= 0.5 && Math.min(a.y, b.y) > 0)
@@ -153,7 +220,7 @@ export function investigate(i: number, rows: Reading[]) {
           dx,
           [a, b],
           "Log attenuation −Δln T / Δx = " +
-            fmt(Math.log(a.y / b.y) / dx) +
+            show(Math.log(a.y / b.y) / dx, fractional(a, b) / dx) +
             " per ℓ. Compare other width intervals.",
         );
       if (
@@ -165,14 +232,17 @@ export function investigate(i: number, rows: Reading[]) {
           (a.y - b.y) / dx,
           [a, b],
           "Largest measured drop per ε = " +
-            fmt((a.y - b.y) / dx) +
+            show((a.y - b.y) / dx, Math.hypot(a.sigma, b.sigma) / dx) +
             " between " +
             a.x +
             " and " +
             b.x +
             " ε at bias " +
             a.z +
-            " ε. A finite slope alone does not identify a critical point.",
+            " ε. A finite slope alone does not identify a critical point." +
+            (updated
+              ? " Selecting the steepest pair can exaggerate a drop. Replicate it."
+              : ""),
         );
     }
   return { title, task, evidence };

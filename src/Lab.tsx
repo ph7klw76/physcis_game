@@ -1,5 +1,8 @@
 import {
   Mission,
+  DesignCheck,
+  Recovery,
+  Compare,
   Rubric,
   Diagnostic,
   Repeat,
@@ -8,7 +11,7 @@ import {
   Debrief,
 } from "./Research.tsx";
 import { domain, investigate } from "./inquiry.ts";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import {
   ChevronLeft,
   FlaskConical,
@@ -94,8 +97,8 @@ function report(l: Lab) {
     "Science score " + s.total + "/100",
     ...s.rows.map(([a, b, c, d]) => a + " " + b + "/" + c + "   " + d),
     "",
-    "Research task   " + investigate(l.i, l.data).task,
-    investigate(l.i, l.data).evidence || "Task incomplete",
+    "Research task   " + investigate(l.i, l.data, l.edition ?? 1).task,
+    investigate(l.i, l.data, l.edition ?? 1).evidence || "Task incomplete",
     "Instrument edition " + (l.edition ?? 1),
     "Pre-registered hypothesis",
     t.claim,
@@ -215,6 +218,7 @@ function Slider({
         />
         <input
           aria-label={a}
+          aria-valuetext={l[k] + " " + u}
           type="range"
           min={min}
           max={max}
@@ -328,6 +332,7 @@ function Data({ l, recall }: { l: Lab; recall?: Update }) {
           Back to controls ↑
         </button>
       )}
+      {l.data.length >= 2 && <Compare l={l} />}
       <Plot l={l} a={a} b={b} />
       <div className="legend">
         <span>
@@ -355,33 +360,33 @@ function Data({ l, recall }: { l: Lab; recall?: Update }) {
             role="region"
             aria-label="Measurements"
           >
-            <table>
+            <table role="table">
               <caption className="srOnly">
                 {errors ? "Residuals" : "Readings"} · {w.y} {w.unit}
               </caption>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>x {w.x[1]}</th>
-                  <th>z {w.z[1]}</th>
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader">#</th>
+                  <th role="columnheader">x {w.x[1]}</th>
+                  <th role="columnheader">z {w.z[1]}</th>
                   {errors ? (
                     <>
-                      <th>A residual</th>
-                      <th>B residual</th>
+                      <th role="columnheader">A residual</th>
+                      <th role="columnheader">B residual</th>
                     </>
                   ) : (
                     <>
-                      <th>y</th>
-                      <th>±σ</th>
+                      <th role="columnheader">y</th>
+                      <th role="columnheader">±σ</th>
                     </>
                   )}
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {l.data
                   .map((p, j) => (
-                    <tr key={j}>
-                      <td>
+                    <tr key={j} role="row">
+                      <td role="cell">
                         {recall ? (
                           <button
                             className="reload"
@@ -397,17 +402,29 @@ function Data({ l, recall }: { l: Lab; recall?: Update }) {
                           j + 1
                         )}
                       </td>
-                      <td>{p.x}</td>
-                      <td>{p.z}</td>
+                      <td role="cell" data-key="x">
+                        {p.x}
+                      </td>
+                      <td role="cell" data-key="z">
+                        {p.z}
+                      </td>
                       {errors ? (
                         <>
-                          <td>{a ? fmt(p.y - a.predict(p)) : "—"}</td>
-                          <td>{b ? fmt(p.y - b.predict(p)) : "—"}</td>
+                          <td role="cell" data-key="A residual">
+                            {a ? fmt(p.y - a.predict(p)) : "—"}
+                          </td>
+                          <td role="cell" data-key="B residual">
+                            {b ? fmt(p.y - b.predict(p)) : "—"}
+                          </td>
                         </>
                       ) : (
                         <>
-                          <td>{fmt(p.y)}</td>
-                          <td>{fmt(p.sigma)}</td>
+                          <td role="cell" data-key="y">
+                            {fmt(p.y)}
+                          </td>
+                          <td role="cell" data-key="±σ">
+                            {fmt(p.sigma)}
+                          </td>
                         </>
                       )}
                     </tr>
@@ -449,7 +466,9 @@ function Report({
       <div className="labTitle">
         <div>
           <div className="eyebrow">RESEARCH REPORT · {l.seed}</div>
-          <h1>{w.title}</h1>
+          <h1 tabIndex={-1} id="report-heading">
+            {w.title}
+          </h1>
         </div>
         <strong className="score">
           {total}
@@ -537,7 +556,7 @@ function Report({
           </div>
           <div className="panel">
             <h2>Assessment</h2>
-            {!l.edition && (
+            {(l.edition ?? 1) < 3 && (
               <small>Original investigation · legacy scoring</small>
             )}
             {rows.map(([a, b, c, d]) => (
@@ -583,6 +602,42 @@ function Report({
     </>
   );
 }
+function IntervalPreview({ l, j }: { l: Lab; j: number }) {
+  if (
+    !l.forecasts[j] ||
+    !l.widths[j] ||
+    fieldError(l, "forecasts", j) ||
+    fieldError(l, "widths", j)
+  )
+    return null;
+  const center = +l.forecasts[j],
+    width = +l.widths[j];
+  const low = center - width,
+    high = center + width;
+  const outside = domain(l.i, low) || domain(l.i, high);
+  return (
+    <output
+      className="intervalPreview"
+      aria-label={"Interval for case " + (j + 1)}
+    >
+      80% interval · [{fmt(low)}, {fmt(high)}] {worlds[l.i].unit}
+      {outside && (
+        <small>
+          One endpoint is outside the physical range. This is allowed. The full
+          width counts in the score.
+        </small>
+      )}
+    </output>
+  );
+}
+function fieldError(l: Lab, k: "forecasts" | "widths", j: number) {
+  const value = l[k][j];
+  if (!value) return "";
+  if (!valid(+value)) return "Use a finite magnitude below 10¹².";
+  if (k === "widths") return +value <= 0 ? "Half-width must be positive." : "";
+  const problem = domain(l.i, +value);
+  return problem ? problem + " Revise the estimate." : "";
+}
 export function Laboratory({
   l,
   set,
@@ -607,6 +662,26 @@ export function Laboratory({
     w = worlds[l.i],
     last = l.data.at(-1),
     t = l.trial;
+  const destination = l.final
+    ? "report-heading"
+    : l.locked
+      ? "reveal-heading"
+      : tab === 2
+        ? "predict-heading"
+        : tab === 1
+          ? t
+            ? "frozen-heading"
+            : "models-heading"
+          : "controls-heading";
+  const prior = useRef(destination);
+  useEffect(() => {
+    if (prior.current !== destination) {
+      prior.current = destination;
+      const element = document.getElementById(destination);
+      element?.focus({ preventScroll: true });
+      element?.scrollIntoView({ block: "start" });
+    }
+  }, [destination]);
   if (l.final)
     return <Report l={l} back={back} again={again} advance={advance} />;
   const tabs = ["Experiment", "Model test", "Predict"],
@@ -732,7 +807,7 @@ export function Laboratory({
           {tab !== 2 && (
             <div className="panel rig" id="controls">
               <div className="row">
-                <h2>
+                <h2 id="controls-heading" tabIndex={-1}>
                   <SlidersHorizontal /> Controls
                 </h2>
                 <span className="small">
@@ -791,6 +866,7 @@ export function Laboratory({
                     )}
                   </div>
                   <Repeat l={l} />
+                  <DesignCheck l={l} />
                   <details className="small">
                     <summary>Instrument help</summary>
                     <p>
@@ -833,7 +909,16 @@ export function Laboratory({
           )}
           {tab === 1 && (
             <div className="panel">
-              <h2>Competing models</h2>
+              <h2 id="models-heading" tabIndex={-1}>
+                Competing models
+              </h2>
+              <button
+                className="jump"
+                onClick={() => document.getElementById("num-x")?.focus()}
+              >
+                Adjust test controls ↑
+              </button>
+              <DesignCheck l={l} />
               <p>
                 {t
                   ? "These revised fits include the test reading."
@@ -843,6 +928,7 @@ export function Laboratory({
                 formula.
               </p>
               {t && <Frozen l={l} />}
+              {l.conclusion === "Neither" && <Recovery l={l} />}
               <div className="pair">
                 <FitControl l={l} set={set} k="A" />
                 <FitControl l={l} set={set} k="B" />
@@ -997,8 +1083,11 @@ export function Laboratory({
           )}
           {tab === 2 && (
             <div className="panel">
-              <h2>
-                <Target /> Blind prediction
+              <h2
+                id={l.locked ? "reveal-heading" : "predict-heading"}
+                tabIndex={-1}
+              >
+                <Target /> {l.locked ? "Cases revealed" : "Blind prediction"}
               </h2>
               {ready && !l.locked ? (
                 <>
@@ -1009,6 +1098,7 @@ export function Laboratory({
                     afterward.
                   </p>
                   <Mission l={l} />
+                  <DesignCheck l={l} />
                   <button
                     className="primary"
                     onClick={() => set({ locked: true, tab: 2 })}
@@ -1073,7 +1163,23 @@ export function Laboratory({
                     ))}
                   </div>
                   {pts.map((p, j) => (
-                    <div key={j} className="case">
+                    <div
+                      role="group"
+                      aria-label={
+                        "Case " +
+                        (j + 1) +
+                        ", x " +
+                        p.x +
+                        " " +
+                        w.x[1] +
+                        ", z " +
+                        p.z +
+                        " " +
+                        w.z[1]
+                      }
+                      key={j}
+                      className="case"
+                    >
                       <strong>
                         {j + 1}. x = {p.x} {w.x[1]} · z = {p.z} {w.z[1]}
                       </strong>
@@ -1096,6 +1202,21 @@ export function Laboratory({
                               type="number"
                               step="any"
                               required
+                              aria-label={
+                                (k === "widths"
+                                  ? "± Half-width"
+                                  : "Prediction") +
+                                " · case " +
+                                (j + 1) +
+                                " · " +
+                                w.y +
+                                " " +
+                                w.unit
+                              }
+                              aria-invalid={!!fieldError(l, k, j)}
+                              aria-describedby={
+                                fieldError(l, k, j) ? k + j : undefined
+                              }
                               value={l[k][j]}
                               onChange={(e) =>
                                 set({
@@ -1108,13 +1229,19 @@ export function Laboratory({
                           </label>
                         ))}
                       </div>
-                      {l.forecasts[j] && domain(l.i, +l.forecasts[j]) && (
-                        <p className="warning">
-                          {domain(l.i, +l.forecasts[j])} Revise the estimate.
-                        </p>
-                      )}
-                      {l.widths[j] && +l.widths[j] <= 0 && (
-                        <p className="warning">Half-width must be positive.</p>
+                      <IntervalPreview l={l} j={j} />
+                      {(["forecasts", "widths"] as const).map(
+                        (k) =>
+                          fieldError(l, k, j) && (
+                            <p
+                              role="alert"
+                              id={k + j}
+                              key={k}
+                              className="warning"
+                            >
+                              {fieldError(l, k, j)}
+                            </p>
+                          ),
                       )}
                     </div>
                   ))}
@@ -1201,7 +1328,7 @@ export function Laboratory({
             <small>
               Local notebook · export your report before clearing site data
             </small>
-            <Rubric />
+            <Rubric l={l} />
           </div>
         </div>
       </div>

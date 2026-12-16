@@ -134,7 +134,7 @@ export function Guide({ instructor }: { instructor: () => void }) {
         ],
         [
           "Predict three blind cases",
-          "Enter your best forecasts and symmetric 80% interval half-widths. For 5 ± 0.4, enter 5 and 0.4. Include sensor and model uncertainty. Revealing the cases closes the lab to new readings. Submit once for a report and an optional explanation of the law.",
+          "Enter your best forecasts and symmetric 80% interval half-widths. For 5 ± 0.4, enter 5 and 0.4. Allow for uncertainty in your fitted parameters and model. Predict the true response without adding fresh sensor noise. Revealing the cases closes the lab to new readings. Submit once for a report and an optional explanation of the law.",
         ],
         [
           "Keep your research",
@@ -385,6 +385,42 @@ export function Atlas({
     </>
   );
 }
+function CoverageReview({ finished }: { finished: Lab[] }) {
+  if (!finished.length) return null;
+  const hits = [0, 0, 0];
+  for (const lab of finished) {
+    assess(lab).actual.forEach((y, j) => {
+      if (Math.abs(+lab.forecasts[j] - y) <= +lab.widths[j]) hits[j]++;
+    });
+  }
+  const n = finished.length,
+    total = hits[0] + hits[1] + hits[2];
+  return (
+    <section className="panel coverageReview">
+      <h2>Checking your 80% intervals</h2>
+      <strong>
+        {total} of {3 * n} true responses inside ·{" "}
+        {Math.round((100 * total) / (3 * n))}%
+      </strong>
+      <p>
+        Within the instrument range · {hits[0] + hits[1]} of {2 * n} &nbsp;
+        Beyond it · {hits[2]} of {n}
+      </p>
+      <p>
+        All sealed reports on this device, across seeds and difficulties. Cases
+        from one experiment share a model. A few hits or misses give little
+        evidence about long-run coverage.
+      </p>
+      <p>
+        {2 * hits[2] < hits[0] + hits[1]
+          ? "Extrapolations missed more often. Check for curvature at the edge of your data before widening future intervals."
+          : total / (3 * n) < 0.8
+            ? "Review missed cases for a consistent direction of error. Correct bias before increasing widths."
+            : "Check whether equally accurate predictions could use narrower intervals. Very wide intervals cost points."}
+      </p>
+    </section>
+  );
+}
 export function Records({
   history,
   page,
@@ -437,6 +473,7 @@ export function Records({
             max={10}
             value={complete}
           />
+          <CoverageReview finished={finished} />
           <h2>Achievements</h2>
           <div className="badges">
             {badges.map(([a, b, c]) => (

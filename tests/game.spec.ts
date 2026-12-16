@@ -111,6 +111,7 @@ for (const [i, w] of worlds.entries())
     );
     await page.getByLabel("Graph type").selectOption("response");
     await page.getByText("2. Model test").click();
+    await expect(page.locator("#models-heading")).toBeFocused();
     await x.press("ArrowLeft");
     await page
       .getByPlaceholder("What mechanism", { exact: false })
@@ -120,6 +121,7 @@ for (const [i, w] of worlds.entries())
       .fill("Test curvature near the boundary.");
     await fits(page);
     await page.getByText(/Test models ·/).click();
+    await expect(page.locator("#frozen-heading")).toBeFocused();
     await expect(page.getByText(/Frozen test/)).toBeVisible();
     await page.getByLabel("Evidence favors").selectOption("Both plausible");
     await page.getByLabel("Revised model").selectOption("B");
@@ -128,7 +130,16 @@ for (const [i, w] of worlds.entries())
       .fill("Small separation leaves open curvature.");
     if (i === 0) await scan(page);
     await page.getByRole("button", { name: "Blind prediction" }).click();
+    await expect(page.locator("#predict-heading")).toBeFocused();
     await page.getByText("Freeze models and reveal cases").click();
+    await expect(page.locator("#reveal-heading")).toBeFocused();
+    await expect(page.getByLabel(/Prediction · case/)).toHaveCount(3);
+    if (i === 7) {
+      const input = page.getByLabel(/Prediction · case 1/);
+      await input.fill("1.01");
+      await expect(input).toHaveAttribute("aria-invalid", "true");
+      await expect(input).toHaveAccessibleDescription(/Revise/);
+    }
     await expect(page.getByText("1. Experiment")).toBeDisabled();
     if (i === 1) {
       await page.reload();
@@ -138,9 +149,7 @@ for (const [i, w] of worlds.entries())
       await scan(page);
     }
     await page.getByText("Use model A").click();
-    for (const prediction of await page
-      .getByLabel("Prediction", { exact: true })
-      .all()) {
+    for (const prediction of await page.getByLabel(/Prediction · case/).all()) {
       if (
         (await prediction.inputValue()) === "" ||
         Number(await prediction.inputValue()) <= 0 ||
@@ -151,8 +160,9 @@ for (const [i, w] of worlds.entries())
     await page
       .getByLabel("Interval reasoning")
       .fill("The last setting extrapolates beyond the calibration range.");
-    for (const width of await page.getByLabel("± Half-width").all())
+    for (const width of await page.getByLabel(/± Half-width · case/).all())
       await width.fill("0.25");
+    await expect(page.locator(".intervalPreview")).toHaveCount(3);
     await fits(page);
     await page.getByText("Submit predictions").click();
     if (i === 0) {
@@ -163,6 +173,7 @@ for (const [i, w] of worlds.entries())
       await page.getByText("Submit predictions").click();
     }
     await page.getByText("Seal report").click();
+    await expect(page.locator("#report-heading")).toBeFocused();
     await page.getByText("Reveal governing law").click();
     await expect(page.locator(".debrief code")).toBeVisible();
     await expect(page.getByText("Assessment", { exact: true })).toBeVisible();
@@ -179,6 +190,9 @@ for (const [i, w] of worlds.entries())
     expect((await rd).suggestedFilename()).toContain(".txt");
     await page.getByRole("button", { name: "Progress", exact: true }).click();
     await expect(page.getByText(/1 \/ 10 universes completed/)).toBeVisible();
+    await expect(page.locator(".coverageReview")).toContainText(
+      "of 3 true responses",
+    );
     expect(errors).toEqual([]);
   });
 test("student can dial values, restore a setting, finish a mission and fit their own terms", async ({
@@ -195,6 +209,27 @@ test("student can dial values, restore a setting, finish a mission and fit their
   }
   await expect(page.locator(".objective")).toContainText("Local log slope");
   await expect(page.getByText(/weighted mean/)).toBeVisible();
+  await expect(page.locator(".objective")).toContainText("#3+#4");
+  await page.getByText("Compare settings", { exact: true }).click();
+  await expect(page.locator(".compareReadings")).toContainText(
+    "Only x changed",
+  );
+  await page.locator("#num-z").fill("4");
+  await page.locator("#num-z").press("Enter");
+  await run.click();
+  await expect(page.locator(".compareReadings")).toContainText(
+    "Both inputs changed",
+  );
+  await page.getByLabel("From setting").selectOption("2");
+  await expect(page.locator(".compareReadings")).toContainText(
+    "Only z changed",
+  );
+  await expect(
+    page.getByRole("progressbar", { name: "Source mass range tested" }),
+  ).toHaveJSProperty("value", 0.5);
+  await page.locator(".plotReadings summary").click();
+  await expect(page.locator(".plotReadings li")).toHaveCount(5);
+  await fits(page);
   await page
     .getByRole("button", { name: "Restore setting 1", exact: true })
     .click();

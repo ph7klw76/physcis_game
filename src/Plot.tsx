@@ -199,17 +199,27 @@ export function Plot({ l, a, b }: { l: Lab; a: Fit | null; b: Fit | null }) {
                         Y(value(p.y + p.sigma))
                       }
                     />
-                    <circle
-                      cx={X(p.x)}
-                      cy={Y(value(p.y))}
-                      r={4}
-                      fill={p.z === z ? "white" : "#959bbd"}
-                      stroke="#080d16"
-                    >
-                      <title>
-                        {"x " + p.x + " z " + p.z + " → " + fmt(p.y)}
-                      </title>
-                    </circle>
+                    {p.z === z ? (
+                      <circle cx={X(p.x)} cy={Y(value(p.y))} r={4} fill="white">
+                        <title>
+                          {"x " + p.x + " z " + p.z + " → " + fmt(p.y)}
+                        </title>
+                      </circle>
+                    ) : (
+                      <path
+                        transform={
+                          "translate(" + X(p.x) + " " + Y(value(p.y)) + ")"
+                        }
+                        d="M0 -5 L5 0 0 5 -5 0 Z"
+                        fill="#11192a"
+                        stroke="#bbc6da"
+                        strokeWidth={1.5}
+                      >
+                        <title>
+                          {"x " + p.x + " z " + p.z + " → " + fmt(p.y)}
+                        </title>
+                      </path>
+                    )}
                   </g>
                 ))}
             </g>
@@ -222,13 +232,56 @@ export function Plot({ l, a, b }: { l: Lab; a: Fit | null; b: Fit | null }) {
               ? "● A · □ B · dashed guides at ±2σ · observed minus predicted, divided by instrument σ"
               : "Curves at z = " +
                 z +
-                " · white dots match this z · ±1σ · curves clipped to data range"}
+                " · dots match this z · diamonds show other z · ±1σ · curves clipped to data range"}
             {log &&
               usable.length !== rows.length &&
               " · " +
                 (rows.length - usable.length) +
                 " nonpositive lower bounds omitted"}
           </div>
+          <details className="plotReadings">
+            <summary>Graph values in text · {usable.length} readings</summary>
+            <p>
+              {residual
+                ? "Residuals in units of instrument noise. Fitted errors are correlated."
+                : log
+                  ? "Base 10 log of the response and bounds at ±1σ."
+                  : w.y +
+                    " in " +
+                    w.unit +
+                    " ±1σ. Model values use each reading’s own z."}
+            </p>
+            <ol>
+              {usable.map((p, j) => (
+                <li key={j}>
+                  #{d.indexOf(p) + 1} · x {p.x}, z {p.z} ·{" "}
+                  {residual
+                    ? ""
+                    : log
+                      ? fmt(value(p.y)) +
+                        " [" +
+                        fmt(value(p.y - p.sigma)) +
+                        ", " +
+                        fmt(value(p.y + p.sigma)) +
+                        "]"
+                      : fmt(p.y) + " ± " + fmt(p.sigma)}
+                  {!log &&
+                    [a, b].map(
+                      (f, k) =>
+                        f && (
+                          <span key={k}>
+                            {" "}
+                            {k ? "B" : "A"}{" "}
+                            {residual
+                              ? fmt(error(p, f)) + "σ"
+                              : fmt(f.predict(p))}
+                          </span>
+                        ),
+                    )}
+                </li>
+              ))}
+            </ol>
+          </details>
         </>
       )}
     </>
