@@ -19,9 +19,21 @@ export function Mission({ l }: { l: Lab }) {
       <div>
         {evidence ? <CheckCircle2 /> : <Flag />}
         <strong>{title}</strong>
-        <span>{evidence ? "Complete" : "Research task"}</span>
+        <span>{evidence ? "Task complete" : "Optional task"}</span>
       </div>
       <p>{evidence || task}</p>
+      {!l.data.length && (
+        <p className="taskStatus">
+          To finish the lab, test two models and predict three new cases.
+        </p>
+      )}
+      {evidence && !l.locked && !l.final && !l.trial && (
+        <p className="taskStatus">
+          {new Set(l.data.map((row) => row.x)).size < 3
+            ? "Collect readings at three different x values before the model test."
+            : "Next, test two models and predict three new cases."}
+        </p>
+      )}
       {evidence && (
         <details>
           <summary>Review task</summary>
@@ -73,9 +85,11 @@ export function DesignCheck({ l }: { l: Lab }) {
         </div>
       ))}
       <p>
-        {l.spent < l.budget
+        {l.spent < l.budget - (l.trial ? 0 : 1)
           ? hint
-          : "No credits left. Note the limits of this design in your revision."}
+          : !l.trial
+            ? "Save your last credit for the model test."
+            : "No credits left. Note the limits of this design in your revision."}
       </p>
       <details>
         <summary>How to read these spans</summary>
@@ -186,7 +200,7 @@ export function Rubric({ l }: { l: Lab }) {
         repeating a setting and saving credits. Fit (15) checks the revised
         model’s scaled residuals.{" "}
         {(l.edition ?? 1) >= 3 &&
-          "The available fit points rise with the range tested at fixed settings of the other control. A diffuse initial forecast costs hypothesis points even when it survives the test."}
+          "To earn more fit points, test a wider range of each input while holding the other fixed. A very uncertain first forecast can lose hypothesis points even when it survives the test."}
       </p>
       <p>
         Hypothesis (15) uses the initial fit and a fresh reading. Falsification

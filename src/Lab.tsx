@@ -10,6 +10,7 @@ import {
   Frozen,
   Debrief,
 } from "./Research.tsx";
+import { FirstSteps, VerdictHelp } from "./Guidance.tsx";
 import { domain, investigate } from "./inquiry.ts";
 import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import {
@@ -540,8 +541,10 @@ function Report({
               </table>
             </div>
             <p>
-              Error is prediction minus truth. Case 3 tests extrapolation. This
-              report is sealed. Change the seed for a fresh challenge.
+              Error is your prediction minus the true value. Case 3 goes beyond
+              the measured range. This report is sealed. Use Download report to
+              save a copy and share it as instructed. Nothing is sent
+              automatically.
             </p>
             {l.i < 9 && (
               <button className="primary" onClick={advance}>
@@ -695,21 +698,28 @@ export function Laboratory({
     b = fit(l.B, l.data, l.cb),
     A = a?.predict(l) ?? NaN,
     B = b?.predict(l) ?? NaN;
-  const v = t && verdict(l);
+  const reused = l.data.some((p) => p.x === l.x && p.z === l.z);
   const errors =
     n < 3
-      ? "Measure at three distinct x values first."
-      : !a || !b || !valid(A) || !valid(B) || !valid(a.se(l)) || !valid(b.se(l))
-        ? "Choose two valid fits."
-        : Math.abs(A - B) < 1e-9
-          ? "Make the predictions differ at the test setting."
-          : l.data.some((p) => p.x === l.x && p.z === l.z)
-            ? "Select an unmeasured pair of settings."
-            : left < cost
-              ? "Switch to a standard reading."
-              : l.claim.trim().length < 10 || l.plan.trim().length < 10
-                ? "Write a hypothesis and test plan (at least 10 characters each)."
-                : "";
+      ? "Return to Experiment. Measure " +
+        (3 - n) +
+        " more distinct x " +
+        (n === 2 ? "value." : "values.")
+      : !a || !b
+        ? "Both models need a fit. Check the messages under A and B or collect more data."
+        : reused
+          ? "You already measured this pair. Change x or z in Controls above. Leave the new pair unmeasured."
+          : !valid(A) || !valid(B) || !valid(a.se(l)) || !valid(b.se(l))
+            ? "A forecast is undefined at this pair. Adjust the controls or change the model."
+            : Math.abs(A - B) < 1e-9
+              ? "The forecasts agree here. Move the controls or choose different models so their predictions differ."
+              : left < cost
+                ? "Turn off Precision to use your last credit for a standard test."
+                : l.claim.trim().length < 10
+                  ? "Write a hypothesis of at least 10 characters. Explain which pattern supports your choice."
+                  : l.plan.trim().length < 10
+                    ? "Write a test plan of at least 10 characters. Say what result would challenge your choice."
+                    : "";
   const ready =
     t &&
     l.conclusion &&
@@ -748,10 +758,25 @@ export function Laboratory({
         ),
       });
   }
-  const allValid =
-    l.forecasts.every((s) => s.trim() && valid(+s) && !domain(l.i, +s)) &&
-    (l.intervalReason?.trim().length ?? 0) >= 10 &&
-    l.widths.every((s) => valid(+s) && +s > 0);
+  const missing = pts.findIndex(
+    (_, j) =>
+      !l.forecasts[j].trim() ||
+      fieldError(l, "forecasts", j) ||
+      !l.widths[j].trim() ||
+      fieldError(l, "widths", j),
+  );
+  const predictionHelp =
+    missing >= 0
+      ? "Case " +
+        (missing + 1) +
+        " needs " +
+        (!l.forecasts[missing].trim() || fieldError(l, "forecasts", missing)
+          ? "a valid prediction."
+          : "a positive half-width.")
+      : (l.intervalReason?.trim().length ?? 0) < 10
+        ? "Explain your intervals in at least 10 characters. Say which case you trust least and why."
+        : "";
+  const allValid = !predictionHelp;
   return (
     <>
       <div className="row toolbar">
@@ -811,9 +836,18 @@ export function Laboratory({
                   <SlidersHorizontal /> Controls
                 </h2>
                 <span className="small">
-                  {l.calAt === null ? "Gain error ≤ 6%" : "Gain corrected"}
+                  {l.calAt === null
+                    ? "Scale error up to 6%"
+                    : "Scale corrected"}
                 </span>
               </div>
+              {tab === 0 && !t && <FirstSteps l={l} count={n} set={set} />}
+              {tab === 1 && !t && (
+                <p className="guideLine">
+                  Choose a pair you have never measured. Moving the controls is
+                  free. Compare the forecasts below before spending a credit.
+                </p>
+              )}
               {tab === 0 && (
                 <Suspense fallback={<p>Loading instrument…</p>}>
                   <Stage seed={l.seed} i={l.i} x={l.x} z={l.z} last={last} />
@@ -860,11 +894,17 @@ export function Laboratory({
                           {last.z}
                         </span>
                         <b>
-                          {fmt(last.y)} ± {fmt(last.sigma)} {w.unit}
+                          {w.y} (y) · {fmt(last.y)} ± {fmt(last.sigma)} {w.unit}
                         </b>
                       </div>
                     )}
                   </div>
+                  {last && l.data.length === 1 && (
+                    <p className="small">
+                      The number after ± is one standard deviation (σ) of random
+                      noise. Look in Evidence for your graph and readings.
+                    </p>
+                  )}
                   <Repeat l={l} />
                   <DesignCheck l={l} />
                   <details className="small">
@@ -874,8 +914,8 @@ export function Laboratory({
                       nearest available step. Each reading costs one credit, or
                       two for precision. Error bars show one nominal standard
                       deviation (σ) of random noise. Calibration costs one
-                      credit and corrects a shared gain error on past and future
-                      readings. It cannot change a frozen test.
+                      credit and corrects the same scale error on past and
+                      future readings. It cannot change a frozen test.
                     </p>
                     <p>
                       Rotate the scene with a drag or the arrow keys. Use the
@@ -886,20 +926,19 @@ export function Laboratory({
                   {!can && (
                     <p>
                       {t
-                        ? "Insufficient credits. Continue to prediction or turn precision off."
+                        ? "No budget for this reading. Check the cost or return to Model test to finish your revision."
                         : "Reserve credits for three distinct x values and the model test. Try a new x or turn precision off."}
                     </p>
                   )}
-                  <p>
-                    {n < 3
-                      ? "Take readings at " +
-                        (3 - n) +
-                        " more distinct x settings. Keep z fixed to isolate one effect."
-                      : t
-                        ? "Add evidence or revisit your verdict."
-                        : "Ready to compare two models. A fresh setting will test them."}
-                  </p>
-                  {l.level === 0 && <p className="tip">{w.hint}</p>}
+                  {t && (
+                    <p>
+                      The original test is saved. Go back to Model test to
+                      review the result and revise your model.
+                    </p>
+                  )}
+                  {l.level === 0 && !t && n >= 3 && (
+                    <p className="tip">{w.hint}</p>
+                  )}
                   <button className="secondary" onClick={() => next(1)}>
                     Model test <ArrowRight />
                   </button>
@@ -912,23 +951,87 @@ export function Laboratory({
               <h2 id="models-heading" tabIndex={-1}>
                 Competing models
               </h2>
-              <button
-                className="jump"
-                onClick={() => document.getElementById("num-x")?.focus()}
-              >
-                Adjust test controls ↑
-              </button>
-              <DesignCheck l={l} />
-              <p>
-                {t
-                  ? "These revised fits include the test reading."
-                  : "Fits use all readings."}{" "}
-                Single-input models ignore z. Select Fit terms to estimate
-                coefficients for your own variables, or Custom to test a fixed
-                formula.
-              </p>
-              {t && <Frozen l={l} />}
+              {!t ? (
+                <>
+                  <p>
+                    Pick two explanations for the pattern in Evidence. Each
+                    model estimates {w.y.toLowerCase()} (y) from your readings.
+                    Your controls are set to{" "}
+                    <strong>
+                      x = {l.x} {w.x[1]}, z = {l.z} {w.z[1]}
+                    </strong>
+                    .{" "}
+                    {n >= 3 &&
+                      (reused
+                        ? "You already measured this pair. Change one control before testing."
+                        : "Compare the two forecasts at this pair before testing.")}
+                  </p>
+                  {n < 3 ? (
+                    <button className="secondary" onClick={() => choose(0)}>
+                      Return to Experiment
+                    </button>
+                  ) : (
+                    <button
+                      className="guideLink"
+                      onClick={() => document.getElementById("num-x")?.focus()}
+                    >
+                      Adjust test controls ↑
+                    </button>
+                  )}
+                </>
+              ) : (
+                <p>
+                  The original test is saved. The fits below now include the new
+                  reading.
+                </p>
+              )}
+              {t && (
+                <>
+                  <Frozen l={l} />
+                  <VerdictHelp />
+                  <label>
+                    Evidence favors
+                    <select
+                      value={l.conclusion}
+                      onChange={(e) => set({ conclusion: e.target.value })}
+                    >
+                      <option value="">Select a verdict</option>
+                      {["Favor A", "Favor B", "Both plausible", "Neither"].map(
+                        (s) => (
+                          <option key={s}>{s}</option>
+                        ),
+                      )}
+                    </select>
+                  </label>
+                  <p>
+                    Now choose a model for prediction. Keep a fit you trust or
+                    edit A or B below, then select the revised model. Your
+                    verdict still refers to the original forecasts.
+                  </p>
+                </>
+              )}
               {l.conclusion === "Neither" && <Recovery l={l} />}
+              {!t && (
+                <details className="lesson">
+                  <summary>How do I pick two models?</summary>
+                  <p>
+                    Start with the graph. Linear fits a straight line. Quadratic
+                    allows a bend. Both ignore z. If changing z matters, vary it
+                    at a fixed x and try a model that uses both inputs.
+                  </p>
+                  <p>
+                    Look for small errors on settings left out of the fit
+                    (held-out MAE). A close fit to just three points can be
+                    misleading. Choose a new setting where the models disagree
+                    by more than the typical noise.
+                  </p>
+                  <p>
+                    Select Fit terms to estimate coefficients for your own
+                    expression or Custom to enter a formula with fixed
+                    coefficients.
+                  </p>
+                </details>
+              )}
               <div className="pair">
                 <FitControl l={l} set={set} k="A" />
                 <FitControl l={l} set={set} k="B" />
@@ -981,6 +1084,22 @@ export function Laboratory({
                       <option>B</option>
                     </select>
                   </label>
+                  <details className="lesson">
+                    <summary>What should I write?</summary>
+                    <p>
+                      Hypothesis · “I favor model ___ because when I changed ___
+                      and held ___ fixed, reading #___ showed ___.”
+                    </p>
+                    <p>
+                      Test plan · “At my new settings A predicts ___ and B
+                      predicts ___. A result near ___ would challenge my choice
+                      because ___.”
+                    </p>
+                    <p>
+                      Use your own readings and reasoning. Write at least 10
+                      characters in each box.
+                    </p>
+                  </details>
                   <label>
                     Hypothesis
                     <textarea
@@ -997,11 +1116,12 @@ export function Laboratory({
                       onChange={(e) => set({ plan: e.target.value })}
                     />
                   </label>
-                  <p role="status">
+                  <p role="status" id="test-guidance" className="guideLine">
                     {errors ||
-                      "The two predictions above will be frozen before measurement."}
+                      "Ready. Press Test models to save both forecasts and take one new reading. You can run this test once and revise the fits afterward."}
                   </p>
                   <button
+                    aria-describedby="test-guidance"
                     disabled={!!errors}
                     className="primary wide"
                     onClick={record}
@@ -1010,74 +1130,62 @@ export function Laboratory({
                   </button>
                 </>
               ) : (
-                v && (
-                  <>
-                    <p>
-                      Compare each frozen miss with 2σ. Inside the band means
-                      this test cannot rule that model out. A larger miss
-                      challenges it. Consider both models independently.
-                    </p>
-                    <label>
-                      Evidence favors
-                      <select
-                        value={l.conclusion}
-                        onChange={(e) => set({ conclusion: e.target.value })}
-                      >
-                        <option value="">Select a verdict</option>
-                        {[
-                          "Favor A",
-                          "Favor B",
-                          "Both plausible",
-                          "Neither",
-                        ].map((s) => (
-                          <option key={s}>{s}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      Revised model
-                      <select
-                        value={l.revised ?? ""}
-                        onChange={(e) =>
-                          set({ revised: e.target.value as "A" | "B" })
-                        }
-                      >
-                        <option value="" disabled>
-                          Choose your revised fit
-                        </option>
-                        <option>A</option>
-                        <option>B</option>
-                      </select>
-                    </label>
-                    <label>
-                      Revised theory
-                      <textarea
-                        value={l.revision}
-                        placeholder="What changed? Cite a residual and an alternative explanation."
-                        onChange={(e) => set({ revision: e.target.value })}
-                      />
-                    </label>
-                    <p>
-                      The revised fit is graded independently of your verdict.
-                      Explain your revision in at least 10 characters. You can
-                      still take more measurements before revealing the blind
-                      cases.
-                    </p>
-                    {l.revised && !(l.revised === "A" ? a : b) && (
-                      <p className="warning">
-                        Your revised fit is unavailable. Change it above or take
-                        additional readings.
-                      </p>
-                    )}
-                    <button
-                      disabled={!ready}
-                      className="primary"
-                      onClick={() => next(2)}
+                <>
+                  <label>
+                    Revised model
+                    <select
+                      value={l.revised ?? ""}
+                      onChange={(e) =>
+                        set({ revised: e.target.value as "A" | "B" })
+                      }
                     >
-                      Blind prediction <ArrowRight />
-                    </button>
-                  </>
-                )
+                      <option value="" disabled>
+                        Choose your revised fit
+                      </option>
+                      <option>A</option>
+                      <option>B</option>
+                    </select>
+                  </label>
+                  <label>
+                    Revised theory
+                    <textarea
+                      value={l.revision}
+                      placeholder="What changed? Cite a residual and an alternative explanation."
+                      onChange={(e) => set({ revision: e.target.value })}
+                    />
+                  </label>
+                  <p>
+                    Cite a miss or residual and explain what you kept or
+                    changed. If both models failed, describe an alternative. You
+                    can return to Experiment for more readings before revealing
+                    the cases.
+                  </p>
+                  {l.revised && !(l.revised === "A" ? a : b) && (
+                    <p className="warning">
+                      Your revised fit is unavailable. Change it above or take
+                      additional readings.
+                    </p>
+                  )}
+                  {!ready && (
+                    <p role="status" id="revision-guide" className="guideLine">
+                      {!l.conclusion
+                        ? "Choose a verdict under Evidence favors."
+                        : !l.revised
+                          ? "Select A or B under Revised model."
+                          : l.revision.trim().length < 10
+                            ? "Write at least 10 characters under Revised theory."
+                            : "Choose a revised model that fits your data."}
+                    </p>
+                  )}
+                  <button
+                    aria-describedby={ready ? undefined : "revision-guide"}
+                    disabled={!ready}
+                    className="primary"
+                    onClick={() => next(2)}
+                  >
+                    Blind prediction <ArrowRight />
+                  </button>
+                </>
               )}
             </div>
           )}
@@ -1092,10 +1200,11 @@ export function Laboratory({
               {ready && !l.locked ? (
                 <>
                   <p>
-                    Revealing the three cases freezes your readings, revised
-                    model {revisedModel(l)} and verdict. You have {left} credits
-                    left. You can still write notes and edit your predictions
-                    afterward.
+                    You have {left} credits left. Revealing the three cases ends
+                    the experiment and locks your data, verdict and revised
+                    model {revisedModel(l)}. Any unused credits stay unspent.
+                    You can still edit predictions, intervals and notes until
+                    you seal the report.
                   </p>
                   <Mission l={l} />
                   <DesignCheck l={l} />
@@ -1112,30 +1221,42 @@ export function Laboratory({
               ) : !ready ? (
                 <>
                   <p>
-                    Complete the model test, choose a verdict and revised fit,
-                    then explain your revision first.
+                    {n < 3
+                      ? "Start in Experiment. Take readings at three different x values, then test two models."
+                      : !t
+                        ? "Use Model test to compare two models at an unmeasured pair first."
+                        : "Return to Model test. Choose a verdict and a revised model, then explain your revision."}
                   </p>
-                  <button className="secondary" onClick={() => next(1)}>
-                    Model test
+                  <button
+                    className="secondary"
+                    onClick={() => next(n < 3 ? 0 : 1)}
+                  >
+                    {n < 3 ? "Return to Experiment" : "Model test"}
                   </button>
                 </>
               ) : (
                 <>
                   <p>
-                    Predict true {w.y.toLowerCase()} {w.unit} and enter a
-                    positive half-width for each 80% interval. The last case
-                    goes beyond the instrument range. Model buttons replace your
-                    estimates. Model {revisedModel(l)} is your frozen revision.
-                    Explain any departures from its forecasts.
+                    Estimate the true {w.y.toLowerCase()} {w.unit} for each
+                    case. Enter your own predictions or use a model button to
+                    fill all three. You can edit them. Your revised model is{" "}
+                    {revisedModel(l)}.
+                  </p>
+                  <p className="guideLine">
+                    <strong>Example · 0.50 ± 0.08</strong>
+                    <br />
+                    Enter 0.50 for Prediction and 0.08 for Half-width. This
+                    gives an interval from 0.42 to 0.58. Aim to include the true
+                    value about 4 times in 5 over many similar cases.
                   </p>
                   <details>
                     <summary>How wide should an interval be?</summary>
                     <p>
-                      Choose bounds that would cover the true value about four
-                      times in five across similar problems. A normal estimate
-                      might start at ±1.28 times the standard error, then widen
-                      for bias, poor fit and extrapolation. The target is a true
-                      response, so do not add noise from a future measurement.
+                      If the fitted prediction has roughly normal errors, start
+                      with a half-width of 1.28 times its standard error (SE).
+                      Allow more room for bias, poor fit and extrapolation. The
+                      target is a true response, so do not add noise from a
+                      future measurement.
                     </p>
                   </details>
                   <details>
@@ -1148,7 +1269,8 @@ export function Laboratory({
                     <Frozen l={l} />
                   </details>
                   <p className="small">
-                    The held-out settings cannot be measured.
+                    Check case 3 carefully. Its x value lies outside the
+                    instrument range. Explain how that affects your confidence.
                   </p>
                   <div className="actions">
                     {(["A", "B"] as const).map((k) => (
@@ -1262,18 +1384,21 @@ export function Laboratory({
                     <Bot /> Challenge the AI
                   </label>
                   <p>
-                    The AI selects a regression by holding out whole settings
-                    from your evidence. Lowest blind errors win. Submission
-                    seals this seed’s report.
+                    The AI uses the same evidence. The higher predictive index
+                    wins. This optional comparison does not change your score.
                   </p>
                   {!allValid && (
-                    <p role="status">
-                      Enter three physical predictions, three positive widths
-                      and at least 10 characters explaining your intervals.
+                    <p
+                      role="status"
+                      id="prediction-guide"
+                      className="guideLine"
+                    >
+                      {predictionHelp}
                     </p>
                   )}
                   <button
                     className="primary wide"
+                    aria-describedby={allValid ? undefined : "prediction-guide"}
                     disabled={!allValid}
                     onClick={() => {
                       ask(true);
@@ -1285,9 +1410,10 @@ export function Laboratory({
                   {confirm && (
                     <Modal title="Submit this report?" close={() => ask(false)}>
                       <p>
-                        This permanently seals this seed’s predictions and field
-                        notes on this device. Check each interval before
-                        submitting.
+                        Check all three intervals. Sealing makes this report and
+                        its notes read-only. Download the report afterward to
+                        share it with your instructor. Nothing is sent
+                        automatically.
                       </p>
                       {pts.map((_, j) => (
                         <strong key={j}>

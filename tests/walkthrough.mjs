@@ -232,7 +232,7 @@ for (const [i, [a, b, h, x, z, z2, hold]] of cases.entries()) {
     await page.getByRole("dialog").getByText("Seal report").click();
   log.total = await loc(".score").innerText();
   log.task = await loc(".objective").innerText();
-  if (!log.task.includes("Complete")) throw Error("Mission incomplete");
+  if (!log.task.includes("Task complete")) throw Error("Mission incomplete");
   if (i === 3 || i === 8)
     await page.screenshot({
       path: "test-results/walkthrough/report-" + i + ".png",

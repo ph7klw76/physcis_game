@@ -158,7 +158,13 @@ test("budgets, frozen predictions, calibration and assessment", () => {
   assert.equal(sample(l), l);
   assert.equal(sample({ ...l, final: true }).spent, l.spent);
 });
-import { investigate, domain, pooled, difference } from "../src/inquiry.ts";
+import {
+  starters,
+  investigate,
+  domain,
+  pooled,
+  difference,
+} from "../src/inquiry.ts";
 import { release } from "../src/physics.ts";
 import { validation, quality, revisedModel } from "../src/analysis.ts";
 test("all ten missions require the corresponding controlled evidence", () => {
@@ -412,4 +418,31 @@ test("adaptation needs sustained success and responds to transfer difficulty", (
   assert.equal(adaptiveLevel(2, [high, high]), 2);
   assert.equal(adaptiveLevel(5, [low, high, high]), 0);
   assert.equal(adaptiveLevel(5, [high, { total: 85, skill: 55 }]), 1);
+});
+
+test("every optional example uses valid settings and supports the task and a fresh test", () => {
+  assert.equal(starters.length, worlds.length);
+  starters.forEach(({ pairs }, i) => {
+    const w = worlds[i];
+    const rows = pairs.map(([x, z]) => {
+      for (const [val, axis] of [
+        [x, w.x],
+        [z, w.z],
+      ] as const) {
+        assert.ok(val >= axis[2] && val <= axis[3]);
+        near((val - axis[2]) / axis[4], Math.round((val - axis[2]) / axis[4]));
+      }
+      return {
+        x,
+        z,
+        y: truth(i, "lesson", x, z),
+        sigma: 0.01,
+        precision: false,
+      };
+    });
+    assert.ok(new Set(rows.map((row) => row.x)).size >= 3, w.title);
+    assert.ok(investigate(i, rows).evidence, w.title);
+    assert.ok(rows.length + 2 <= init(i, "lesson", 2).budget);
+    assert.ok(fit("Linear", rows) && fit("Quadratic", rows));
+  });
 });

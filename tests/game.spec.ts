@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { starters } from "../src/inquiry.ts";
 import { worlds } from "../src/physics.ts";
 async function scan(page: Page) {
   const results = await new AxeBuilder({ page })
@@ -38,6 +39,11 @@ test("atlas navigation, keyboard, filters, resources and storage", async ({
   await page.getByLabel("Next universe").press("Enter");
   await expect(page.locator("h1")).toHaveText("Nonlinear Inertia");
   await page.getByLabel("Field guide").click();
+  const guideDownload = page.waitForEvent("download");
+  await page.getByRole("link", { name: /Download student guide/ }).click();
+  expect((await guideDownload).suggestedFilename()).toBe(
+    "unknown-universe-student-guide.pdf",
+  );
   await page.locator("dialog").getByText("Instructor resources").click();
   await expect(page.getByLabel("Assignment link")).toHaveValue(/mode=Standard/);
   await page.keyboard.press("Escape");
@@ -87,7 +93,7 @@ for (const [i, w] of worlds.entries())
     await page.getByText("Calibrate · 1 credit").click();
     for (const k of ["Home", "End", "ArrowLeft"]) {
       await x.press(k);
-      await page.getByText(/Run experiment/).click();
+      await page.getByRole("button", { name: /Run experiment/ }).click();
     }
     await expect(page.locator("tbody tr")).toHaveCount(3);
     if (i === 1) {
@@ -112,6 +118,9 @@ for (const [i, w] of worlds.entries())
     await page.getByLabel("Graph type").selectOption("response");
     await page.getByText("2. Model test").click();
     await expect(page.locator("#models-heading")).toBeFocused();
+    await expect(page.locator("#test-guidance")).toContainText(
+      "already measured",
+    );
     await x.press("ArrowLeft");
     await page
       .getByPlaceholder("What mechanism", { exact: false })
@@ -122,6 +131,13 @@ for (const [i, w] of worlds.entries())
     await fits(page);
     await page.getByText(/Test models ·/).click();
     await expect(page.locator("#frozen-heading")).toBeFocused();
+    await expect(page.locator("#revision-guide")).toContainText("verdict");
+    if (i === 0) {
+      await page.getByText("How do I choose a verdict?").click();
+      await expect(page.locator(".decisionHelp")).toContainText(
+        "Both plausible",
+      );
+    }
     await expect(page.getByText(/Frozen test/)).toBeVisible();
     await page.getByLabel("Evidence favors").selectOption("Both plausible");
     await page.getByLabel("Revised model").selectOption("B");
@@ -131,8 +147,11 @@ for (const [i, w] of worlds.entries())
     if (i === 0) await scan(page);
     await page.getByRole("button", { name: "Blind prediction" }).click();
     await expect(page.locator("#predict-heading")).toBeFocused();
+    await expect(page.getByText(/ends the experiment and locks/)).toBeVisible();
     await page.getByText("Freeze models and reveal cases").click();
     await expect(page.locator("#reveal-heading")).toBeFocused();
+    await expect(page.getByText(/0.42 to 0.58/)).toBeVisible();
+    await expect(page.locator("#prediction-guide")).toContainText("Case 1");
     await expect(page.getByLabel(/Prediction · case/)).toHaveCount(3);
     if (i === 7) {
       const input = page.getByLabel(/Prediction · case 1/);
@@ -186,7 +205,7 @@ for (const [i, w] of worlds.entries())
     await fits(page);
     if (i === 0 || i === 1) await scan(page);
     const rd = page.waitForEvent("download");
-    await page.getByText("Download report").click();
+    await page.getByRole("button", { name: "Download report" }).click();
     expect((await rd).suggestedFilename()).toContain(".txt");
     await page.getByRole("button", { name: "Progress", exact: true }).click();
     await expect(page.getByText(/1 \/ 10 universes completed/)).toBeVisible();
@@ -201,7 +220,7 @@ test("student can dial values, restore a setting, finish a mission and fit their
   await page.setViewportSize({ width: 390, height: 865 });
   await page.goto("./?lab=1&mode=Standard&seed=lab-review");
   const numeric = page.locator("#num-x");
-  const run = page.getByText(/Run experiment/);
+  const run = page.getByRole("button", { name: /Run experiment/ });
   for (const x of ["1", "2", "4", "4"]) {
     await numeric.fill(x);
     await numeric.press("Enter");
@@ -245,4 +264,53 @@ test("student can dial values, restore a setting, finish a mission and fit their
   );
   await fits(page);
   await scan(page);
+});
+
+test("the student guide and free example controls match all ten assignments", async ({
+  page,
+}) => {
+  for (const [i, w] of worlds.entries()) {
+    await page.setViewportSize({ width: i % 2 ? 1280 : 320, height: 840 });
+    await page.goto("./?lab=" + (i + 1) + "&seed=EXAMPLES&mode=Standard");
+    const dialog = page.getByRole("dialog");
+    await page.getByRole("button", { name: "Mission brief" }).click();
+    await expect(dialog).toContainText("Optional research task");
+    await expect(dialog).toContainText(w.title);
+    await expect(dialog.locator(".variables")).toContainText(w.y);
+    await dialog.getByRole("button", { name: "Field guide" }).click();
+    await expect(dialog.getByRole("heading", { name: w.title })).toBeVisible();
+    await expect(dialog.locator(".step")).toHaveCount(3);
+    await dialog.getByText("What should I hand in?").click();
+    await expect(dialog).toContainText("does not send it to your instructor");
+    expect(
+      await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    ).toBeTruthy();
+    if (i === 0) await scan(page);
+    await dialog.getByRole("button", { name: "Start investigating" }).click();
+    await page.getByText("Try example settings").click();
+    const examples = page.locator(".examplePairs button");
+    const credits = await page.locator(".credits strong").innerText();
+    await expect(examples).toHaveCount(starters[i].pairs.length);
+    for (const [j, [x, z]] of starters[i].pairs.entries()) {
+      await examples.nth(j).click();
+      await expect(page.locator("#num-x")).toHaveValue(String(x));
+      await expect(page.locator("#num-z")).toHaveValue(String(z));
+      await expect(page.locator(".credits strong")).toHaveText(credits);
+      await expect(page.locator(".data tbody tr")).toHaveCount(0);
+    }
+    await fits(page);
+    if (i === 0) {
+      for (let j = 0; j < 3; j++) {
+        await examples.nth(j).click();
+        await page.getByRole("button", { name: /Run experiment/ }).click();
+        await expect(examples.nth(j)).toHaveAccessibleName(/Measured/);
+      }
+      await expect(page.locator(".objective")).toContainText("Task complete");
+      await expect(page.locator(".firstSteps")).toContainText(
+        "Ready for a model test",
+      );
+      await page.getByRole("button", { name: "3. Predict" }).click();
+      await expect(page.getByText(/Use Model test to compare/)).toBeVisible();
+    }
+  }
 });

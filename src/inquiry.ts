@@ -1,45 +1,141 @@
 import { constants, fmt, type Reading } from "./physics.ts";
 
+// Optional ways to start. Loading a pair never records a reading.
+export const starters: { pairs: [number, number][]; question: string }[] = [
+  {
+    pairs: [
+      [1, 2],
+      [2, 2],
+      [4, 2],
+    ],
+    question:
+      "When you double the separation, how many times larger or smaller is the acceleration? Compare both doublings.",
+  },
+  {
+    pairs: [
+      [0, 3],
+      [2, 3],
+      [6, 3],
+    ],
+    question:
+      "For each launch, divide the applied force by the measured acceleration. Does the result stay constant within the errors?",
+  },
+  {
+    pairs: [
+      [1, 1],
+      [2, 1],
+      [4, 1],
+      [2, 2],
+    ],
+    question:
+      "Compare the two runs at 2 m/s. How much does drag change when you double the density?",
+  },
+  {
+    pairs: [
+      [1, 1],
+      [2, 1],
+      [4, 1],
+    ],
+    question:
+      "Find two readings with opposite signs. Test a separation between them to narrow down the zero.",
+  },
+  {
+    pairs: [
+      [0.25, 1],
+      [1, 1],
+      [3, 1],
+    ],
+    question: "How large is the change in period compared with the error bars?",
+  },
+  {
+    pairs: [
+      [-3, 1],
+      [0, 1],
+      [3, 1],
+    ],
+    question:
+      "Average the two forces at opposite velocities. What remains when the part that changes sign cancels?",
+  },
+  {
+    pairs: [
+      [0.5, 3],
+      [1, 3],
+      [3, 3],
+    ],
+    question:
+      "Divide each angular frequency by its wavenumber to find the speed of a wave crest. Do the speeds agree?",
+  },
+  {
+    pairs: [
+      [0.1, 1.5],
+      [0.4, 1.5],
+      [0.7, 1.5],
+    ],
+    question:
+      "Transmission is the fraction that crosses. For equal increases in width, compare the fractions that remain. Only take logs of positive readings.",
+  },
+  {
+    pairs: [
+      [0.5, 0.05],
+      [1.5, 0.05],
+      [2.5, 0.05],
+    ],
+    question:
+      "Compare the drop in mean spin over each equal energy step. Where would a closer measurement be most informative?",
+  },
+  {
+    pairs: [
+      [1, -2],
+      [1, 2],
+      [4, -2],
+      [4, 2],
+      [2, 2],
+    ],
+    question:
+      "Compare the positive and negative launches at each radius. Use the fifth reading to see how the response changes between the two radii.",
+  },
+];
+
 export const missions = [
   [
     "Distance scaling",
-    "Double the separation at fixed mass. Then consider checking the ratio at another scale.",
+    "Keep source mass fixed. Measure acceleration at one separation and again at twice that separation.",
   ],
   [
     "Effective inertia",
-    "Use the same force at rest and at 4 m/s or faster. Compare force per unit acceleration.",
+    "Keep force fixed. Compare a launch from rest with one at 4 m/s or faster.",
   ],
   [
     "Density control",
-    "At one speed, double the density. Does doubling density double the drag?",
+    "Keep speed fixed and double the density. Does the drag double too?",
   ],
   [
     "Find a balance point",
-    "At fixed gain, measure positive and negative forces. Narrow the interval around the crossing.",
+    "Keep repulsor gain fixed. Find an outward force at a smaller separation and an inward force at a larger one.",
   ],
   [
     "Time a large swing",
-    "At one mass, compare a release at or below 0.5 m with one at or above 2 m.",
+    "Keep mass fixed. Compare periods at amplitudes of 0.5 m or less and 2 m or more.",
   ],
   [
     "Reverse the beam",
-    "Use opposite nonzero velocities of equal magnitude at the same nonzero charge. Separate even and odd effects.",
+    "Pick a nonzero charge. Launch at the same speed in opposite directions by switching the sign of velocity.",
   ],
   [
     "Track a crest",
-    "At one tension compare phase speeds for wavenumbers at least a factor of three apart.",
+    "Keep tension fixed. Compare two wavenumbers where the larger is at least three times the smaller.",
   ],
   [
     "Attenuation rate",
-    "Keep energy fixed. Compare positive transmissions at widths at least 0.5 ℓ apart.",
+    "Keep beam energy fixed. Find two positive transmission readings at widths at least 0.5 ℓ apart.",
   ],
   [
     "Thermal crossover",
-    "At a fixed weak bias (≤ 0.1 ε), compare three temperatures. Which measured interval has the steepest drop?",
+    "Set field bias to 0.1 ε or less and keep it fixed. Compare mean spin at three different thermal energies.",
   ],
   [
     "Isolate two effects",
-    "At two radii, pair equal and opposite nonzero velocities. Keep the same speed magnitude for all four trials.",
+    "Pick a nonzero speed. At each of two radii, measure once with positive velocity and once with negative velocity at that speed.",
   ],
 ];
 // A setting contributes once. Preserve original reading numbers for audit.

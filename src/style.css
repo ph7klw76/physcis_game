@@ -1809,3 +1809,152 @@ summary {
 .coverageReview p {
   margin-bottom: 0;
 }
+
+/* Student guidance stays next to the controls and decisions it explains. */
+.variables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 13px;
+  border: 1px solid #32475e;
+  border-radius: 10px;
+  background: #0b1422;
+}
+.variables div {
+  flex: 1 1 110px;
+  min-width: 0;
+}
+.variables dt,
+.firstSteps strong {
+  color: var(--cyan);
+  font-weight: 650;
+}
+.variables dt {
+  font-size: 13px;
+}
+.variables dd {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.lesson {
+  font-size: 14px;
+  line-height: 1.55;
+  min-width: 0;
+}
+.lesson p,
+.lesson li {
+  margin: 6px 0;
+}
+.lesson ul {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+.lesson summary {
+  min-height: 34px;
+}
+.lesson[open] {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+.firstSteps {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.firstSteps p[role="status"] {
+  color: #d8e4f6;
+}
+.examplePairs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0;
+}
+.examplePairs button {
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid #435879;
+  border-radius: 7px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.examplePairs button[aria-pressed="true"] {
+  background: #173044;
+  color: var(--cyan);
+  border-color: var(--cyan);
+}
+.examplePairs button:hover {
+  border-color: var(--cyan);
+}
+.guideLine {
+  padding: 10px 13px;
+  background: #132438;
+  border-left: 3px solid var(--cyan);
+  color: #deeafa;
+  border-radius: 0 8px 8px 0;
+}
+.guideLink {
+  color: var(--cyan);
+  align-self: flex-start;
+  min-height: 32px;
+  font-size: 14px;
+}
+.taskStatus {
+  color: #a2ecd8;
+}
+.dialog-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dialog-body .step > div,
+.dialog-body .row > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dialog-body h3 + p,
+.dialog-body strong + p {
+  margin-top: 6px;
+}
+@media (max-width: 500px) {
+  .dialog-body .step {
+    gap: 10px;
+  }
+  .variables {
+    gap: 10px;
+  }
+  .variables div {
+    flex: 1 1 94px;
+  }
+  .guideLine,
+  .firstSteps {
+    overflow-wrap: anywhere;
+  }
+  .objective > div {
+    flex-wrap: wrap;
+  }
+  .objective > div strong {
+    flex: 1 1 115px;
+    overflow-wrap: anywhere;
+  }
+}
+@media (forced-colors: active) {
+  .variables,
+  .guideLine {
+    background: Canvas !important;
+  }
+  .examplePairs button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+a.guideLink {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  font-weight: 600;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}

@@ -17,7 +17,6 @@ import {
   FlaskConical,
   Target,
   Award,
-  GraduationCap,
   Compass,
   ScrollText,
   Play,
@@ -108,51 +107,6 @@ export function Modal({
         {children}
       </div>
     </dialog>
-  );
-}
-export function Guide({ instructor }: { instructor: () => void }) {
-  return (
-    <>
-      <p>
-        Find a law that survives a new experiment. Each mission highlights a
-        specific comparison. Change one variable at a time and repeat a reading.
-        Every universe is a simulation with its own rules. The art is
-        illustrative.
-      </p>
-      {[
-        [
-          "Measure a baseline",
-          "In Altered Gravity try separations of 1, 2 and 4 m at the same mass. Run each setting once. A repeated reading checks noise. A calibration corrects the same unknown gain on all readings.",
-        ],
-        [
-          "Build two explanations",
-          "Open Model test. Select two plausible fits or type your own formula. State what could prove your preferred model wrong. Move the sliders to a fresh setting where the forecasts separate.",
-        ],
-        [
-          "Test before revising",
-          "Commit both predictions with Test models. Compare each miss with twice its combined uncertainty (σ). Your original test stays frozen while you revise either fit. Both models can survive or both can fail. Explain your decision and refine the fit.",
-        ],
-        [
-          "Predict three blind cases",
-          "Enter your best forecasts and symmetric 80% interval half-widths. For 5 ± 0.4, enter 5 and 0.4. Allow for uncertainty in your fitted parameters and model. Predict the true response without adding fresh sensor noise. Revealing the cases closes the lab to new readings. Submit once for a report and an optional explanation of the law.",
-        ],
-        [
-          "Keep your research",
-          "The notebook saves on this device. Use a new seed in Settings for a new law. Export reports before clearing browser data.",
-        ],
-      ].map(([a, b], i) => (
-        <section className="step" key={a}>
-          <b>{i + 1}</b>
-          <div>
-            <strong>{a}</strong>
-            <p>{b}</p>
-          </div>
-        </section>
-      ))}
-      <button className="secondary" onClick={instructor}>
-        <GraduationCap /> Instructor resources
-      </button>
-    </>
   );
 }
 export function Instructor({ seed }: { seed: string }) {

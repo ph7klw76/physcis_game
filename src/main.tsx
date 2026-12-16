@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 import { ArrowRight, BookOpen, Dices, GraduationCap } from "lucide-react";
 import {
   Header,
-  Guide,
   Instructor,
   Atlas,
   Records,
@@ -12,6 +11,7 @@ import {
   num,
   type History,
 } from "./home.tsx";
+import { Guide, Brief } from "./Guidance.tsx";
 import { Laboratory } from "./Lab.tsx";
 import { init, assess, adaptiveLevel, type Lab } from "./analysis.ts";
 import { worlds } from "./physics.ts";
@@ -159,7 +159,11 @@ function App() {
       {modal && (
         <Modal key={modal} title={modal} close={() => show("")}>
           {modal === "Field guide" ? (
-            <Guide instructor={() => open("Instructor resources")} />
+            <Guide
+              l={l}
+              enter={() => enter(i)}
+              instructor={() => open("Instructor resources")}
+            />
           ) : modal === "Instructor resources" ? (
             <Instructor seed={seed} />
           ) : modal === "Mission brief" ? (
@@ -167,20 +171,16 @@ function App() {
               <div className="eyebrow">
                 UNIVERSE {num(i)} · {w.topic}
               </div>
-              <h3>{w.title}</h3>
-              <p>{w.question}</p>
-              <p>
-                Control {w.x[0].toLowerCase()} (x) and {w.z[0].toLowerCase()}{" "}
-                (z). Measure {w.y.toLowerCase()} {w.unit}. Use {l.budget}{" "}
-                credits to distinguish two models and predict three blind cases.
-              </p>
-              <details>
-                <summary>Research hint</summary>
-                <p>{w.hint}</p>
-              </details>
+              <Brief l={l} />
               <div className="actions">
                 <button className="primary" onClick={() => enter(i)}>
-                  {page === "Lab" ? "Continue" : "Enter lab"}
+                  {l.final
+                    ? "View report"
+                    : page === "Lab"
+                      ? "Continue"
+                      : l.data.length
+                        ? "Resume lab"
+                        : "Enter lab"}
                   <ArrowRight />
                 </button>
                 <button

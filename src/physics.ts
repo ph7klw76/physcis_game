@@ -71,7 +71,7 @@ export const worlds: World[] = [
     description:
       "Two bodies can attract or repel. Hunt for the separation where their interaction reverses.",
     question:
-      "Positive force means outward. Which separations restore equilibrium after a small displacement?",
+      "Positive force pushes outward and negative force pulls inward. Where does the force change sign? Would a small displacement make the bodies return?",
     hint: "Bracket the sign change and compare its position at different repulsor settings.",
     x: ["Separation", "m", 1, 5, 0.05, 2],
     z: ["Repulsor gain", "", 0.6, 1.6, 0.05, 1],
@@ -86,7 +86,7 @@ export const worlds: World[] = [
     description:
       "A spring keeps unusual time. Investigate how its period depends on the size of the swing.",
     question:
-      "Release the mass from rest. Can one clock calibration describe both small and large amplitudes?",
+      "Release the mass from rest. How do the starting amplitude and mass affect the time for one full swing?",
     hint: "Compare squared periods at two masses before tracing the amplitude dependence.",
     x: ["Amplitude", "m", 0.1, 4, 0.05, 1],
     z: ["Mass", "kg", 0.5, 3, 0.1, 1],
@@ -101,7 +101,7 @@ export const worlds: World[] = [
     description:
       "Charged probes veer off course. Separate the effects of motion and charge in a hidden field.",
     question:
-      "Launch along a signed horizontal axis. Infer the initial vertical force from velocity and charge.",
+      "Positive and negative velocities launch the probe in opposite directions. How do velocity and charge affect the initial vertical force?",
     hint: "Reverse just the velocity. Compare the average and difference of the two readings, then reverse charge.",
     x: ["Velocity", "m/s", -6, 6, 0.1, 2],
     z: ["Charge", "C", -3, 3, 0.1, 1],
@@ -116,7 +116,7 @@ export const worlds: World[] = [
     description:
       "Waves of different wavelengths travel out of step. Map the spectrum of a strange elastic medium.",
     question:
-      "Which angular frequencies propagate at each wavenumber and tension in this unit-density guide?",
+      "How does angular frequency change with wavenumber and tension? The guide has unit mass per length.",
     hint: "Estimate phase speed at both ends of the spectrum. Test whether tension has the same effect at each end.",
     x: ["Wavenumber", "rad/m", 0.3, 5, 0.05, 1.5],
     z: ["Tension", "N", 1, 6, 0.1, 3],
@@ -131,7 +131,7 @@ export const worlds: World[] = [
     description:
       "Particles cross a forbidden region. Probe an unknown barrier using beams of different energies.",
     question:
-      "Recover transmission through a variable-width barrier of fixed, hidden height. Use reduced quantum units.",
+      "What fraction of particles crosses the barrier as its width and the beam energy change? The height stays fixed. Here ℓ and ε are units of length and energy.",
     hint: "Look for curvature in log transmission at small widths. Change energy to test the thick-barrier approximation.",
     x: ["Barrier width", "ℓ", 0.1, 2, 0.05, 0.6],
     z: ["Beam energy", "ε", 0.5, 2.5, 0.05, 1.5],
@@ -146,7 +146,7 @@ export const worlds: World[] = [
     description:
       "Many interacting spins act as one. Find where thermal agitation overwhelms collective order.",
     question:
-      "How does equilibrium magnetization of an infinite, fully connected ferromagnet respond to temperature and positive bias?",
+      "Every spin interacts with every other spin in an infinite system. How do thermal energy and field bias affect their average alignment?",
     hint: "Sweep temperature in a weak field, then increase the field where the slope is steepest.",
     x: ["Thermal energy", "ε", 0.5, 4, 0.05, 1.8],
     z: ["Field bias", "ε", 0.01, 0.4, 0.01, 0.05],
@@ -161,7 +161,7 @@ export const worlds: World[] = [
     description:
       "Several effects act at once. Build a single model that can predict the motion of a charged satellite.",
     question:
-      "Predict initial inward acceleration at a point on the radial axis, with signed tangential launch velocity. Can a single interaction explain every result?",
+      "Launch a satellite sideways in either direction. How do radius and signed velocity affect its initial inward acceleration? Can one interaction explain both directions?",
     hint: "At each radius pair opposite velocities. Use averages to isolate the even part and differences to probe the odd part.",
     x: ["Radius", "m", 1, 7, 0.1, 2],
     z: ["Tangential velocity", "m/s", -5, 5, 0.1, 1],
