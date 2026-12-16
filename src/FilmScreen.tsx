@@ -7,6 +7,9 @@ import {
 } from "react";
 import { filmUrl } from "./filmUrls";
 
+// The optional file:// edition embeds VTT data so no cross-file request is needed.
+declare const __INLINE_TRACKS__: Record<string, string> | undefined;
+
 type Props = Omit<
   ComponentPropsWithoutRef<"video">,
   "src" | "poster" | "children"
@@ -56,7 +59,11 @@ export function FilmScreen({ film, player, ...props }: Props) {
           kind="captions"
           label="English"
           srcLang="en"
-          src={filmUrl(film, "vtt")}
+          src={
+            typeof __INLINE_TRACKS__ === "undefined"
+              ? filmUrl(film, "vtt")
+              : __INLINE_TRACKS__[film]
+          }
         />
       </video>
       <div className="captionStrip" aria-hidden="true">

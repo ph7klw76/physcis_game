@@ -18,6 +18,10 @@ import outcomes from "../film/outcome-checks.json";
 import "./campaign.css";
 import "./screening.css";
 
+const game =
+  location.protocol === "file:"
+    ? "https://ph7klw76.github.io/physcis_game/"
+    : "./";
 const number = (n: number) => String(n).padStart(2, "0");
 const time = (s: number) =>
   Math.floor(s / 60) + ":" + number(Math.floor(s % 60));
@@ -157,11 +161,11 @@ function ScreeningRoom() {
   return (
     <>
       <header className="screenBar">
-        <a href="./">
+        <a href={game}>
           <img alt="" width="33" height="33" src="./orbit.svg" /> The Unknown
           Universe
         </a>
-        <a href="./">
+        <a href={game}>
           <ArrowLeft /> Back to game
         </a>
       </header>
