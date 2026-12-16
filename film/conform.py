@@ -18,6 +18,7 @@ import torch.nn.functional as F
 from edit_list import negative, shots, studio
 from fetch_restoration import folder, models, verify_interpolator
 from safetensors.torch import load_file
+from practicals import lamp_time, lamp_cue, counter_cue, grid_cue, rain_light
 
 torch.set_num_threads(4)
 sys.path.insert(0, str(Path("../ComfyUI").resolve()))
@@ -136,7 +137,36 @@ def grade(base):
     return lifted - 0.08 * (lifted - 0.8).clamp_min(0)
 
 
-def encode(movie, path, fps, times, rife, net, strength, proof=False):
+# Optical reframing per shot in 1080p coordinates. The last number is
+# the count of 16x9 blocks, so the scale always preserves proportions.
+# The clock needs room above the lamps. Keep the right edge of the set,
+# where an observer briefly walks into the shot, outside the composition.
+windows = {
+    40: [16, 0, 107],
+}
+
+
+def reframe(pic, window):
+    if not window:
+        return pic
+    x, y, size = window
+    width, height = size * 16, size * 9
+    assert 0 <= x <= 1920 - width and 0 <= y <= 1080 - height
+    return resize(pic[:, :, y : y + height, x : x + width], (1080, 1920))
+
+
+def encode(
+    movie,
+    path,
+    fps,
+    times,
+    rife,
+    net,
+    strength,
+    proof=False,
+    window=None,
+    treatment=None,
+):
     path.parent.mkdir(exist_ok=True, parents=True)
     tmp = path.with_suffix(".tmp.mp4")
     start = time.time()
@@ -161,7 +191,18 @@ def encode(movie, path, fps, times, rife, net, strength, proof=False):
                     Image.fromarray(stamp(grade(v0))).save(
                         path.with_name(path.stem + "-" + key + ".png")
                     )
-            y = stamp(grade(develop(pic, net, strength)))
+            developed = reframe(develop(pic, net, strength), window)
+            if treatment == "three-notes":
+                developed = lamp_cue(developed, n)
+            if treatment == "single-pulse":
+                developed = counter_cue(developed, n)
+            if treatment == "passengers":
+                developed = grid_cue(developed, n)
+            if treatment in ("rain-elias", "rain-lena"):
+                developed = rain_light(
+                    developed, 86 if treatment == "rain-elias" else 119
+                )
+            y = stamp(grade(developed))
             f = av.VideoFrame.from_ndarray(y, format="rgb24")
             f.pts = n
             for p in v.encode(f):
@@ -201,6 +242,7 @@ def audition(rife, net):
 
 
 people = {
+    170,
     156,
     157,
     158,
@@ -235,20 +277,30 @@ weather = {3, 18, 27, 59, 72, 73, 74, 75, 118, 148, 149}
 # Exact source in/out marks recorded in 24p camera frames, inclusive.
 # Positive frame positions are 0-based. -1 denotes the final source frame.
 marks = {
+    75: (34, 71),
+    73: (5, 66),
+    62: (7, 71),
+    156: (1, 82),
+    53: (1, 64),
+    40: (1, 62),
+    51: (1, 58),
+    50: (38, 75),
+    158: (2, 54),
     143: (31, 71),
     # Approach, detail, wide. Keep the approach at normal speed, and leave
     # the close view while the red lamp is still firmly on the housing.
     48: (8, 52),
     155: (8, 62),
-    72: (10, 55),
+    72: (15, 51),
     80: (2, 36),
-    81: (3, 57),
     154: (2, 23),
 }
 
 
 def mix_for(shot):
     k = shot.source
+    if k == 54:
+        return 0.19  # Keep moving speaker mesh from aliasing.
     if k in weather:
         return 0.26
     if k in people:
@@ -261,6 +313,9 @@ def mix_for(shot):
 def positions(shot, total):
     if shot.mode == "dialogue":
         values = [k * 25 / 30 for k in range(shot.frames)]
+    elif shot.source == 151:
+        assert shot.hz == 24 and shot.frames == 70
+        values = [lamp_time(k) for k in range(shot.frames)]
     else:
         start, last = marks.get(shot.source, (1, -2))
         if last < 0:
@@ -292,6 +347,18 @@ def expose(shot, rife, net):
             rate=shot.hz,
             mix=mix,
         )
+        window = windows.get(shot.source)
+        if window:
+            info["window"] = window
+        treatment = {
+            151: "three-notes",
+            43: "single-pulse",
+            56: "passengers",
+            73: "rain-elias",
+            72: "rain-lena",
+        }.get(shot.source)
+        if treatment:
+            info["treatment"] = treatment
         cache = shot.path.with_suffix(".json")
         if (
             shot.path.exists()
@@ -299,7 +366,17 @@ def expose(shot, rife, net):
             and json.loads(cache.read_text()) == info
         ):
             return
-        encode(movie, shot.path, shot.hz, times, rife, net, mix)
+        encode(
+            movie,
+            shot.path,
+            shot.hz,
+            times,
+            rife,
+            net,
+            mix,
+            window=window,
+            treatment=treatment,
+        )
         cache.write_text(json.dumps(info, indent=2) + "\n")
 
 

@@ -38,11 +38,17 @@ def caption(path, speaker, words, voice, lead, home):
         cue(2.6, lead - 0.08, "[Rain falls]")
     if path.stem == "end-05-clear":
         cue(0.11, lead - 0.04, "[Three notes]")
+    # The recording starts with an exhale. Keep the verdict off the screen
+    # until we have heard the catch and Elias actually starts the sentence.
+    breath = path.stem == "end-04-clear"
+    if breath:
+        cue(lead, lead + 1.35, "[Elias exhales]")
     for a, b, words in captions(path.stem, speaker, words, len(voice), 39):
-        cue(lead + a / SR, lead + b / SR, words)
+        start = 1.42 if breath and a == 0 else a / SR
+        cue(lead + start, lead + b / SR, words)
     if home:
         cue(12.03, 13.94, "[Three notes]")
-    path.write_text("\n".join(rows) + "\n", encoding="utf8", newline="\n")
+    path.write_text("\n".join(rows), encoding="utf8", newline="\n")
     return (len(rows) - 2) // 3
 
 

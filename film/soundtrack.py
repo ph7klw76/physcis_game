@@ -231,10 +231,17 @@ def incident(board, i, t, d, win=None):
         for p in (0.12, 0.38, 1.05, 1.65):
             board.hiss(t + p, 0.23, 0.019, 690, 5800, pan=0.25 - p * 0.25)
         board.note(t + 0.18, 440, 0.022, 0.5)
-    if i == 8:
+    # The remote counter fires once in the clear ending. In the briefing
+    # these are the pulses sent from this side. The hold receiver stays quiet.
+    if i == 8 and win:
+        board.tap(t + 0.38, 0.068, 0.4, 810, True)
+    if i == 8 and win is None:
         for k, delay in enumerate((0.1, 0.28, 0.85, 1.23, 1.39)):
             board.tap(t + delay, 0.019, 0.38 - k * 0.19, 810, True)
-    if i == 9:
+    if i == 9 and win is False:
+        for k in (0.55, 0.93):
+            board.tap(t + k, 0.044, 0.27, 166)
+    if i == 9 and win is not False:
         for k in range(10):
             board.note(
                 t + 0.03 + k * 0.14,

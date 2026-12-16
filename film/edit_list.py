@@ -78,7 +78,7 @@ decision = [
     (142, 34),
 ]
 sightings = [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
-atlas = [35, 107, 23, 35, 107, 23, 35, 107, 23, 35, 107]
+atlas = [35, 107, 160, 161, 162, 163, 164, 165, 166, 167, 168]
 
 
 def framing(i, j):
@@ -130,11 +130,11 @@ success = [
     (80, 152),
     (81, 153),
     (82, 143),
-    (83, 79),
+    (83, 171),
     (151, 40),
-    (85, 41),
+    (169, 41),
     (86, 42),
-    (87, 43),
+    (43, 170),
     (88, 150),
 ]
 
@@ -209,7 +209,7 @@ if __name__ == "__main__":
 
 # The names record the take that was selected, regardless of the render order.
 selected = {k: "b" for k in (55, 60, 72, 88)}
-selected.update({50: "again", 52: "again"})
+selected.update({81: "again", 69: "again", 50: "again", 51:"pilot", 52: "again"})
 
 
 def roll(k):
