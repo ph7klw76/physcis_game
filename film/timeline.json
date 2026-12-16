@@ -1,0 +1,684 @@
+[
+  {
+    "id": "last-light-00",
+    "title": "Last Light",
+    "world": "The Unknown Universe",
+    "frames": 1424,
+    "events": [
+      {
+        "id": "last-light-00-0",
+        "start": 0,
+        "end": 254,
+        "voice": 30,
+        "samples": 167984,
+        "text": "Control, this is Dawn. We just heard my sister's voice. Her station went silent eight years ago.",
+        "chapter": "DISTRESS CALL"
+      },
+      {
+        "id": "last-light-00-1",
+        "start": 254,
+        "end": 453,
+        "voice": 265,
+        "samples": 138464,
+        "text": "Captain, we heard it too. Meridian is still out there, with forty people waiting for a way home.",
+        "chapter": "The broken route"
+      },
+      {
+        "id": "last-light-00-2",
+        "start": 453,
+        "end": 671,
+        "voice": 464,
+        "samples": 154064,
+        "text": "Ten linked universes lie between us. Each crossing changes the rules that guide your rescue ship.",
+        "chapter": "Find the Meridian"
+      },
+      {
+        "id": "last-light-00-3",
+        "start": 671,
+        "end": 898,
+        "voice": 682,
+        "samples": 160992,
+        "text": "You're our flight scientist. Send a probe ahead. Change one setting at a time and keep an eye on your credits.",
+        "chapter": "Receive the signal"
+      },
+      {
+        "id": "last-light-00-4",
+        "start": 898,
+        "end": 1164,
+        "voice": 909,
+        "samples": 192528,
+        "text": "Test two explanations where their predictions disagree. Then forecast three unseen results and tell us how uncertain you are.",
+        "chapter": "Prediction"
+      },
+      {
+        "id": "last-light-00-5",
+        "start": 1164,
+        "end": 1424,
+        "voice": 1175,
+        "samples": 156416,
+        "text": "Seal your report to see the hidden law. Our first crossing is already pulling Dawn off course. Open the lab.",
+        "chapter": "Begin with gravity"
+      }
+    ]
+  },
+  {
+    "id": "last-light-01",
+    "title": "The long fall",
+    "world": "Altered Gravity",
+    "frames": 1325,
+    "events": [
+      {
+        "id": "last-light-01-0",
+        "start": 0,
+        "end": 245,
+        "voice": 30,
+        "samples": 160480,
+        "text": "Control, the beacon just dropped below our window. We're falling toward it faster than the map says.",
+        "chapter": "APPROACH"
+      },
+      {
+        "id": "last-light-01-1",
+        "start": 245,
+        "end": 430,
+        "voice": 256,
+        "samples": 127983,
+        "text": "That beacon carries the first piece of Meridian's route. We need to get close enough to read it.",
+        "chapter": "A drifting beacon"
+      },
+      {
+        "id": "last-light-01-2",
+        "start": 430,
+        "end": 689,
+        "voice": 441,
+        "samples": 186592,
+        "text": "Release a probe from rest. Watch its initial inward acceleration as you double the separation, then double it again.",
+        "chapter": "Separation"
+      },
+      {
+        "id": "last-light-01-3",
+        "start": 689,
+        "end": 897,
+        "voice": 700,
+        "samples": 146208,
+        "text": "Hold the source mass fixed for those runs. Now change the mass at one distance you've already tested.",
+        "chapter": "Source mass"
+      },
+      {
+        "id": "last-light-01-4",
+        "start": 897,
+        "end": 1113,
+        "voice": 908,
+        "samples": 152800,
+        "text": "Do the same ratios hold? Pick two models that disagree farther out. Save a fresh setting for the test.",
+        "chapter": "Prediction"
+      },
+      {
+        "id": "last-light-01-5",
+        "start": 1113,
+        "end": 1325,
+        "voice": 1124,
+        "samples": 117776,
+        "text": "Predict the pull on our approach. If we recover the route, we'll need a way to brake.",
+        "chapter": "Predict the pull"
+      }
+    ]
+  },
+  {
+    "id": "last-light-02",
+    "title": "No stopping distance",
+    "world": "Nonlinear Inertia",
+    "frames": 1491,
+    "events": [
+      {
+        "id": "last-light-02-0",
+        "start": 0,
+        "end": 265,
+        "voice": 30,
+        "samples": 176080,
+        "text": "We have the route. But the same engine push barely moves the fast probe. How much room do we need?",
+        "chapter": "BRAKING"
+      },
+      {
+        "id": "last-light-02-1",
+        "start": 265,
+        "end": 490,
+        "voice": 276,
+        "samples": 159215,
+        "text": "Dawn is approaching a narrow passage. Before the pilot commits, we need to know how that engine responds.",
+        "chapter": "The runaway launch"
+      },
+      {
+        "id": "last-light-02-2",
+        "start": 490,
+        "end": 745,
+        "voice": 501,
+        "samples": 183279,
+        "text": "Apply the same forward force to a probe at rest and to one already moving fast. Compare their initial accelerations.",
+        "chapter": "Launch speed"
+      },
+      {
+        "id": "last-light-02-3",
+        "start": 745,
+        "end": 956,
+        "voice": 756,
+        "samples": 148288,
+        "text": "At one launch speed, change only the applied force. Does the response scale the way you expected?",
+        "chapter": "Applied force"
+      },
+      {
+        "id": "last-light-02-4",
+        "start": 956,
+        "end": 1180,
+        "voice": 967,
+        "samples": 159008,
+        "text": "Test a constant inertia model against a speed dependent one. Which observation would change your mind?",
+        "chapter": "Prediction"
+      },
+      {
+        "id": "last-light-02-5",
+        "start": 1180,
+        "end": 1491,
+        "voice": 1191,
+        "samples": 197103,
+        "text": "Forecast the acceleration before Dawn enters the passage. Something inside is slowing our scouts even with their engines off.",
+        "chapter": "Test the response"
+      }
+    ]
+  },
+  {
+    "id": "last-light-03",
+    "title": "The invisible tide",
+    "world": "Hidden Drag",
+    "frames": 1369,
+    "events": [
+      {
+        "id": "last-light-03-0",
+        "start": 0,
+        "end": 295,
+        "voice": 30,
+        "samples": 200368,
+        "text": "Engines off, Control. We're still losing speed. I can see stars through this cloud, but I can feel it pulling us back.",
+        "chapter": "TRANSIT"
+      },
+      {
+        "id": "last-light-03-1",
+        "start": 295,
+        "end": 520,
+        "voice": 306,
+        "samples": 159968,
+        "text": "Meridian's trail runs straight through that cloud. We have enough reserve to cross it if we can predict the drag.",
+        "chapter": "The silent current"
+      },
+      {
+        "id": "last-light-03-2",
+        "start": 520,
+        "end": 708,
+        "voice": 531,
+        "samples": 130336,
+        "text": "Measure the magnitude of the resisting force at several speeds. Keep the density fixed.",
+        "chapter": "Speed"
+      },
+      {
+        "id": "last-light-03-3",
+        "start": 708,
+        "end": 940,
+        "voice": 719,
+        "samples": 165600,
+        "text": "Now double the density without changing speed. Compare the force ratio with the uncertainty in your readings.",
+        "chapter": "Density"
+      },
+      {
+        "id": "last-light-03-4",
+        "start": 940,
+        "end": 1132,
+        "voice": 951,
+        "samples": 132864,
+        "text": "Could two different speed laws explain your data? Choose a faster run where their forecasts separate.",
+        "chapter": "Prediction"
+      },
+      {
+        "id": "last-light-03-5",
+        "start": 1132,
+        "end": 1369,
+        "voice": 1143,
+        "samples": 138192,
+        "text": "Send us your drag forecast. There's a relay ahead, suspended between two opposing forces.",
+        "chapter": "Predict the drag"
+      }
+    ]
+  },
+  {
+    "id": "last-light-04",
+    "title": "The still point",
+    "world": "Opposing Forces",
+    "frames": 1377,
+    "events": [
+      {
+        "id": "last-light-04-0",
+        "start": 0,
+        "end": 256,
+        "voice": 30,
+        "samples": 169472,
+        "text": "I can see the relay. One step closer and it pushes us away. One step back and we're falling toward it.",
+        "chapter": "RENDEZVOUS"
+      },
+      {
+        "id": "last-light-04-1",
+        "start": 256,
+        "end": 459,
+        "voice": 267,
+        "samples": 141776,
+        "text": "That relay holds Meridian's last recording. We need to park Dawn where the two effects balance.",
+        "chapter": "A fragile relay"
+      },
+      {
+        "id": "last-light-04-2",
+        "start": 459,
+        "end": 683,
+        "voice": 470,
+        "samples": 158703,
+        "text": "Hold the repulsor gain steady. Find one separation with outward force and another with inward force.",
+        "chapter": "Radial force"
+      },
+      {
+        "id": "last-light-04-3",
+        "start": 683,
+        "end": 923,
+        "voice": 694,
+        "samples": 171808,
+        "text": "Probe between them. If the reading is close to zero compared with its uncertainty, repeat it before choosing a side.",
+        "chapter": "Repulsor gain"
+      },
+      {
+        "id": "last-light-04-4",
+        "start": 923,
+        "end": 1127,
+        "voice": 934,
+        "samples": 142831,
+        "text": "Change the gain. Does your model predict where the sign will switch? Would a small displacement bring us back?",
+        "chapter": "Prediction"
+      },
+      {
+        "id": "last-light-04-5",
+        "start": 1127,
+        "end": 1377,
+        "voice": 1138,
+        "samples": 148496,
+        "text": "Give the pilot a defensible interval. The recording is damaged, but there's a steady pulse underneath.",
+        "chapter": "Bracket the reversal"
+      }
+    ]
+  },
+  {
+    "id": "last-light-05",
+    "title": "A clock out of time",
+    "world": "Nonlinear Oscillations",
+    "frames": 1499,
+    "events": [
+      {
+        "id": "last-light-05-0",
+        "start": 0,
+        "end": 293,
+        "voice": 30,
+        "samples": 198448,
+        "text": "That's my sister counting. I remember this rhythm. But every time the signal grows stronger, her clock seems to slip.",
+        "chapter": "DECODE"
+      },
+      {
+        "id": "last-light-05-1",
+        "start": 293,
+        "end": 542,
+        "voice": 304,
+        "samples": 179152,
+        "text": "Meridian encoded its coordinates with a spring clock. If the swing changes the period, we may be reading the wrong address.",
+        "chapter": "The damaged recording"
+      },
+      {
+        "id": "last-light-05-2",
+        "start": 542,
+        "end": 785,
+        "voice": 553,
+        "samples": 174063,
+        "text": "Keep the mass fixed. Release the oscillator from a small amplitude, then a much larger one. Time a full cycle.",
+        "chapter": "Amplitude"
+      },
+      {
+        "id": "last-light-05-3",
+        "start": 785,
+        "end": 992,
+        "voice": 796,
+        "samples": 145360,
+        "text": "Repeat a timing. Is the shift larger than the scatter? Try the same amplitudes with another mass.",
+        "chapter": "Mass"
+      },
+      {
+        "id": "last-light-05-4",
+        "start": 992,
+        "end": 1235,
+        "voice": 1003,
+        "samples": 174063,
+        "text": "Compare a fixed period at each mass with a model that also depends on amplitude. Test an unfamiliar swing.",
+        "chapter": "Prediction"
+      },
+      {
+        "id": "last-light-05-5",
+        "start": 1235,
+        "end": 1499,
+        "voice": 1246,
+        "samples": 159968,
+        "text": "Predict the period and recover the coordinates. They point to a region where charged probes turn off course.",
+        "chapter": "Recover the period"
+      }
+    ]
+  },
+  {
+    "id": "last-light-06",
+    "title": "The sideways wind",
+    "world": "Invisible Fields",
+    "frames": 1370,
+    "events": [
+      {
+        "id": "last-light-06-0",
+        "start": 0,
+        "end": 237,
+        "voice": 30,
+        "samples": 153744,
+        "text": "Control, our scout turned upward. We reversed its launch, and the reading changed. What's steering it?",
+        "chapter": "NAVIGATION"
+      },
+      {
+        "id": "last-light-06-1",
+        "start": 237,
+        "end": 441,
+        "voice": 248,
+        "samples": 143104,
+        "text": "Two effects may be acting together. We need to separate them before Dawn can steer a path to Meridian.",
+        "chapter": "A bent approach"
+      },
+      {
+        "id": "last-light-06-2",
+        "start": 441,
+        "end": 701,
+        "voice": 452,
+        "samples": 187616,
+        "text": "Choose a nonzero charge. Launch twice at the same speed in opposite directions. Record the signed vertical force.",
+        "chapter": "Signed velocity"
+      },
+      {
+        "id": "last-light-06-3",
+        "start": 701,
+        "end": 913,
+        "voice": 712,
+        "samples": 149216,
+        "text": "Average the readings. Then take half their difference. Which part changes sign when you reverse the launch?",
+        "chapter": "Charge"
+      },
+      {
+        "id": "last-light-06-4",
+        "start": 913,
+        "end": 1142,
+        "voice": 924,
+        "samples": 162912,
+        "text": "Try another charge. Make a prediction before the next run, and check whether the discrepancy exceeds the noise.",
+        "chapter": "Prediction"
+      },
+      {
+        "id": "last-light-06-5",
+        "start": 1142,
+        "end": 1370,
+        "voice": 1153,
+        "samples": 130816,
+        "text": "Send a force forecast. Once we're aligned, we can listen for the station on the wave guide.",
+        "chapter": "Separate the effects"
+      }
+    ]
+  },
+  {
+    "id": "last-light-07",
+    "title": "The scattered call",
+    "world": "Dispersive Waves",
+    "frames": 1480,
+    "events": [
+      {
+        "id": "last-light-07-0",
+        "start": 0,
+        "end": 250,
+        "voice": 30,
+        "samples": 164592,
+        "text": "I'm receiving pieces of a sentence. The high notes arrive in one burst. The low notes come later.",
+        "chapter": "CONTACT"
+      },
+      {
+        "id": "last-light-07-1",
+        "start": 250,
+        "end": 489,
+        "voice": 261,
+        "samples": 170720,
+        "text": "Meridian is talking to us through an elastic guide. To untangle the call, we need to know how each wave travels.",
+        "chapter": "A voice in fragments"
+      },
+      {
+        "id": "last-light-07-2",
+        "start": 489,
+        "end": 749,
+        "voice": 500,
+        "samples": 187616,
+        "text": "Hold the tension fixed. Measure angular frequency at widely separated wave numbers. Follow a crest in the display.",
+        "chapter": "Wavenumber"
+      },
+      {
+        "id": "last-light-07-3",
+        "start": 749,
+        "end": 962,
+        "voice": 760,
+        "samples": 150064,
+        "text": "Divide each angular frequency by its wave number. Do the crest speeds agree within uncertainty?",
+        "chapter": "Tension"
+      },
+      {
+        "id": "last-light-07-4",
+        "start": 962,
+        "end": 1247,
+        "voice": 973,
+        "samples": 207824,
+        "text": "Repeat at another tension. Test two competing frequency curves where they disagree. A crest speed alone cannot time a whole pulse.",
+        "chapter": "Prediction"
+      },
+      {
+        "id": "last-light-07-5",
+        "start": 1247,
+        "end": 1480,
+        "voice": 1258,
+        "samples": 135184,
+        "text": "Predict the missing frequencies. One phrase is coming through now. They're trapped behind a barrier.",
+        "chapter": "Rebuild the signal"
+      }
+    ]
+  },
+  {
+    "id": "last-light-08",
+    "title": "A thread through stone",
+    "world": "Quantum Passage",
+    "frames": 1440,
+    "events": [
+      {
+        "id": "last-light-08-0",
+        "start": 0,
+        "end": 269,
+        "voice": 30,
+        "samples": 179392,
+        "text": "The channel is sealed. But a few particles from our test beam reached the other side. Can we send a message?",
+        "chapter": "UPLINK"
+      },
+      {
+        "id": "last-light-08-1",
+        "start": 269,
+        "end": 494,
+        "voice": 280,
+        "samples": 159488,
+        "text": "We only need a thin stream to reach the receiver. Your job is to predict what fraction of the beam gets through.",
+        "chapter": "The sealed channel"
+      },
+      {
+        "id": "last-light-08-2",
+        "start": 494,
+        "end": 717,
+        "voice": 505,
+        "samples": 157920,
+        "text": "Hold the beam energy fixed. Increase the barrier width in equal steps. Track the transmission fraction.",
+        "chapter": "Barrier width"
+      },
+      {
+        "id": "last-light-08-3",
+        "start": 717,
+        "end": 938,
+        "voice": 728,
+        "samples": 156655,
+        "text": "Compare the ratios between successive readings. Near zero, measurement noise can overwhelm a ratio.",
+        "chapter": "Beam energy"
+      },
+      {
+        "id": "last-light-08-4",
+        "start": 938,
+        "end": 1193,
+        "voice": 949,
+        "samples": 183488,
+        "text": "Change the energy and challenge your model at another width. Remember, a true probability must stay between zero and one.",
+        "chapter": "Prediction"
+      },
+      {
+        "id": "last-light-08-5",
+        "start": 1193,
+        "end": 1440,
+        "voice": 1204,
+        "samples": 146176,
+        "text": "Send the forecast. If Meridian answers, we'll have to wake the array that powers its return beacon.",
+        "chapter": "Predict transmission"
+      }
+    ]
+  },
+  {
+    "id": "last-light-09",
+    "title": "Forty lights",
+    "world": "Collective Order",
+    "frames": 1474,
+    "events": [
+      {
+        "id": "last-light-09-0",
+        "start": 0,
+        "end": 301,
+        "voice": 30,
+        "samples": 205232,
+        "text": "Forty lights, Control. One for every person on Meridian. But as the array warms up, the signal starts to fade.",
+        "chapter": "RESTART"
+      },
+      {
+        "id": "last-light-09-1",
+        "start": 301,
+        "end": 557,
+        "voice": 312,
+        "samples": 184544,
+        "text": "The beacon depends on many tiny spins acting together. We need a range where their average alignment changes rapidly.",
+        "chapter": "The frozen array"
+      },
+      {
+        "id": "last-light-09-2",
+        "start": 557,
+        "end": 786,
+        "voice": 568,
+        "samples": 162528,
+        "text": "Keep a small positive field bias fixed. Measure mean spin at several evenly spaced thermal energies.",
+        "chapter": "Thermal energy"
+      },
+      {
+        "id": "last-light-09-3",
+        "start": 786,
+        "end": 1025,
+        "voice": 797,
+        "samples": 170479,
+        "text": "Find the steepest drop. Spend another reading inside that interval. Then repeat the comparison at a different bias.",
+        "chapter": "Field bias"
+      },
+      {
+        "id": "last-light-09-4",
+        "start": 1025,
+        "end": 1234,
+        "voice": 1036,
+        "samples": 146688,
+        "text": "Can you distinguish a smooth crossover from a sharp jump with these data? Tell us what remains uncertain.",
+        "chapter": "Prediction"
+      },
+      {
+        "id": "last-light-09-5",
+        "start": 1234,
+        "end": 1474,
+        "voice": 1245,
+        "samples": 140783,
+        "text": "Forecast the alignment. With the beacon awake, there's just one problem left. The return orbit.",
+        "chapter": "Locate the crossover"
+      }
+    ]
+  },
+  {
+    "id": "last-light-10",
+    "title": "Bring them home",
+    "world": "Unification",
+    "frames": 1577,
+    "events": [
+      {
+        "id": "last-light-10-0",
+        "start": 0,
+        "end": 246,
+        "voice": 30,
+        "samples": 161408,
+        "text": "She's here. My sister's at the airlock. All forty are aboard Dawn. Now we need a course home.",
+        "chapter": "RETURN"
+      },
+      {
+        "id": "last-light-10-1",
+        "start": 246,
+        "end": 498,
+        "voice": 257,
+        "samples": 180992,
+        "text": "Gravity, motion and a hidden field are acting together. A model that fits one direction can fail on the return.",
+        "chapter": "The last crossing"
+      },
+      {
+        "id": "last-light-10-2",
+        "start": 498,
+        "end": 745,
+        "voice": 509,
+        "samples": 177376,
+        "text": "Choose a radius. Launch at equal speeds in opposite directions and measure the initial inward acceleration.",
+        "chapter": "Radius"
+      },
+      {
+        "id": "last-light-10-3",
+        "start": 745,
+        "end": 1027,
+        "voice": 756,
+        "samples": 205568,
+        "text": "Repeat the pair at another radius. Compare the averages and the half differences. Which effects follow radius, and which follow direction?",
+        "chapter": "Signed velocity"
+      },
+      {
+        "id": "last-light-10-4",
+        "start": 1027,
+        "end": 1252,
+        "voice": 1038,
+        "samples": 159727,
+        "text": "Challenge a single effect model with a combined one. Reserve a new setting for a test that could prove you wrong.",
+        "chapter": "Prediction"
+      },
+      {
+        "id": "last-light-10-5",
+        "start": 1252,
+        "end": 1577,
+        "voice": 1263,
+        "samples": 208478,
+        "text": "Give us three forecasts and their uncertainty. Seal the final report. Flight scientist, the last crossing is yours. Bring them home.",
+        "chapter": "Guide Dawn home"
+      }
+    ]
+  }
+]

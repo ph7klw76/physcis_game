@@ -777,7 +777,9 @@ function fieldError(l: Lab, k: "forecasts" | "widths", j: number) {
   const problem = domain(l.i, +value);
   return problem ? problem + " Revise the estimate." : "";
 }
+import { FilmLink } from "./Campaign.tsx";
 export function Laboratory({
+  watch,
   discovery,
   l,
   set,
@@ -786,6 +788,7 @@ export function Laboratory({
   advance,
   brief,
 }: {
+  watch: (n: number) => void;
   discovery: Discovery;
   l: Lab;
   set: Update;
@@ -931,9 +934,12 @@ export function Laboratory({
         <button onClick={back}>
           <ChevronLeft /> Universes
         </button>
-        <button onClick={brief}>
-          Mission brief <Target />
-        </button>
+        <div className="flightTools">
+          <FilmLink episode={l.i + 1} play={watch} />
+          <button onClick={brief}>
+            Mission brief <Target />
+          </button>
+        </div>
       </div>
       <div className="labTitle">
         <div>

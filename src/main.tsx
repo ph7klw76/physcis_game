@@ -11,6 +11,7 @@ import {
   num,
   type History,
 } from "./home.tsx";
+import { Campaign, FilmLink } from "./Campaign.tsx";
 import { Guide, Brief } from "./Guidance.tsx";
 import { Laboratory } from "./Lab.tsx";
 import { init, assess, adaptiveLevel, type Lab } from "./analysis.ts";
@@ -87,6 +88,11 @@ function App() {
     window.scrollTo(0, 0);
     document.querySelector("main")?.focus({ preventScroll: true });
   }, [page, key]);
+  const [episode, selectEpisode] = useState(0);
+  const watch = (n: number) => {
+    selectEpisode(n);
+    show("Last Light");
+  };
   const open = (s: string) => {
     type(seed);
     pick(mode);
@@ -164,6 +170,7 @@ function App() {
           />
         ) : page === "Universes" ? (
           <Atlas
+            watch={watch}
             i={i}
             select={select}
             invitation={
@@ -179,6 +186,7 @@ function App() {
           />
         ) : page === "Lab" ? (
           <Laboratory
+            watch={watch}
             key={key}
             l={l}
             set={set}
@@ -220,7 +228,14 @@ function App() {
       </footer>
       {modal && (
         <Modal key={modal} title={modal} close={() => show("")}>
-          {modal === "Field guide" ? (
+          {modal === "Last Light" ? (
+            <Campaign
+              key={episode}
+              episode={episode}
+              play={watch}
+              enter={enter}
+            />
+          ) : modal === "Field guide" ? (
             <Guide
               l={l}
               enter={() => enter(i)}
@@ -233,6 +248,7 @@ function App() {
               <div className="eyebrow">
                 UNIVERSE {num(i)} · {w.topic}
               </div>
+              <FilmLink episode={i + 1} play={watch} />
               <Brief l={l} />
               <div className="actions">
                 <button className="primary" onClick={() => enter(i)}>

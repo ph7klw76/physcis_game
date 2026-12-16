@@ -1,0 +1,189 @@
+[
+  {
+    "title": "Last Light",
+    "world": "The Unknown Universe",
+    "phase": "DISTRESS CALL",
+    "incident": "The broken route",
+    "x": "Find the Meridian",
+    "z": "Receive the signal",
+    "goal": "Begin with gravity",
+    "lines": [
+      "Control, this is Dawn. We just heard my sister's voice. Her station went silent eight years ago.",
+      "Captain, we heard it too. Meridian is still out there, with forty people waiting for a way home.",
+      "Ten linked universes lie between us. Each crossing changes the rules that guide your rescue ship.",
+      "You're our flight scientist. Send a probe ahead. Change one setting at a time and keep an eye on your credits.",
+      "Test two explanations where their predictions disagree. Then forecast three unseen results and tell us how uncertain you are.",
+      "Seal your report to see the hidden law. Our first crossing is already pulling Dawn off course. Open the lab."
+    ]
+  },
+  {
+    "title": "The long fall",
+    "world": "Altered Gravity",
+    "phase": "APPROACH",
+    "incident": "A drifting beacon",
+    "x": "Separation",
+    "z": "Source mass",
+    "goal": "Predict the pull",
+    "lines": [
+      "Control, the beacon just dropped below our window. We're falling toward it faster than the map says.",
+      "That beacon carries the first piece of Meridian's route. We need to get close enough to read it.",
+      "Release a probe from rest. Watch its initial inward acceleration as you double the separation, then double it again.",
+      "Hold the source mass fixed for those runs. Now change the mass at one distance you've already tested.",
+      "Do the same ratios hold? Pick two models that disagree farther out. Save a fresh setting for the test.",
+      "Predict the pull on our approach. If we recover the route, we'll need a way to brake."
+    ]
+  },
+  {
+    "title": "No stopping distance",
+    "world": "Nonlinear Inertia",
+    "phase": "BRAKING",
+    "incident": "The runaway launch",
+    "x": "Launch speed",
+    "z": "Applied force",
+    "goal": "Test the response",
+    "lines": [
+      "We have the route. But the same engine push barely moves the fast probe. How much room do we need?",
+      "Dawn is approaching a narrow passage. Before the pilot commits, we need to know how that engine responds.",
+      "Apply the same forward force to a probe at rest and to one already moving fast. Compare their initial accelerations.",
+      "At one launch speed, change only the applied force. Does the response scale the way you expected?",
+      "Test a constant inertia model against a speed dependent one. Which observation would change your mind?",
+      "Forecast the acceleration before Dawn enters the passage. Something inside is slowing our scouts even with their engines off."
+    ]
+  },
+  {
+    "title": "The invisible tide",
+    "world": "Hidden Drag",
+    "phase": "TRANSIT",
+    "incident": "The silent current",
+    "x": "Speed",
+    "z": "Density",
+    "goal": "Predict the drag",
+    "lines": [
+      "Engines off, Control. We're still losing speed. I can see stars through this cloud, but I can feel it pulling us back.",
+      "Meridian's trail runs straight through that cloud. We have enough reserve to cross it if we can predict the drag.",
+      "Measure the magnitude of the resisting force at several speeds. Keep the density fixed.",
+      "Now double the density without changing speed. Compare the force ratio with the uncertainty in your readings.",
+      "Could two different speed laws explain your data? Choose a faster run where their forecasts separate.",
+      "Send us your drag forecast. There's a relay ahead, suspended between two opposing forces."
+    ]
+  },
+  {
+    "title": "The still point",
+    "world": "Opposing Forces",
+    "phase": "RENDEZVOUS",
+    "incident": "A fragile relay",
+    "x": "Radial force",
+    "z": "Repulsor gain",
+    "goal": "Bracket the reversal",
+    "lines": [
+      "I can see the relay. One step closer and it pushes us away. One step back and we're falling toward it.",
+      "That relay holds Meridian's last recording. We need to park Dawn where the two effects balance.",
+      "Hold the repulsor gain steady. Find one separation with outward force and another with inward force.",
+      "Probe between them. If the reading is close to zero compared with its uncertainty, repeat it before choosing a side.",
+      "Change the gain. Does your model predict where the sign will switch? Would a small displacement bring us back?",
+      "Give the pilot a defensible interval. The recording is damaged, but there's a steady pulse underneath."
+    ]
+  },
+  {
+    "title": "A clock out of time",
+    "world": "Nonlinear Oscillations",
+    "phase": "DECODE",
+    "incident": "The damaged recording",
+    "x": "Amplitude",
+    "z": "Mass",
+    "goal": "Recover the period",
+    "lines": [
+      "That's my sister counting. I remember this rhythm. But every time the signal grows stronger, her clock seems to slip.",
+      "Meridian encoded its coordinates with a spring clock. If the swing changes the period, we may be reading the wrong address.",
+      "Keep the mass fixed. Release the oscillator from a small amplitude, then a much larger one. Time a full cycle.",
+      "Repeat a timing. Is the shift larger than the scatter? Try the same amplitudes with another mass.",
+      "Compare a fixed period at each mass with a model that also depends on amplitude. Test an unfamiliar swing.",
+      "Predict the period and recover the coordinates. They point to a region where charged probes turn off course."
+    ]
+  },
+  {
+    "title": "The sideways wind",
+    "world": "Invisible Fields",
+    "phase": "NAVIGATION",
+    "incident": "A bent approach",
+    "x": "Signed velocity",
+    "z": "Charge",
+    "goal": "Separate the effects",
+    "lines": [
+      "Control, our scout turned upward. We reversed its launch, and the reading changed. What's steering it?",
+      "Two effects may be acting together. We need to separate them before Dawn can steer a path to Meridian.",
+      "Choose a nonzero charge. Launch twice at the same speed in opposite directions. Record the signed vertical force.",
+      "Average the readings. Then take half their difference. Which part changes sign when you reverse the launch?",
+      "Try another charge. Make a prediction before the next run, and check whether the discrepancy exceeds the noise.",
+      "Send a force forecast. Once we're aligned, we can listen for the station on the wave guide."
+    ]
+  },
+  {
+    "title": "The scattered call",
+    "world": "Dispersive Waves",
+    "phase": "CONTACT",
+    "incident": "A voice in fragments",
+    "x": "Wavenumber",
+    "z": "Tension",
+    "goal": "Rebuild the signal",
+    "lines": [
+      "I'm receiving pieces of a sentence. The high notes arrive in one burst. The low notes come later.",
+      "Meridian is talking to us through an elastic guide. To untangle the call, we need to know how each wave travels.",
+      "Hold the tension fixed. Measure angular frequency at widely separated wave numbers. Follow a crest in the display.",
+      "Divide each angular frequency by its wave number. Do the crest speeds agree within uncertainty?",
+      "Repeat at another tension. Test two competing frequency curves where they disagree. A crest speed alone cannot time a whole pulse.",
+      "Predict the missing frequencies. One phrase is coming through now. They're trapped behind a barrier."
+    ]
+  },
+  {
+    "title": "A thread through stone",
+    "world": "Quantum Passage",
+    "phase": "UPLINK",
+    "incident": "The sealed channel",
+    "x": "Barrier width",
+    "z": "Beam energy",
+    "goal": "Predict transmission",
+    "lines": [
+      "The channel is sealed. But a few particles from our test beam reached the other side. Can we send a message?",
+      "We only need a thin stream to reach the receiver. Your job is to predict what fraction of the beam gets through.",
+      "Hold the beam energy fixed. Increase the barrier width in equal steps. Track the transmission fraction.",
+      "Compare the ratios between successive readings. Near zero, measurement noise can overwhelm a ratio.",
+      "Change the energy and challenge your model at another width. Remember, a true probability must stay between zero and one.",
+      "Send the forecast. If Meridian answers, we'll have to wake the array that powers its return beacon."
+    ]
+  },
+  {
+    "title": "Forty lights",
+    "world": "Collective Order",
+    "phase": "RESTART",
+    "incident": "The frozen array",
+    "x": "Thermal energy",
+    "z": "Field bias",
+    "goal": "Locate the crossover",
+    "lines": [
+      "Forty lights, Control. One for every person on Meridian. But as the array warms up, the signal starts to fade.",
+      "The beacon depends on many tiny spins acting together. We need a range where their average alignment changes rapidly.",
+      "Keep a small positive field bias fixed. Measure mean spin at several evenly spaced thermal energies.",
+      "Find the steepest drop. Spend another reading inside that interval. Then repeat the comparison at a different bias.",
+      "Can you distinguish a smooth crossover from a sharp jump with these data? Tell us what remains uncertain.",
+      "Forecast the alignment. With the beacon awake, there's just one problem left. The return orbit."
+    ]
+  },
+  {
+    "title": "Bring them home",
+    "world": "Unification",
+    "phase": "RETURN",
+    "incident": "The last crossing",
+    "x": "Radius",
+    "z": "Signed velocity",
+    "goal": "Guide Dawn home",
+    "lines": [
+      "She's here. My sister's at the airlock. All forty are aboard Dawn. Now we need a course home.",
+      "Gravity, motion and a hidden field are acting together. A model that fits one direction can fail on the return.",
+      "Choose a radius. Launch at equal speeds in opposite directions and measure the initial inward acceleration.",
+      "Repeat the pair at another radius. Compare the averages and the half differences. Which effects follow radius, and which follow direction?",
+      "Challenge a single effect model with a combined one. Reserve a new setting for a test that could prove you wrong.",
+      "Give us three forecasts and their uncertainty. Seal the final report. Flight scientist, the last crossing is yours. Bring them home."
+    ]
+  }
+]

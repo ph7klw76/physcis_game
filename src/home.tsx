@@ -209,7 +209,9 @@ export function Rating({ i }: { i: number }) {
     </span>
   );
 }
+import { FilmLink } from "./Campaign.tsx";
 export function Atlas({
+  watch,
   invitation,
   i,
   select,
@@ -222,6 +224,7 @@ export function Atlas({
   enter: (n: number) => void;
   brief: () => void;
   labs: (Lab | undefined)[];
+  watch: (n: number) => void;
   invitation: ReactNode;
 }) {
   const [filter, set] = useState("All levels"),
@@ -252,6 +255,10 @@ export function Atlas({
               <ScrollText /> Mission brief
             </button>
           </div>
+        </div>
+        <div className="screenLinks">
+          <FilmLink episode={0} play={watch} />
+          <FilmLink episode={i + 1} play={watch} />
         </div>
         <div className="carousel">
           <span>

@@ -1,0 +1,48 @@
+WEBVTT
+
+00:00:01.000 --> 00:00:04.697
+[Captain] The channel is sealed. But a few
+particles from our
+
+00:00:04.697 --> 00:00:08.475
+test beam reached the other side. Can we
+send a message?
+
+00:00:09.333 --> 00:00:12.354
+[Control] We only need a thin stream to
+reach the receiver.
+
+00:00:12.354 --> 00:00:15.979
+Your job is to predict what fraction of
+the beam gets through.
+
+00:00:16.833 --> 00:00:18.790
+[Control] Hold the beam energy fixed.
+
+00:00:18.790 --> 00:00:23.413
+Increase the barrier width in equal steps.
+Track the transmission fraction.
+
+00:00:24.267 --> 00:00:27.064
+[Control] Compare the ratios between
+successive readings.
+
+00:00:27.064 --> 00:00:30.794
+Near zero, measurement noise can overwhelm
+a ratio.
+
+00:00:31.633 --> 00:00:35.306
+[Control] Change the energy and challenge
+your model at another width.
+
+00:00:35.306 --> 00:00:39.279
+Remember, a true probability must stay
+between zero and one.
+
+00:00:40.133 --> 00:00:42.795
+[Control] Send the forecast. If Meridian
+answers,
+
+00:00:42.795 --> 00:00:46.224
+we'll have to wake the array that powers
+its return beacon.

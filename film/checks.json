@@ -1,0 +1,244 @@
+[
+  {
+    "id": "last-light-00",
+    "seconds": 47.466667,
+    "frames": 1424,
+    "chapters": 6,
+    "cues": 12,
+    "LUFS": -17.92,
+    "dBTP": -3.49,
+    "audioCorrelation": [
+      0.9973,
+      0.9986,
+      0.9995,
+      0.9983,
+      0.9995,
+      0.9984
+    ],
+    "hashes": {
+      "mp4": "bcaa733713aef1466ac95e5cbc8bef842a8662ec38a81a7bcae5ab432a9e8c2f",
+      "vtt": "eb14b82c80f4ea62118168f8dc14864c1eb935021d0cffc71bf42d26eb0c5195",
+      "jpg": "594ededd8597b267d443afd6d4104872ae25c77d48f514892e2227b70788ddaa"
+    }
+  },
+  {
+    "id": "last-light-01",
+    "seconds": 44.166667,
+    "frames": 1325,
+    "chapters": 6,
+    "cues": 12,
+    "LUFS": -17.9,
+    "dBTP": -3.49,
+    "audioCorrelation": [
+      0.995,
+      0.9983,
+      0.9993,
+      0.9993,
+      0.9999,
+      0.9996
+    ],
+    "hashes": {
+      "mp4": "b09af09631c7236881a48f37e02adbbd8bc03f97954b70c066e287c10e8fac70",
+      "vtt": "c09cb522838ce31800c081748f41ec28716c1a4705405e203ac0c17910d89bf6",
+      "jpg": "6d81788979c7692bb3f444a8f0e5f8dabe0c9479f228cf4deec03b27a9ae6599"
+    }
+  },
+  {
+    "id": "last-light-02",
+    "seconds": 49.7,
+    "frames": 1491,
+    "chapters": 6,
+    "cues": 12,
+    "LUFS": -17.84,
+    "dBTP": -3.48,
+    "audioCorrelation": [
+      0.9948,
+      0.9994,
+      0.9989,
+      0.9997,
+      0.9977,
+      0.9997
+    ],
+    "hashes": {
+      "mp4": "2446d1cb9c70f1862623221a71414464330aeb3aed3635b1ffbbb61fadf827f1",
+      "vtt": "b0dab8104af7666336c0fcfaed376bab6600f6fa44d796db5214f9d667b68f00",
+      "jpg": "46e2bc1662b80d2a190eeddc0f8589c1facce9582dab5fc0929d82dd97ee26e6"
+    }
+  },
+  {
+    "id": "last-light-03",
+    "seconds": 45.633333,
+    "frames": 1369,
+    "chapters": 6,
+    "cues": 12,
+    "LUFS": -17.9,
+    "dBTP": -3.47,
+    "audioCorrelation": [
+      0.9938,
+      0.9973,
+      0.9993,
+      0.9974,
+      0.999,
+      0.9998
+    ],
+    "hashes": {
+      "mp4": "8a43d7387bab5c7d5f350454c749c98de42bbe628792790d40b6c77eb39ad37a",
+      "vtt": "68b5a6a6f0702c2745da139b25584907c6200d7136bfe743e3ba13dab6688970",
+      "jpg": "97c7e996974cae4ffff7220f8cf691b672e12870a744c8b4bcaf0230e20304b5"
+    }
+  },
+  {
+    "id": "last-light-04",
+    "seconds": 45.9,
+    "frames": 1377,
+    "chapters": 6,
+    "cues": 12,
+    "LUFS": -17.82,
+    "dBTP": -3.47,
+    "audioCorrelation": [
+      0.985,
+      0.9985,
+      0.9975,
+      0.9995,
+      1.0,
+      0.999
+    ],
+    "hashes": {
+      "mp4": "e742a21d9023640766f43d0b105810d9b13bbdd2e5cc8aedcdce20c2b591e855",
+      "vtt": "6dd20f2eb48701475991de98942e5f1179a5bcc5d52f3226ffd83d3c36d33a31",
+      "jpg": "751e356bef021aaff424cbe696d8e6b11417a9636e8b23a1142cbdddd4ca35dd"
+    }
+  },
+  {
+    "id": "last-light-05",
+    "seconds": 49.966667,
+    "frames": 1499,
+    "chapters": 6,
+    "cues": 12,
+    "LUFS": -17.85,
+    "dBTP": -3.48,
+    "audioCorrelation": [
+      0.9861,
+      0.9975,
+      0.9973,
+      0.9983,
+      0.9993,
+      0.9998
+    ],
+    "hashes": {
+      "mp4": "0225c7238a25bdad535a24f22634f8a9ed55af21d23de05ce35f90efe9424b35",
+      "vtt": "135363b0d65d5fd15650a60a2912ca02fecb15e2e69a18ff7b4a941de6532b0e",
+      "jpg": "efabd22fe651aa10b9bc3ebc68872bad47a64f7baf84eb4560d625a3fa8baa1c"
+    }
+  },
+  {
+    "id": "last-light-06",
+    "seconds": 45.666667,
+    "frames": 1370,
+    "chapters": 6,
+    "cues": 12,
+    "LUFS": -18.0,
+    "dBTP": -3.48,
+    "audioCorrelation": [
+      0.9955,
+      0.9963,
+      0.9998,
+      0.9993,
+      0.9999,
+      0.9987
+    ],
+    "hashes": {
+      "mp4": "153079e420107f248a13de7b53543d85f52bf111ce5e382733473fdb704cd7de",
+      "vtt": "ed3c1e504f2eb65338292abb0fd75e57d683c2e9ff7d8c508dbac4674741070e",
+      "jpg": "d78384aea2c23295c1b92e18b58664c3172c12d385fb36c4c165ba85e9de4a07"
+    }
+  },
+  {
+    "id": "last-light-07",
+    "seconds": 49.333333,
+    "frames": 1480,
+    "chapters": 6,
+    "cues": 12,
+    "LUFS": -17.79,
+    "dBTP": -3.47,
+    "audioCorrelation": [
+      0.9961,
+      0.9977,
+      0.9993,
+      0.9988,
+      0.9986,
+      0.9977
+    ],
+    "hashes": {
+      "mp4": "e1a4153bda04475d0802ad1468a8fd821d2ef5fe857f14326c464eedf005ed5f",
+      "vtt": "d11690c01a23105fb17f45ecb67f725d84b9745dc62d30f575605320ab4bf612",
+      "jpg": "08dc6e1f7655789307ebb389735d938be69edc7127ab605a74e6a74d0285722b"
+    }
+  },
+  {
+    "id": "last-light-08",
+    "seconds": 48.0,
+    "frames": 1440,
+    "chapters": 6,
+    "cues": 12,
+    "LUFS": -17.91,
+    "dBTP": -3.49,
+    "audioCorrelation": [
+      0.9856,
+      0.9989,
+      0.9987,
+      0.9978,
+      0.9997,
+      0.9995
+    ],
+    "hashes": {
+      "mp4": "df5374fe5ecc226bdd16168e98ad81ca1e96da935d80ff7ad8299b35fc642e4a",
+      "vtt": "1b527997825438ea21ef1bf23da55d73663d31762698153dac43922d20dbacd2",
+      "jpg": "32ce1a6c7d9d57e9e6b16bed56662c9bf01fa0bdcd1d96b4c929e26d40b69ffc"
+    }
+  },
+  {
+    "id": "last-light-09",
+    "seconds": 49.133333,
+    "frames": 1474,
+    "chapters": 6,
+    "cues": 12,
+    "LUFS": -17.89,
+    "dBTP": -3.46,
+    "audioCorrelation": [
+      0.9926,
+      0.9981,
+      0.9998,
+      0.9987,
+      0.9991,
+      0.9979
+    ],
+    "hashes": {
+      "mp4": "b29705a91bbe009af70d6c184734556fb985a48ac648d0e53ecef4f9f9cc6cc0",
+      "vtt": "e2c1930ae3e742e8255d25b248af9345b5940ee2a9265fc2a8448ec1c86fec38",
+      "jpg": "52c1503d1ca7ff03f1e99eaa7d65ea7ba9a7f0436eb61413c17129b24aab96ac"
+    }
+  },
+  {
+    "id": "last-light-10",
+    "seconds": 52.566667,
+    "frames": 1577,
+    "chapters": 6,
+    "cues": 13,
+    "LUFS": -17.72,
+    "dBTP": -3.33,
+    "audioCorrelation": [
+      0.9985,
+      0.9979,
+      0.9993,
+      0.9997,
+      0.9991,
+      0.9991
+    ],
+    "hashes": {
+      "mp4": "19de10339cc43763d36000921055d5c3d8eb160d8a3bd678620936590b6ec857",
+      "vtt": "3fc555b669d11ea8ee1fffdad8f809d9a0b9ccc41479a5b6184107fbd8a5f7b1",
+      "jpg": "5adc4114cbbf4373c70038cc26769b68d029e060b1c412842b0c11d6ecd67032"
+    }
+  }
+]

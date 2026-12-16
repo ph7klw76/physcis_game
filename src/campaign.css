@@ -1,0 +1,134 @@
+.screenLinks {
+  display: flex;
+  position: absolute;
+  right: 25px;
+  top: 22px;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.filmLink {
+  gap: 9px;
+  border-radius: 24px;
+  padding: 8px 15px;
+  background: #081423ed;
+  border: 1px solid #74bada87;
+  min-height: 40px;
+  color: #eaf7ff;
+  font-size: 14px;
+}
+.filmLink:hover {
+  border-color: var(--cyan);
+  background: #173750;
+}
+.filmLink svg:not(.plot) {
+  color: var(--cyan);
+  height: 15px;
+  width: 15px;
+}
+.filmLink span {
+  color: #9eddf4;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.flightTools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.flightTools > .filmLink {
+  font-size: 13px;
+}
+dialog:has(.filmRoom) {
+  width: min(94vw, 980px, 116dvh);
+  max-height: 94dvh;
+}
+dialog:has(.filmRoom) .dialog-body {
+  gap: 12px;
+  padding: 18px 22px;
+}
+.filmRoom {
+  display: grid;
+  gap: 13px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.filmRoom video {
+  display: block;
+  background: #040913;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: 10px;
+  max-height: 64dvh;
+}
+.filmRoom video::cue {
+  font: 1em sans-serif;
+  background: #040913e6;
+  color: white;
+}
+.filmRoom select {
+  margin-top: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chapterLine {
+  border-top: 1px solid #34455f;
+  margin-top: 10px;
+  padding-top: 7px;
+}
+.chapterLine button,
+.filmFiles a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cyan);
+  min-height: 34px;
+  text-align: left;
+}
+@media (max-width: 980px) {
+  .screenLinks {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}
+@media (max-width: 640px) {
+  .screenLinks {
+    left: 13px;
+    right: auto;
+    top: 12px;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .screenLinks .filmLink,
+  .flightTools .filmLink {
+    min-height: 35px;
+    font-size: 12px;
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  .flightTools {
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .toolbar:has(.flightTools) {
+    flex-wrap: wrap;
+  }
+  dialog:has(.filmRoom) {
+    width: 96vw;
+  }
+  dialog:has(.filmRoom) .dialog-body {
+    padding: 12px;
+  }
+  .filmRoom .actions {
+    gap: 8px;
+  }
+  .filmRoom .actions button {
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+}
+@media (forced-colors: active) {
+  .filmLink {
+    border-color: ButtonText;
+  }
+}
