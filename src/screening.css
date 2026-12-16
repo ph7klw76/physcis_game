@@ -478,3 +478,115 @@ footer {
     outline: 1px solid Highlight;
   }
 }
+
+.transport .cinemaButton {
+  width: auto;
+  padding-inline: 11px;
+}
+@media (max-width: 420px) {
+  .downloads {
+    gap: 3px;
+  }
+  .downloads a,
+  .transport .cinemaButton {
+    gap: 4px;
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+}
+
+:is(.screenBar, .screenList, footer)[inert] {
+  visibility: hidden;
+}
+body:has(.projection.cinema) {
+  overflow: hidden;
+}
+.projection.cinema {
+  background: #000;
+  color: white;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-flow: column;
+  justify-content: center;
+  overflow: auto;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.cinema :is(.currentFilm, .screenWords, .downloads a) {
+  display: none;
+}
+.cinema .filmFrame {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  background: black;
+  border-radius: 0;
+}
+.cinema .filmFrame video {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  object-fit: contain;
+  background: black;
+}
+.cinema .captionStrip {
+  font-size: clamp(15px, min(2vw, 3.1dvh), 40px);
+  min-height: calc(2.7em + 12px);
+  padding: 6px 2%;
+  color: white;
+  background: black;
+}
+.cinema .transport {
+  width: min(100%, 1440px);
+  margin-inline: auto;
+  padding: 5px 12px 9px;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.nowPlaying {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 5px;
+  color: #d9e4ef;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cinema .downloads {
+  flex-basis: auto;
+}
+.cinema .transport select {
+  flex-basis: auto;
+}
+@media (max-width: 975px), (max-height: 540px) {
+  .cinema .transport :is(label, select) {
+    display: none;
+  }
+  .cinema .transport {
+    padding: 4px 6px;
+    gap: 5px;
+  }
+  .cinema .captionStrip {
+    font-size: 15px;
+    padding: 3px 6px;
+    min-height: calc(2.7em + 6px);
+  }
+}
+@media (max-width: 560px) and (orientation: portrait) {
+  .cinema .filmFrame {
+    flex: 0 1 auto;
+  }
+  .cinema .filmFrame video {
+    flex: 0 1 auto;
+  }
+  .cinema .captionStrip {
+    min-height: calc(4.05em + 12px);
+  }
+}

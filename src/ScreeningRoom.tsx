@@ -9,6 +9,8 @@ import {
   Play,
   Subtitles,
   ListVideo,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import { FilmScreen } from "./FilmScreen";
 import { filmUrl } from "./filmUrls";
@@ -71,6 +73,9 @@ function ScreeningRoom() {
   const [failure, fail] = useState(false);
   const [requested, request] = useState(false);
   const [blocked, block] = useState(false);
+  const [cinema, setCinema] = useState(false);
+  const projector = useRef<HTMLElement>(null);
+  const cinemaButton = useRef<HTMLButtonElement>(null);
   const player = useRef<HTMLVideoElement>(null);
   const top = useRef<HTMLHeadingElement>(null);
   const playlist = useRef<HTMLElement>(null);
@@ -88,6 +93,42 @@ function ScreeningRoom() {
   const kind = i ? labels[variant] : "Prologue";
   const title = kind + " · " + clip.title;
   const result = outcomes.find((r) => r.id === id);
+
+  // The projection surface outlives the video node. A film change therefore
+  // keeps the projector on screen, with space for the subtitles below it.
+  // Where element fullscreen is unavailable this also works inside the tab.
+  useEffect(() => {
+    if (!cinema) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.fullscreenElement) setCinema(false);
+    };
+    const surface = projector.current!;
+    const changed = () => {
+      if (!document.fullscreenElement) setCinema(false);
+    };
+    document.addEventListener("keydown", key);
+    document.addEventListener("fullscreenchange", changed);
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.removeEventListener("fullscreenchange", changed);
+      if (document.fullscreenElement === surface)
+        void document.exitFullscreen().catch(() => {});
+      cinemaButton.current?.focus({ preventScroll: true });
+      surface.scrollIntoView({ block: "nearest" });
+    };
+  }, [cinema]);
+
+  function toggleCinema() {
+    if (cinema) {
+      setCinema(false);
+      return;
+    }
+    setCinema(true);
+    if (document.fullscreenEnabled && projector.current?.requestFullscreen)
+      void projector.current.requestFullscreen().catch(() => {
+        // Keep the full-window version when the browser denies fullscreen.
+      });
+  }
 
   useEffect(() => {
     const returnToFilm = () => {
@@ -176,7 +217,7 @@ function ScreeningRoom() {
       request(true);
       select(k);
     }
-    if (!next) {
+    if (!next && !cinema) {
       top.current?.focus({ preventScroll: true });
       top.current?.scrollIntoView({ block: "nearest" });
     }
@@ -192,7 +233,7 @@ function ScreeningRoom() {
   const groups = list.filter((r) => r.i === i);
   return (
     <>
-      <header className="screenBar">
+      <header className="screenBar" inert={cinema}>
         <a href={game}>
           <img alt="" width="33" height="33" src="./orbit.svg" /> The Unknown
           Universe
@@ -202,7 +243,11 @@ function ScreeningRoom() {
         </a>
       </header>
       <main className="screening">
-        <section className="projection" aria-label="Selected film">
+        <section
+          className={cinema ? "projection cinema" : "projection"}
+          ref={projector}
+          aria-label="Selected film"
+        >
           <div className="currentFilm">
             <div>
               <p className="filmType">
@@ -285,6 +330,12 @@ function ScreeningRoom() {
             >
               <ChevronRight />
             </button>
+            {cinema && (
+              <span className="nowPlaying" role="status">
+                {i ? number(i) + " · " : ""}
+                {title}
+              </span>
+            )}
             <label>
               <input
                 type="checkbox"
@@ -305,6 +356,21 @@ function ScreeningRoom() {
               </select>
             )}
             <div className="downloads">
+              <button
+                type="button"
+                className="cinemaButton"
+                ref={cinemaButton}
+                aria-label={cinema ? "Exit cinema view" : "Cinema view"}
+                title={
+                  cinema
+                    ? "Exit cinema view (Esc)"
+                    : "Keep the player expanded between films"
+                }
+                onClick={toggleCinema}
+              >
+                {cinema ? <Minimize2 /> : <Maximize2 />}
+                {cinema ? "Exit" : "Cinema"}
+              </button>
               <a download href={filmUrl(id, "mp4")}>
                 <Download />
                 MP4
@@ -347,7 +413,7 @@ function ScreeningRoom() {
             )}
           </details>
         </section>
-        <aside className="screenList">
+        <aside className="screenList" inert={cinema}>
           <h2>
             <ListVideo />
             Screening room
@@ -405,7 +471,7 @@ function ScreeningRoom() {
           )}
         </aside>
       </main>
-      <footer>
+      <footer inert={cinema}>
         Original fictional story with AI-generated performances. The instrument
         displays use simulated data.
       </footer>

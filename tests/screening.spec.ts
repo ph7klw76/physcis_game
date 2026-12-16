@@ -199,3 +199,122 @@ test("Continuous screening follows the chosen story and keeps the viewer's contr
     ),
   ).toBeLessThanOrEqual(1);
 });
+
+test("Cinema view persists between clips and keeps captions outside the frame", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("./screening.html#end-01-hold");
+  const v = page.locator("video");
+  const enter = page.getByRole("button", { name: "Cinema view", exact: true });
+  const leave = page.getByRole("button", { name: "Exit cinema view" });
+  const screen = page.locator(".projection");
+  const faults: string[] = [];
+  page.on("pageerror", (err) => faults.push(err.message));
+  await page.getByLabel("Play next automatically").check();
+  await v.evaluate(async (video: HTMLVideoElement) => {
+    video.muted = true;
+    await video.play();
+    video.pause();
+    video.currentTime = 1;
+  });
+  await enter.click();
+  await expect(leave).toBeVisible();
+  await expect(screen).toHaveClass(/cinema/);
+  await expect(v).toHaveJSProperty("paused", true);
+  if (await page.evaluate(() => document.fullscreenEnabled))
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          document.fullscreenElement?.classList.contains("projection"),
+        ),
+      )
+      .toBe(true);
+  const checkFit = async () => {
+    const bounds = await screen.evaluate((s) => {
+      const box = (selector: string) =>
+        s.querySelector(selector)!.getBoundingClientRect();
+      const video = box("video"),
+        cc = box(".captionStrip"),
+        controls = box(".transport");
+      return [
+        video.top,
+        video.height,
+        cc.top - video.bottom,
+        controls.top - cc.bottom,
+        innerHeight - controls.bottom,
+        innerWidth - controls.right,
+      ];
+    });
+    expect(bounds[1]).toBeGreaterThan(120);
+    for (const distance of bounds) expect(distance).toBeGreaterThanOrEqual(-1);
+  };
+  await checkFit();
+  await v.evaluate(async (video: HTMLVideoElement) => {
+    await video.play();
+    video.currentTime = video.duration - 0.48;
+  });
+  await expect(page).toHaveURL(/#end-01-clear$/, { timeout: 20000 });
+  await expect(v).toHaveJSProperty("paused", false);
+  await expect(screen).toHaveClass(/cinema/);
+  await expect(screen.getByRole("status")).toContainText("Beacon recovered");
+  await expect(page.locator(".captionStrip")).not.toBeEmpty({ timeout: 10000 });
+  await v.evaluate((video: HTMLVideoElement) => video.pause());
+  await checkFit();
+  const time = await v.evaluate((video: HTMLVideoElement) => video.currentTime);
+  await leave.click();
+  await expect(enter).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => Boolean(document.fullscreenElement)))
+    .toBe(false);
+  expect(
+    await v.evaluate((video: HTMLVideoElement) => video.currentTime),
+  ).toBeCloseTo(time, 2);
+  expect(faults).toEqual([]);
+});
+
+test("Cinema view works without the browser fullscreen API", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(document, "fullscreenEnabled", { value: false }),
+  );
+  await page.goto("./screening.html#end-01-clear");
+  const enter = page.getByRole("button", { name: "Cinema view", exact: true });
+  await enter.click();
+  await expect(page.getByRole("link", { name: "Back to game" })).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Exit cinema view" }),
+  ).toBeVisible();
+  for (const [width, height] of [
+    [320, 680],
+    [390, 844],
+    [667, 375],
+    [1024, 768],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const dims = await page.evaluate(() => {
+      const video = document.querySelector("video")!.getBoundingClientRect();
+      const cc = document
+        .querySelector(".captionStrip")!
+        .getBoundingClientRect();
+      const btn = document
+        .querySelector(".cinemaButton")!
+        .getBoundingClientRect();
+      return [
+        video.top,
+        video.height,
+        cc.top - video.bottom,
+        btn.top - cc.bottom,
+        innerHeight - btn.bottom,
+        innerWidth - btn.right,
+      ];
+    });
+    expect(dims[1]).toBeGreaterThan(120);
+    for (const n of dims) expect(n).toBeGreaterThanOrEqual(-1);
+  }
+  await page.keyboard.press("Escape");
+  await expect(enter).toBeFocused();
+  await expect(page.getByRole("link", { name: "Back to game" })).toBeVisible();
+});
