@@ -77,7 +77,7 @@ def inbetweens(movie, times, rife, omit=()):
             rgb(frame), (0, -frame.width % 64, 0, -frame.height % 64), mode="replicate"
         )
 
-    stream = movie.streams.video[0]
+    stream = movie.streams.video[0].cctx
     images = resample(movie.decode(video=0), times, prepare, rife, omit)
     for value in images:
         yield value[:, :, : stream.height, : stream.width]
@@ -290,8 +290,13 @@ marks = {
 
 # Single-exposure defects identified in consecutive frames, not edit cuts.
 reject = {
+    156: [56, 57],  # Isolated patch of cyan just above the hair.
     158: [30, 31, 32],  # Brief intruding edge below the foreground chin.
-    170: [53],  # White flare behind the ear, gone by the following exposure.
+    170: [
+        53,
+        78,
+        79,
+    ],  # A white flare behind the ear and a pink spot above the shoulder.
 }
 
 

@@ -50,6 +50,8 @@ The deployed app needs only the files under `public`, the web code and the assoc
 
 For a full, uninterrupted screening, run `pnpm preview` in one terminal and `pnpm screen` in another. Alternatively set `LIVE_URL` to screen a deployment from the same commit. An optional list of film IDs limits the run, for example `pnpm screen end-01-hold end-01-clear`. The script plays each selected film in real time, exercises the report and practice form for the chosen outcomes and logs completion, seeks, buffering and dropped frames to `test-results/screening.json`. It uses a disposable browser profile. It deliberately submits narrow intervals to reach a hold, then uses the practice answer calculated by the test to reach the second outcome.
 
+To verify a release after deployment, run `node tests/live-release.mjs` at the published commit. It checks the revision and every deployed file against the Pages manifest. It downloads the player URLs for all 31 films, posters and caption tracks, then checks a separate byte range in the middle of each movie. A successful run writes `test-results/release.json`. Run this check separately from Playwright, which clears its output directory before each suite.
+
 ### Screening without a network
 
 Run `node film/export.mjs`, `python film/archive.py` and `node tests/portable.mjs` in order. The export uses the same React player and checks the SHA-256 digest of every published film, poster and caption file. The archive command creates `../finish/Last-Light-Restored.zip` by default. It also accepts a destination ZIP path. The final command tests the staged copy in an offline browser. To test another extraction, set `PORTABLE_DIR` to the directory containing `screening.html`.
