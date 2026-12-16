@@ -91,7 +91,65 @@ def corridor():
     )
 
 
+def lamps(frame):
+    """Find distinct blue-green lamps using the color of the emitted light.
+
+    The panel can move in the picture. Do not impose forty sampling
+    positions, as this would miss an extra lamp or count a reflection.
+    """
+    small = cv2.resize(frame, (960, 540), interpolation=cv2.INTER_AREA)
+    b, g, r = cv2.split(small.astype(np.float32))
+    energy = np.minimum(g, b) - 0.67 * r
+    energy = cv2.GaussianBlur(energy, (15, 15), 3)
+    bright = ((energy > max(50, np.percentile(energy, 99.9) * 0.54)) * 255).astype(
+        "uint8"
+    )
+    _, _, stats, centers = cv2.connectedComponentsWithStats(bright)
+    return np.array(
+        [
+            xy
+            for xy, (_, _, w, h, area) in zip(centers[1:], stats[1:])
+            if area > 72 and w > 8 and h > 6
+        ]
+    )
+
+
+def passengers():
+    event = next(e for e in timeline[9]["events"] if e["slot"] == 0)
+    close = next(s for s in chapter(9, 0) if s.source == 136)
+    (energy,) = meter(
+        "last-light-09",
+        event["start"] + close.start,
+        close.frames,
+        [(0.45, 0.56)],
+        1,
+        0.038,
+    )
+    first, last = energy[:24].mean(), energy[-24:].mean()
+    print("front lamp, green channel", round(first, 1), round(last, 1))
+    assert 0.22 * first < last < 0.70 * first
+    wide = next(s for s in chapter(9, 7) if s.source == 21)
+    event = next(e for e in timeline[9]["events"] if e["slot"] == 7)
+    movie = cv2.VideoCapture("public/films/last-light-09.mp4")
+    try:
+        assert movie.set(cv2.CAP_PROP_POS_FRAMES, event["start"] + wide.start)
+        for index in range(wide.frames):
+            ok, pic = movie.read()
+            assert ok
+            points = lamps(pic)
+            assert len(points) == 40, (index, len(points))
+            # Assess spacing as well as count. A row with one lamp
+            # missing must not be balanced by another row with nine.
+            rows = points[np.argsort(points[:, 1])].reshape(5, 8, 2)
+            assert np.max(np.ptp(rows[:, :, 1], axis=1)) < 24, index
+            assert np.min(np.diff(np.sort(rows[:, :, 0], axis=1), axis=1)) > 27, index
+        print("forty lamps in each of", wide.frames, "frames")
+    finally:
+        movie.release()
+
+
 if __name__ == "__main__":
     endings()
     if "--endings" not in sys.argv:
         corridor()
+        passengers()

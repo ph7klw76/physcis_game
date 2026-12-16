@@ -26,6 +26,7 @@ from practicals import (
     grid_cue,
     rain_light,
     emergency_light,
+    array_light,
 )
 
 torch.set_num_threads(4)
@@ -142,6 +143,8 @@ def grade(base):
 # The clock needs room above the lamps. Keep the right edge of the set,
 # where an observer briefly walks into the shot, outside the composition.
 windows = {
+    136: [1, 34, 112],  # Keep the out-of-focus observer outside the gate.
+    134: [8, 86, 104],  # Isolate the observer from the light at the right edge.
     0: [8, 10, 113],
     40: [16, 0, 107],
 }
@@ -203,6 +206,8 @@ def encode(
                 developed = lamp_cue(developed, n)
             if treatment == "reserve":
                 developed = developed.flip(-1)
+            if treatment in ("dimming", "forty"):
+                developed = array_light(developed, n, treatment == "forty")
             if treatment == "blackout":
                 developed = emergency_light(developed, n)
             if treatment == "single-pulse":
@@ -289,6 +294,11 @@ weather = {3, 18, 27, 59, 72, 73, 74, 75, 118, 148, 149}
 # Exact source in/out marks recorded in 24p camera frames, inclusive.
 # Positive frame positions are 0-based. -1 denotes the final source frame.
 marks = {
+    20: (1, 61),
+    99: (5, 59),
+    129: (1, 49),
+    135: (2, 45),
+    137: (3, 63),
     4: (2, 50),
     112: (46, 71),
     118: (2, 38),
@@ -416,6 +426,8 @@ def expose(shot, rife, net):
             "take-10-6": "steady-panel",
             "take-00-0": "steady-panel",
             117: "reserve",  # Put the red sector at the low end of the dial.
+            136: "dimming",
+            21: "forty",
             108: "blackout",
             151: "three-notes",
             43: "single-pulse",

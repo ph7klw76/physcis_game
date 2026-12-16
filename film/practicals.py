@@ -135,3 +135,40 @@ def emergency_light(pic, n):
     return (
         dusk * (1 - 2.9 * tungsten * (1 - tungsten) * practical * (1 - amber))
     ).clamp(0, 1)
+
+
+def array_light(pic, n, wide=False):
+    """The passenger lights lose power over the captain's question.
+
+    Keep the room light on the glass. The cyan reflection on the rail and
+    the white cores fall with their source. This is a brownout, distinct
+    from the complete extinction of the final two bulbs in the hold.
+    """
+    r, g, b = pic.chunk(3, 1)
+    h, w = pic.shape[-2:]
+    x = torch.arange(w, device=pic.device).float()[None] / w
+    y = torch.arange(h, device=pic.device).float()[:, None] / h
+    cyan = ((torch.minimum(g, b) - r - 0.007) * 4.2).clamp(0, 1)
+    band = ((0.159 - abs(y - 0.54)) * 12).clamp(0, 1)
+    white = ((g - 0.52) * 3).clamp(0, 1) * band * ((x - 0.315) * 17).clamp(0, 1)
+    if wide:
+        white = (
+            ((g - 0.59) * 3).clamp(0, 1)
+            * ((x - 0.1) * 10).clamp(0, 1)
+            * ((0.91 - x) * 10).clamp(0, 1)
+        )
+    mask = torch.maximum(cyan, white)
+    # Far bulbs fade first. The front lamp briefly tries to recover.
+    offset = 9 * (x - 0.45)
+    fall = ((n + offset - 37) / 56).clamp(0, 1)
+    fall = fall.square() * (3 - 2 * fall)
+    amount = 0.67 * fall + 0.20 * math.exp(-(((n - 52) / 8) ** 2))
+    if wide:
+        amount = (
+            0.67
+            - 0.21 * smooth(n / 30)
+            + 0.13 * torch.sin(0.103 * n - 3.4 * x + 1.7 * y) * smooth(n / 20)
+        )
+    floor = pic.new_tensor([0.037, 0.065, 0.077])[None, :, None, None]
+    dark = 0.086 * pic + floor
+    return torch.lerp(pic, dark, mask * amount).clamp(0, 1)

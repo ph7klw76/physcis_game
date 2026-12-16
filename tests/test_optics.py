@@ -9,12 +9,34 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "film"))
+from check_cues import lamps
 from indicators import Indicators
 from motion_review import measure
 from showers import Shower
 
 
 class OpticalChecks(unittest.TestCase):
+    def test_arrival_array_is_counted_from_light(self):
+        # All forty domes are visible, including at low exposure.
+        path = Path(__file__).resolve().parents[1] / "film/cast/headcount.png"
+        original = cv2.imread(str(path))
+        for gain in (1.0, 0.5, 0.38):
+            img = (gain * original).astype("uint8")
+            points = lamps(img)
+            self.assertEqual(len(points), 40)
+            # Moving the whole panel is legitimate, losing or adding a
+            # light must change the count. Test both on the same image.
+            shifted = np.roll(img, (21, -43), axis=(0, 1))
+            self.assertEqual(len(lamps(shifted)), 40)
+            x, y = points[0]
+            h, w = img.shape[:2]
+            x, y = round(x * w / 960), round(y * h / 540)
+            altered = img.copy()
+            altered[200:280, 220:300] = img[y - 40 : y + 40, x - 40 : x + 40]
+            self.assertEqual(len(lamps(altered)), 41)
+            img[y - 40 : y + 40, x - 40 : x + 40] = 10
+            self.assertEqual(len(lamps(img)), 39)
+
     def test_color_change_without_brightness_change(self):
         base = np.full((126, 224, 3), [85, 128, 128], np.uint8)
         pop = base.copy()
