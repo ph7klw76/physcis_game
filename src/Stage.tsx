@@ -445,6 +445,7 @@ const description = [
   "Launch in violet · inward response in cyan",
 ];
 export default function Stage({
+  suspended,
   reading,
   i,
   x,
@@ -457,6 +458,7 @@ export default function Stage({
   z: number;
   last?: Reading;
   seed: string;
+  suspended: boolean;
   reading: number;
 }) {
   const names = [
@@ -480,9 +482,10 @@ export default function Stage({
     real = useRef(false);
   const view = useRef({ spin, gridOn, zoom });
   useEffect(() => {
-    view.current = { spin, gridOn, zoom };
+    // Preserve the student’s view while the briefing owns the display.
+    view.current = { spin: spin && !suspended, gridOn, zoom };
     sceneControls.current();
-  }, [spin, gridOn, zoom]);
+  }, [spin, gridOn, zoom, suspended]);
   const showTime =
     (i === 4 || i === 6) && last && last.x === x && last.z === z && last.y > 0;
   const phase = showTime ? frame / 16 : 0;
@@ -491,10 +494,10 @@ export default function Stage({
     cycle(false);
   }, [x, z, last]);
   useEffect(() => {
-    if (!cycling || !showTime) return;
+    if (suspended || !cycling || !showTime) return;
     const id = setInterval(() => step((n) => (n + 1) % 16), 150);
     return () => clearInterval(id);
-  }, [cycling, showTime]);
+  }, [cycling, showTime, suspended]);
 
   const mount = useRef<HTMLDivElement>(null),
     reset = useRef(() => {});

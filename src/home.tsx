@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, type ReactNode } from "react";
+import { useState, useRef, useLayoutEffect, type ReactNode } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -85,8 +85,15 @@ export function Modal({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current!;
+    // A new briefing can open before the report film has finished.
+    // Pause it before any audio in the overlay starts, keeping its position.
+    document
+      .querySelectorAll<HTMLVideoElement>("main video")
+      .forEach((video) => {
+        if (!video.paused) video.pause();
+      });
     el.showModal();
     return () => el.close();
   }, []);

@@ -795,6 +795,7 @@ function fieldError(l: Lab, k: "forecasts" | "widths", j: number) {
 }
 import { FilmLink } from "./Campaign.tsx";
 export function Laboratory({
+  suspended,
   watch,
   discovery,
   l,
@@ -804,6 +805,7 @@ export function Laboratory({
   advance,
   brief,
 }: {
+  suspended: boolean;
   watch: (n: number) => void;
   discovery: Discovery;
   l: Lab;
@@ -1021,6 +1023,7 @@ export function Laboratory({
               {tab === 0 && (
                 <Suspense fallback={<p>Loading instrument…</p>}>
                   <Stage
+                    suspended={suspended}
                     reading={l.data.length}
                     seed={l.seed}
                     i={l.i}

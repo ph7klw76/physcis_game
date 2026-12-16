@@ -140,6 +140,29 @@ for (const [i, w] of worlds.entries())
       const before = await clock.innerText();
       await page.getByRole("button", { name: "Play cycle" }).click();
       await expect(clock).not.toHaveText(before);
+      if (i === 4) {
+        await page.getByLabel("Orbit camera").click();
+        await page.getByRole("button", { name: /Watch briefing/ }).click();
+        const film = page.locator("dialog video");
+        await expect(film).toHaveJSProperty("paused", false);
+        const still = await clock.textContent();
+        const initial = await film.evaluate(
+          (v: HTMLVideoElement) => v.currentTime,
+        );
+        await expect
+          .poll(() => film.evaluate((v: HTMLVideoElement) => v.currentTime), {
+            timeout: 20000,
+          })
+          .toBeGreaterThan(initial + 0.7);
+        expect(await clock.textContent()).toEqual(still);
+        await page.keyboard.press("Escape");
+        await expect(clock).not.toHaveText(still!);
+        await expect(page.getByLabel("Orbit camera")).toHaveAttribute(
+          "aria-pressed",
+          "true",
+        );
+        await page.getByLabel("Orbit camera").click();
+      }
       await page.getByRole("button", { name: "Pause cycle" }).click();
       await page.getByRole("button", { name: "Rewind" }).click();
       await expect(clock).toContainText("0 s");
@@ -293,8 +316,17 @@ for (const [i, w] of worlds.entries())
       )
       .toBeGreaterThan(0);
     if (i === 0) {
+      // Opening another screen must silence the ending underneath it.
+      await page.getByLabel("Settings", { exact: true }).click();
+      await expect(page.locator("main video")).toHaveJSProperty(
+        "paused",
+        true,
+        { timeout: 1400 },
+      );
+      await page.keyboard.press("Escape");
+      await expect(screen).toHaveJSProperty("paused", true);
+      await expect(screen).toHaveJSProperty("ended", false);
       await screen.evaluate((v: HTMLVideoElement) => {
-        v.pause();
         v.currentTime = 2;
       });
       await expect(outcome.locator(".captionStrip")).toContainText(

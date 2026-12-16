@@ -194,6 +194,7 @@ function App() {
           />
         ) : page === "Lab" ? (
           <Laboratory
+            suspended={!!modal}
             watch={watch}
             key={key}
             l={l}
