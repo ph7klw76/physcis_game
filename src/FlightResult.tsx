@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { FilmScreen } from "./FilmScreen";
+import { Expand, Shrink } from "lucide-react";
 import { worlds, fmt, truth } from "./physics.ts";
 import type { Lab } from "./analysis.ts";
 import lines from "../film/endings.json";
@@ -28,9 +30,10 @@ export function FlightResult({
   const [attempt, record] = useState<number>();
   const [failed, setFailed] = useState(false);
   const [run, replay] = useState(0);
+  const [wide, setWide] = useState(false);
   const success = corrected || clear;
   const url =
-    "./films/end-" +
+    "end-" +
     String(i + 1).padStart(2, "0") +
     "-" +
     (success ? "clear" : "hold");
@@ -53,28 +56,19 @@ export function FlightResult({
     <section
       className={"flightResult " + (success ? "cleared" : "holding")}
       aria-label="Flight outcome"
+      data-wide={wide}
     >
       <div className="flightPlayback">
         {!failed ? (
-          <video
+          <FilmScreen
             key={url + run}
+            film={url}
             aria-label={"Mission outcome " + (i + 1)}
-            src={url + ".mp4"}
-            controls
-            playsInline
             autoPlay={corrected || run > 0 || !reduced}
             muted={!sound}
             preload="metadata"
             onError={() => setFailed(true)}
-          >
-            <track
-              default
-              kind="captions"
-              label="English"
-              srcLang="en"
-              src={url + ".vtt"}
-            />
-          </video>
+          />
         ) : (
           <button
             onClick={() => {
@@ -87,6 +81,22 @@ export function FlightResult({
         )}
       </div>
       <div>
+        {!failed && (
+          <button
+            className="outcomeSize"
+            aria-pressed={wide}
+            onClick={(e) => {
+              const section = e.currentTarget.closest("section");
+              setWide(!wide);
+              requestAnimationFrame(() =>
+                section?.scrollIntoView({ block: "start" }),
+              );
+            }}
+          >
+            {wide ? <Shrink /> : <Expand />}
+            Cinema view
+          </button>
+        )}
         <div className="eyebrow">
           Flight simulation ·{" "}
           {corrected ? "Practice recovery" : success ? "Cleared" : "On hold"}

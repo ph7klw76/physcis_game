@@ -264,7 +264,9 @@ for (const [i, w] of worlds.entries())
     await expect(screen).toHaveAttribute(
       "src",
       new RegExp(
-        "end-" + String(i + 1).padStart(2, "0") + "-(hold|clear)\\.mp4$",
+        "end-" +
+          String(i + 1).padStart(2, "0") +
+          "-(hold|clear)\\.mp4\\?v=[a-f0-9]{16}$",
       ),
     );
     await expect(screen).toHaveJSProperty("paused", true);
@@ -277,6 +279,38 @@ for (const [i, w] of worlds.entries())
         timeout: 18000,
       })
       .toBeGreaterThan(0.05);
+    await expect(screen).toHaveAttribute("poster", /\.jpg\?v=[a-f0-9]{16}$/);
+    await expect(screen).toHaveJSProperty("videoWidth", 1920);
+    await expect(screen).toHaveJSProperty("videoHeight", 1080);
+    await expect
+      .poll(() =>
+        screen.evaluate(
+          (v: HTMLVideoElement) => v.textTracks[0].cues?.length ?? 0,
+        ),
+      )
+      .toBeGreaterThan(0);
+    if (i === 0) {
+      await screen.evaluate((v: HTMLVideoElement) => {
+        v.pause();
+        v.currentTime = 2;
+      });
+      await expect(outcome.locator(".captionStrip")).toContainText(
+        /Mira|Elias/,
+      );
+      const cinema = outcome.getByRole("button", { name: "Cinema view" });
+      const embedded = await screen.boundingBox();
+      await cinema.click();
+      await expect(cinema).toHaveAttribute("aria-pressed", "true");
+      expect((await screen.boundingBox())!.width).toBeGreaterThan(
+        embedded!.width * 1.5,
+      );
+      await expect(screen).toBeInViewport({ ratio: 0.99 });
+      await expect(screen).toHaveJSProperty("paused", true);
+      await expect(screen).toHaveJSProperty("currentTime", 2);
+      await cinema.click();
+      await expect(cinema).toHaveAttribute("aria-pressed", "false");
+      await expect(screen).toHaveJSProperty("currentTime", 2);
+    }
     const grade = await page.locator(".score").innerText();
     if (await outcome.locator("summary").count()) {
       await outcome.locator("summary").click();
@@ -290,7 +324,10 @@ for (const [i, w] of worlds.entries())
       await expect(outcome.getByRole("status")).toContainText(
         "Course corrected",
       );
-      await expect(screen).toHaveAttribute("src", /clear\.mp4$/);
+      await expect(screen).toHaveAttribute(
+        "src",
+        /clear\.mp4\?v=[a-f0-9]{16}$/,
+      );
       await expect
         .poll(() => screen.evaluate((v: HTMLVideoElement) => v.currentTime), {
           timeout: 18000,

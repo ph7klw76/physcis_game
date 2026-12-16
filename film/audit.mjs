@@ -3,6 +3,52 @@ import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 const read = (name) =>
   JSON.parse(readFileSync("film/" + name + ".json", "utf8"));
+const alignment = read("alignment");
+const edits = read("voice-edits");
+assert.equal(Object.keys(alignment).length, 119);
+assert.equal(Object.keys(edits).length, 43);
+for (const [id, line] of Object.entries(alignment)) {
+  assert.equal(line.edges[0], 0, id);
+  assert.equal(line.edges.at(-1), line.samples, id);
+  assert.equal(line.edges.length, line.text.split(/\s+/).length + 1, id);
+  assert.ok(
+    line.edges.every(
+      (n, k) => Number.isInteger(n) && (!k || n > line.edges[k - 1]),
+    ),
+    id,
+  );
+  if (id.endsWith("-clear") || /^\d\d-[068]$/.test(id)) {
+    assert.ok(id in edits, id);
+    const voice = readFileSync("film/voices/" + id + ".wav");
+    assert.equal(voice.length, 44 + 2 * line.samples, id);
+    assert.equal(
+      createHash("sha256").update(voice).digest("hex"),
+      line.sha256,
+      id,
+    );
+  }
+}
+function checkCaptions(id, duration) {
+  const vtt = readFileSync("public/films/" + id + ".vtt", "utf8");
+  const [head, ...entries] = vtt.trim().split(/\n\n+/);
+  assert.equal(head, "WEBVTT");
+  let last = 0;
+  return entries.map((entry) => {
+    const [stamp, ...text] = entry.split("\n");
+    assert.ok(
+      text.length && text.length <= 2 && text.every((l) => l.length <= 42),
+      id + " " + entry,
+    );
+    const [start, end] = stamp.split(" --> ").map((s) => {
+      assert.match(s, /^\d\d:\d\d:\d\d\.\d{3}$/);
+      const [h, m, s2] = s.split(":").map(Number);
+      return 3600 * h + 60 * m + s2;
+    });
+    assert.ok(last <= start && start < end && end < duration, id + " " + stamp);
+    last = end;
+    return { start, end, body: text.join(" ") };
+  });
+}
 const takes = read("performances");
 assert.equal(takes.length, 44);
 const timeline = read("timeline"),
@@ -29,11 +75,27 @@ for (const [i, film] of timeline.entries()) {
     record.seconds <= 120 && Math.abs(record.seconds - film.frames / 30) < 0.04,
   );
   assert.equal(film.events.length, 9);
+  const cues = checkCaptions(film.id, record.seconds);
+  assert.equal(cues.length, record.cues);
   let cursor = 0;
   for (const [j, ev] of film.events.entries()) {
     assert.equal(ev.role, story[i].speakers[j]);
     assert.equal(ev.slot, story[i].order[j]);
     assert.equal(ev.text, story[i].lines[j]);
+    const line = alignment[String(i).padStart(2, "0") + "-" + ev.slot];
+    assert.equal(line.text, ev.text);
+    assert.equal(line.samples, ev.samples);
+    const at = ev.voice / 30,
+      until = at + ev.samples / 24000;
+    const spoken = cues.filter(
+      (c) => c.start >= at - 0.001 && c.end <= until + 0.001,
+    );
+    assert.ok(Math.abs(spoken.at(0)?.start - at) < 0.001);
+    assert.ok(Math.abs(spoken.at(-1)?.end - until) < 0.001);
+    assert.equal(
+      spoken.map((c) => c.body).join(" "),
+      "[" + ev.role + "] " + ev.text,
+    );
     assert.equal(ev.start, cursor);
     assert.ok(ev.voice >= cursor && ev.voice + ev.samples / 800 <= ev.end);
     cursor = ev.end;
@@ -61,19 +123,66 @@ for (const [index, record] of results.entries()) {
   );
   assert.ok(record.frames >= 72 && record.frames <= 24 * 120);
   assert.ok(Math.abs(record.seconds - record.frames / 24) < 0.001);
-  for (const ext of ["mp4", "vtt"]) {
+  assert.ok(
+    record.audioCorrelation > 0.94 &&
+      record.LUFS > -20 &&
+      record.LUFS < -14 &&
+      record.dBTP < -0.9,
+  );
+  for (const ext of ["mp4", "jpg", "vtt"]) {
     const bytes = readFileSync("public/films/" + record.id + "." + ext);
     assert.equal(
       createHash("sha256").update(bytes).digest("hex"),
       record.hashes[ext],
     );
-    if (ext === "vtt")
-      assert.ok(
-        bytes
-          .toString()
-          .includes("[" + record.speaker + "] " + endings[i][clear ? 1 : 2]),
+    if (ext === "vtt") {
+      const file = bytes.toString();
+      const cues = checkCaptions(record.id, record.seconds);
+      assert.equal(cues.length, record.cues);
+      const expected = endings[i][clear ? 1 : 2];
+      assert.equal(alignment[record.id].text, expected);
+      const dialogue = cues.filter(
+        (c) => !["[Rain falls]", "[Three notes]"].includes(c.body),
       );
+      assert.ok(
+        Math.abs(
+          dialogue.at(-1).end -
+            dialogue[0].start -
+            alignment[record.id].samples / 24000,
+        ) < 0.0011,
+      );
+      const spoken = file
+        .replace(
+          /WEBVTT|[\d:.]+ --> [\d:.]+|\[Rain falls\]|\[Three notes\]/g,
+          "",
+        )
+        .trim()
+        .replace(/\s+/g, " ");
+      assert.equal(
+        spoken,
+        "[" + record.speaker + "] " + endings[i][clear ? 1 : 2],
+      );
+    }
   }
+}
+// Decode-derived cadence measurements are bound to the actual published bytes.
+// This detects stale checks after a re-encode. It does not assess aesthetics.
+const motion = read("continuity");
+const prior = read("continuity-before");
+assert.equal(motion.length, 31);
+assert.equal(prior.length, 31);
+for (const [i, record] of [...checks, ...results].entries()) {
+  const m = motion[i];
+  assert.equal(m.id, record.id);
+  assert.equal(prior[i].id, record.id);
+  assert.equal(m.sha256, record.hashes.mp4, record.id);
+  assert.notEqual(m.sha256, prior[i].sha256, record.id);
+  assert.equal(m.frames, record.frames);
+  assert.equal(m.hz, i < 11 ? 30 : 24);
+  assert.equal(m.internalBlack, 0, record.id);
+  assert.equal(m.impulses, 0, record.id);
+  assert.ok(m.pairs > 0.4 * m.frames && m.pairs < m.frames, record.id);
+  assert.ok(m.isolated >= 0 && m.isolated / m.pairs < 0.01, record.id);
 }
 console.log(
   "Campaign files, measured timings and 44 character takes verified for eleven films and 20 outcome clips.",

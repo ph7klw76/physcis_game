@@ -4,6 +4,8 @@ import { worlds } from "./physics.ts";
 import { starters } from "./inquiry.ts";
 import films from "../film/timeline.json";
 import "./campaign.css";
+import { filmUrl } from "./filmUrls";
+import { FilmScreen } from "./FilmScreen";
 
 export const timecode = (seconds: number) =>
   Math.floor(seconds / 60) +
@@ -46,6 +48,30 @@ function FirstTest({ i }: { i: number }) {
   );
 }
 
+export function FilmMenu({
+  episode,
+  play,
+}: {
+  episode: number;
+  play: (n: number) => void;
+}) {
+  return (
+    <select
+      className="filmMenu"
+      aria-label="Campaign films"
+      value={episode}
+      onChange={(e) => play(+e.target.value)}
+    >
+      {films.map((a, i) => (
+        <option value={i} key={a.id}>
+          {i ? String(i).padStart(2, "0") + " · " + a.world : "Prologue"} —{" "}
+          {a.title}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 export function Campaign({
   mission,
   episode,
@@ -58,31 +84,19 @@ export function Campaign({
   enter: (i: number) => void;
 }) {
   const f = films[episode],
-    url = "./films/" + f.id;
+    url = filmUrl(f.id, "mp4");
   const player = useRef<HTMLVideoElement>(null);
   const [failed, error] = useState(false);
   const [ended, finish] = useState(false);
   const [silent, setSilent] = useState(false);
-  const [caption, setCaption] = useState("");
   const [act, switchAct] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [blocked, setBlocked] = useState(false);
   useEffect(() => {
     const v = player.current!;
-    if (!v.hasAttribute("src")) v.src = url + ".mp4";
+    if (!v.hasAttribute("src")) v.src = url;
     let active = true;
-    // Follow native CC controls but keep inline text below the experiment.
-    const track = v.textTracks[0];
-    function readCue() {
-      const cue =
-        track?.mode === "showing"
-          ? (track.activeCues?.[0] as VTTCue | undefined)
-          : undefined;
-      setCaption(cue?.text.replace(/\s+/g, " ") ?? "");
-    }
-    track?.addEventListener("cuechange", readCue);
-    v.textTracks.addEventListener("change", readCue);
-    readCue();
+    v.closest("dialog")?.scrollTo(0, 0);
     async function begin() {
       try {
         await v.play();
@@ -104,8 +118,6 @@ export function Campaign({
     void begin();
     return () => {
       active = false;
-      track?.removeEventListener("cuechange", readCue);
-      v.textTracks.removeEventListener("change", readCue);
       // Release the audio device, decoder and pending range requests on skip.
       v.pause();
       v.removeAttribute("src");
@@ -122,26 +134,10 @@ export function Campaign({
   }
   return (
     <section className="filmRoom">
-      <label>
-        Campaign films
-        <select value={episode} onChange={(e) => play(+e.target.value)}>
-          {films.map((a, i) => (
-            <option value={i} key={a.id}>
-              {i ? String(i).padStart(2, "0") + " · " + a.world : "Prologue"} —{" "}
-              {a.title}
-            </option>
-          ))}
-        </select>
-      </label>
-      <video
-        data-has-cue={!!caption}
-        key={f.id}
-        ref={player}
-        controls
-        playsInline
+      <FilmScreen
+        film={f.id}
+        player={player}
         aria-label={f.title + " video"}
-        poster={url + ".jpg"}
-        src={url + ".mp4"}
         onError={() => error(true)}
         onTimeUpdate={(e) => {
           const frame = e.currentTarget.currentTime * 30;
@@ -156,20 +152,7 @@ export function Campaign({
           setBlocked(false);
         }}
         onEnded={() => (mission ? enter(episode - 1) : finish(true))}
-      >
-        <track
-          kind="captions"
-          label="English"
-          srcLang="en"
-          src={url + ".vtt"}
-          default
-        />
-      </video>
-      {!failed && (
-        <div className="captionStrip" aria-hidden="true">
-          {caption}
-        </div>
-      )}
+      />
       {!failed && (
         <div className="filmDeck" role="group" aria-label="Briefing controls">
           {([0, 4, 8] as const).map((index, n) => (
@@ -275,10 +258,10 @@ export function Campaign({
         ))}
       </details>
       <div className="actions filmFiles">
-        <a download href={url + ".mp4"}>
+        <a download href={url}>
           <Download /> Download MP4
         </a>
-        <a download href={url + ".vtt"}>
+        <a download href={filmUrl(f.id, "vtt")}>
           <Subtitles /> English captions
         </a>
       </div>

@@ -3,6 +3,15 @@ import { readFileSync } from "node:fs";
 const films: typeof import("../film/timeline.json") = JSON.parse(
   readFileSync("film/timeline.json", "utf8"),
 );
+const fileRecords: Array<{ id: string; hashes: Record<string, string> }> =
+  JSON.parse(readFileSync("film/checks.json", "utf8"));
+const movie = (id: string, ext = "mp4") =>
+  "./films/" +
+  id +
+  "." +
+  ext +
+  "?v=" +
+  fileRecords.find((f) => f.id === id)!.hashes[ext].slice(0, 16);
 import { worlds } from "../src/physics.ts";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -26,7 +35,12 @@ for (const width of [390, 1280])
           await expect(page.getByLabel("First experiment")).toContainText(
             worlds[i - 1].y.toLowerCase(),
           );
-        await expect(player).toHaveAttribute("src", "./films/" + f.id + ".mp4");
+        await expect(player).toHaveAttribute("src", movie(f.id));
+        await expect(player).toHaveAttribute("poster", movie(f.id, "jpg"));
+        await expect(player.locator("track")).toHaveAttribute(
+          "src",
+          movie(f.id, "vtt"),
+        );
         await expect
           .poll(() => player.evaluate((v: HTMLVideoElement) => v.readyState), {
             timeout: 24000,
@@ -141,10 +155,7 @@ for (const width of [360, 1280])
         const card = page.locator(".card").nth(i);
         if (i === 0) await card.press("Enter");
         else await card.click();
-        await expect(video).toHaveAttribute(
-          "src",
-          "./films/" + films[i + 1].id + ".mp4",
-        );
+        await expect(video).toHaveAttribute("src", movie(films[i + 1].id));
         await expect(page.getByLabel("Campaign films")).toHaveValue(
           String(i + 1),
         );
@@ -221,9 +232,118 @@ test("Muted playback fallback and inaccessible film never lock the lab", async (
     .locator(".toolbar")
     .getByText("Universes", { exact: true })
     .click();
-  await page.route("**/films/*.mp4", (r) => r.abort());
+  await page.route("**/films/*.mp4*", (r) => r.abort());
   await page.locator(".card").nth(1).click();
   await expect(page.getByRole("alert")).toContainText("Playback failed");
   await page.getByRole("button", { name: "Go to lab 02" }).click();
   await expect(page.locator("h1")).toHaveText(worlds[1].title);
+});
+
+test("Every outcome decodes at full resolution with a matched poster and caption track", async ({
+  page,
+}) => {
+  test.setTimeout(240000);
+  await page.goto("./");
+  const outcomes: Array<{
+    id: string;
+    frames: number;
+    cues: number;
+    hashes: Record<string, string>;
+  }> = JSON.parse(readFileSync("film/outcome-checks.json", "utf8"));
+  expect(outcomes.length).toBe(20);
+  for (const record of outcomes) {
+    const data = await page.evaluate(async ({ id, hashes }) => {
+      const video = document.createElement("video");
+      const track = document.createElement("track");
+      const get = (ext: string) =>
+        "./films/" + id + "." + ext + "?v=" + hashes[ext].slice(0, 16);
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = "auto";
+      video.src = get("mp4");
+      const poster = new Image();
+      poster.src = get("jpg");
+      track.kind = "captions";
+      track.srclang = "en";
+      track.default = true;
+      const loaded = new Promise<void>((resolve, reject) => {
+        track.onload = () => resolve();
+        track.onerror = () => reject(new Error(id + " captions failed"));
+      });
+      track.src = get("vtt");
+      video.append(track);
+      document.body.append(video);
+      try {
+        const bounded = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error(id + " playback timeout")), 20000),
+        );
+        await Promise.race([
+          bounded,
+          Promise.all([loaded, poster.decode(), video.play()]),
+        ]);
+        video.pause();
+        const seek = new Promise<void>(
+          (resolve) => (video.onseeked = () => resolve()),
+        );
+        video.currentTime = video.duration - 0.26;
+        await Promise.race([bounded, seek]);
+        const cues = Array.from(track.track.cues ?? []);
+        return {
+          dimensions: [video.videoWidth, video.videoHeight],
+          image: [poster.naturalWidth, poster.naturalHeight],
+          cues: cues.length,
+          seconds: video.duration,
+          lastCue: cues.at(-1)?.endTime ?? 0,
+          decoded: video.readyState,
+          seek: video.currentTime,
+        };
+      } finally {
+        video.removeAttribute("src");
+        video.load();
+        video.remove();
+      }
+    }, record);
+    expect(data.dimensions, record.id).toEqual([1920, 1080]);
+    expect(data.image).toEqual([1280, 720]);
+    expect(data.cues).toBe(record.cues);
+    expect(data.lastCue).toBeLessThan(data.seconds);
+    expect(data.seconds).toBeCloseTo(record.frames / 24, 1);
+    expect(data.seek).toBeGreaterThan(data.seconds - 0.4);
+    expect(data.decoded).toBeGreaterThanOrEqual(2);
+  }
+});
+
+test("In short windows, the picture, caption and skip controls fit together", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.locator(".card").first().click();
+  const screen = page.locator("video");
+  await expect(page.locator(".captionStrip")).toContainText("[Elias]", {
+    timeout: 20000,
+  });
+  await screen.evaluate((v: HTMLVideoElement) => v.pause());
+  for (const [width, height] of [
+    [1280, 720],
+    [844, 390],
+    [667, 375],
+    [390, 844],
+    [320, 658],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const box = await screen.boundingBox();
+    expect(box!.width / box!.height).toBeCloseTo(16 / 9, 2);
+    for (const current of [
+      screen,
+      page.locator(".captionStrip"),
+      page.getByRole("button", { name: "Go to lab 01" }),
+    ]) {
+      await expect(current).toBeInViewport({ ratio: 0.995 });
+    }
+    expect(
+      await page
+        .getByRole("dialog")
+        .evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(1);
+  }
 });

@@ -2340,7 +2340,7 @@ a.guideLink {
 }
 .flightResult {
   display: grid;
-  grid-template-columns: minmax(230px, 36%) minmax(0, 1fr);
+  grid-template-columns: minmax(282px, 46%) minmax(0, 1fr);
   background: linear-gradient(140deg, #1d2d3b, #0a1420);
   border: 1px solid #415164;
   align-items: center;
@@ -2349,12 +2349,44 @@ a.guideLink {
   gap: 20px;
   margin: 0 0 20px;
 }
-.flightPlayback video {
-  display: block;
-  background: #020507;
-  width: 100%;
+.flightPlayback {
+  container-type: inline-size;
+}
+.flightPlayback .captionStrip {
+  font-size: clamp(14px, 3cqw, 19px);
+  min-height: calc(4.05em + 8px);
+}
+@container (min-width:460px) {
+  .flightPlayback .captionStrip {
+    min-height: calc(2.7em + 8px);
+  }
+}
+.flightResult .outcomeSize {
+  float: right;
+  gap: 6px;
+  padding: 6px 10px;
+  min-height: 36px;
+  color: #b2e9ff;
+  border: 1px solid #446176;
   border-radius: 8px;
-  aspect-ratio: 16/9;
+  background: #071521;
+  font-size: 13px;
+  margin: 0 0 6px 8px;
+}
+.flightResult .outcomeSize[aria-pressed="true"] {
+  border-color: var(--cyan);
+}
+.flightResult .outcomeSize svg {
+  width: 16px;
+  height: 16px;
+}
+.flightResult[data-wide="true"] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.flightResult[data-wide="true"] .flightPlayback {
+  justify-self: center;
+  width: min(100%, max(364px, 128dvh));
 }
 .flightResult .eyebrow {
   color: #81efce;
@@ -2400,8 +2432,11 @@ a.guideLink {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
-  .flightResult video {
-    max-height: 225px;
+  .flightResult .outcomeSize {
+    display: none;
+  }
+  .flightResult[data-wide="true"] .flightPlayback {
+    width: 100%;
   }
   .rig .control-line {
     flex-wrap: wrap;

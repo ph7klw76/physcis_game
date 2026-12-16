@@ -76,10 +76,12 @@ export function Header({
 export function Modal({
   title,
   close,
+  header,
   children,
 }: {
   title: string;
   close: () => void;
+  header?: ReactNode;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -100,6 +102,7 @@ export function Modal({
       <div className="dialog-body">
         <div className="row">
           <h2>{title}</h2>
+          {header}
           <button aria-label="Close" onClick={close}>
             <X />
           </button>

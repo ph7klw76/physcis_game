@@ -11,7 +11,7 @@ import {
   num,
   type History,
 } from "./home.tsx";
-import { Campaign, FilmLink } from "./Campaign.tsx";
+import { Campaign, FilmLink, FilmMenu } from "./Campaign.tsx";
 import { Guide, Brief } from "./Guidance.tsx";
 import { Laboratory } from "./Lab.tsx";
 import { init, assess, adaptiveLevel, type Lab } from "./analysis.ts";
@@ -238,6 +238,11 @@ function App() {
         <Modal
           key={modal}
           title={modal}
+          header={
+            modal === "Last Light" && (
+              <FilmMenu episode={episode} play={watch} />
+            )
+          }
           close={() =>
             modal === "Last Light" && mission ? enter(episode - 1) : show("")
           }
