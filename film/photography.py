@@ -301,20 +301,8 @@ action[246] = (
 )
 
 
-action[210] = (
-    "Camera fixed on the pilot only, alone in his seat. He keeps his gaze on the camera with a deepening frown, his eyes widen slightly with alarm and he takes a small breath. He blinks once. Lips pressed together in silence. Subtle motion of the blue horizon behind the window. His shoulders stay down and his hands remain out of view."
-)
 action[255] = (
     "A steady medium close up of the flight director in navy, her face always towards the camera as she listens in silence. Her eyes shift up a little towards a voice above the lens. One eyebrow lifts in thought. Her lips are closed. A quick blink. One silhouette moves quietly beyond the partition. Soft, constant light from the screens."
-)
-action[261] = (
-    "Steady level medium close up. A woman in a navy work shirt holds eye contact with the camera, then glances to her right and back to camera. A subtle intake of breath, one quick blink. Lips pressed together in silence. A blurred colleague working at a desk, quiet in soft, steady amber light."
-)
-action[266] = (
-    "Steady centered medium close up. The engineer in orange stares at us, her lips closed in attentive silence. Her brow knits slightly in concentration, she blinks and gives the smallest tilt of her head. Gentle breath, calm and thoughtful, unchanging warm light from the lamp to the right. The steel cabin is still."
-)
-action[275] = (
-    "The flight director in a navy shirt is listening to a voice, her eyes moist with relief and lips pressed together. She glances to her left and returns to the camera, breathing steadily. A single natural blink. Very subtle movement of the technicians behind. Warm steady practical lighting, camera locked on her face."
 )
 
 
@@ -335,6 +323,20 @@ action[296] = (
 )
 action[305] = (
     "Very still close up. An intent flight director in a dark work shirt gazes directly at us. Her lips remain firmly pressed together. A natural blink and a tiny nod of reassurance, very subtle restrained emotion. The dimly visible team behind her stand up slowly, watching a monitor. Warm morning light in the room, steady exposure."
+)
+
+
+action[210] = (
+    "Quiet still portrait. The seated man with the moustache listens in silence, staring at us intently with lips firmly pressed together. He raises his eyebrows a little and blinks naturally. The cabin window behind him shows a thin glimpse of moving clouds. Locked tripod, steady cabin light."
+)
+action[261] = (
+    "Stationary frontal portrait, the flight director is listening very closely, dark brown eyes fixed steadily on the viewer, holding her lips shut in silence. Her face stays perfectly centered. Small nod, soft blink. A crew member in the background is working quietly, slow out of focus movement on the upper deck, gentle warm light."
+)
+action[266] = (
+    "Close frontal portrait of the woman engineer in orange at the recording desk holding a long silent direct look into the lens. Her eyes are wide and attentive, she subtly lifts her chin, lips firmly closed. She breathes and barely moves her head. Warm amber light in the laboratory, silent and contemplative. Fixed camera."
+)
+action[275] = (
+    "Cinematic locked-off portrait, the woman in navy stares into camera with her lips tightly closed, silent and thoughtful. A subtle compassionate expression in her eyes. A faint breeze moves the loose wisps of hair around her forehead. Behind her, a blurred technician works at a monitor. Constant soft lighting."
 )
 
 
