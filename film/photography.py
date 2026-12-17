@@ -331,14 +331,18 @@ action[275] = (
 )
 
 
-action[280] = (
-    "Steady medium close-up. A silent pilot with a dark moustache, jaw set and lips pressed together, sitting completely still and facing us. He concentrates, staring straight at the viewer. His eyes narrow slightly and he blinks just once. Slight breath. A soft blue horizon moving past the port on the left. Locked camera, even light."
-)
-action[285] = (
-    "Quiet, still medium close-up. An officer in navy waiting for a sign, silent. Her lips remain fully sealed. She keeps her thoughtful gaze on the camera, tilting her head very slightly, a gentle blink. Curls catching a rim light. A colleague crossing in the background in soft focus. Locked camera."
-)
 action[296] = (
     "Quiet, tired woman in an orange pressure suit looking into the lens intently. She remains absolutely silent, lips sealed and held together, a deep breath as her expression softens, a little moisture in the eyes. Calm. Subtle movement in the corridor behind. Constant glow of the lamps. Locked-off close-up."
+)
+
+
+action[280] = (
+    "Portrait in a spaceship cabin. The man sits in silence and inhales, his lips sealed as he looks the viewer in the eye. He raises his eyebrows very slightly in surprise. Even unchanging light from the window at camera left. Earth drifts slowly past. Stationary camera."
+)
+
+
+action[285] = (
+    "A very still portrait in a flight control center. The woman with black curly hair in a navy shirt looks straight at us with her lips pressed together, listening in silence. Her head remains centered. Her brows lower in concentration. A single blink. Very soft breathing. The camera is still. Steady soft light. A technician walks along the upper floor behind her."
 )
 
 
