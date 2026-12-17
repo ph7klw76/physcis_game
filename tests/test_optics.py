@@ -75,6 +75,27 @@ class OpticalChecks(unittest.TestCase):
         )
         np.testing.assert_array_equal(fixed[:, 218:], bad[:, 218:])
 
+    def test_panel_tracks_mist_shot_and_removes_green_spill(self):
+        rng = np.random.default_rng(230)
+        plate = np.full((608, 1088, 3), [34, 27, 20], np.uint8)
+        plate[360:410, 5:50] = rng.integers(25, 90, (50, 45, 3), np.uint8)
+        plate[400:410, 90:101] = [14, 187, 89]
+        y, x = np.mgrid[:608, :1088]
+        plate[x + y >= 543] = [193, 144, 98]
+        bad = np.roll(plate, (1, -2), (0, 1))
+        bad[400:420, 75:129] = [22, 203, 90]
+        bad[430:438, 52:64] = [36, 202, 97]
+        sleeve = x + y >= 545
+        bad[sleeve] = [164, 122, 66]
+        lamps = Indicators(cloud=True)
+        lamps(plate)
+        np.testing.assert_allclose(lamps.track(bad), [1, -2], atol=0.15)
+        fixed = lamps(bad.copy())
+        np.testing.assert_array_equal(fixed[sleeve], bad[sleeve])
+        np.testing.assert_allclose(fixed[405, 93], [14, 187, 89], atol=1)
+        for y, x in [(415, 127), (435, 58), (415, 83)]:
+            np.testing.assert_allclose(fixed[y, x], [34, 27, 20], atol=1)
+
     def test_shower_motion_extents_and_repeatability(self):
         for source in [72, 73]:
             with self.subTest(source=source):

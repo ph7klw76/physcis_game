@@ -287,6 +287,14 @@ for episode in range(11):
         )
 
 
+action[216] = (
+    "Fixed cinematic medium close-up. The engineer in a worn orange flight suit stares straight into the camera with a worried, urgent, slightly stern expression, a natural blink and a very slight tilt of her head. Her lips are pressed together in complete silence. A warm glint of light in the background, soft breathing."
+)
+action[210] = (
+    "In a locked-off medium close-up, this pilot stares straight ahead at us in complete silence. His eyes widen slightly in alarm. A brief blink, quiet breath and a tiny forward movement as the blue horizon glides outside the cabin window. His lips remain closed, serious intent gaze on the lens."
+)
+
+
 def prompt(k):
     if k == -1:
         return negative

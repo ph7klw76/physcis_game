@@ -27,19 +27,29 @@ def peak(scores):
 class Indicators:
     clean = None
 
+    def __init__(self, cloud=False):
+        self.cloud = cloud
+
     def setup(self, frame):
         h, w, _ = frame.shape
         assert (h, w) == (608, 1088)
-        self.margin = m = 26
-        self.y, self.x = np.mgrid[320:480, 34:218].astype(np.float32)
-        self.patch = np.s_[320:480, 34:218]
-        self.search = np.s_[320 - m : 480 + m, 34 - m : 218 + m]
+        self.margin = m = 8 if self.cloud else 26
+        self.left = left = 9 if self.cloud else 34
+        self.y, self.x = np.mgrid[320:480, left:218].astype(np.float32)
+        self.patch = np.s_[320:480, left:218]
+        self.search = np.s_[320 - m : 480 + m, left - m : 218 + m]
         self.clean = frame[self.search].astype(np.float32)
         self.radius = np.hypot(
             (self.x - 125) / 69, (self.y - 403 + 0.16 * (self.x - 125)) / 46
         )
         # Estimate translation by least squares on the surrounding metal.
         self.weight = np.clip(4 * (self.radius - 1.05), 0, 1)
+        if self.cloud:
+            # This lens sees sky reflections along the window. Track
+            # the screw below the sill, clear of both the sky and the lamps.
+            self.weight = ((self.x < 34) & (self.y > 377) & (self.y < 404)).astype(
+                np.float32
+            )
         target = frame[self.patch].mean(2, dtype=np.float32)
         self.template = target * self.weight
 
@@ -58,13 +68,29 @@ class Indicators:
         y = self.y - dy
         x = self.x - dx
         radius = np.hypot((x - 125) / 82, (y - 403 + 0.16 * (x - 125)) / 58)
+        if self.cloud:
+            radius = np.hypot((x - 91) / 97, (y - 415 + 0.23 * (x - 91)) / 51)
         weight = np.clip((1 - radius) / 0.33, 0, 1)
         weight = weight**2 * (3 - 2 * weight)
         # Stay outside the nearer shoulder in the captain's close-up.
         guard = np.clip((183 - x - 0.68 * (y - 417)) / 17, 0, 1)
+        if self.cloud:
+            boundary = self.x + self.y
+            guard = np.clip((539 - boundary) / 4, 0, 1)
+            # Hold out the warm cloth as it moves in front of the
+            # panel. Suppress the green fringe right up to its edge.
+            patch = frame[self.patch].astype(np.float32)
+            spill = np.clip((patch[..., 1] - patch[..., 0] + 7) / 12, 0, 1)
+            spill *= np.clip((557 - boundary) / 5, 0, 1)
+            guard = np.maximum(guard, spill)
+            guard *= np.clip((self.x - self.left) / 16, 0, 1)
+            # Extend the last pixels of dark metal in the first exposure,
+            # never a copy of the original sleeve.
+            extra = np.maximum(x + y - 537, 0) / 2
+            x, y = x - extra, y - extra
         weight *= guard**2 * (3 - 2 * guard)
         mask = weight > 0
-        coords = (y[mask] - 320 + self.margin, x[mask] - 34 + self.margin)
+        coords = (y[mask] - 320 + self.margin, x[mask] - self.left + self.margin)
         region = frame[self.patch]
         for index in range(3):
             channel = region[..., index]

@@ -190,10 +190,10 @@ def encode(
             "x264-params": "keyint=30",
         }
         repair = None
-        if treatment == "steady-panel":
+        if treatment in ("steady-panel", "cloud-panel"):
             from indicators import Indicators
 
-            repair = Indicators()
+            repair = Indicators(cloud=treatment == "cloud-panel")
         for n, pic in enumerate(inbetweens(movie, times, rife, omit, repair)):
             if proof and n == 2:
                 from PIL import Image
@@ -453,6 +453,7 @@ def expose(shot, rife, net):
         treatment = {
             "take-10-6": "steady-panel",
             "take-00-0": "steady-panel",
+            "take-03-0": "cloud-panel",
             117: "reserve",  # Put the red sector at the low end of the dial.
             136: "dimming",
             21: "forty",
