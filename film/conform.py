@@ -349,6 +349,9 @@ marks = {
 
 # Single-exposure defects identified in consecutive frames, not edit cuts.
 reject = {
+    "take-09-0": [
+        84
+    ],  # Single reflection by the port before sunlight reaches the cabin.
     "take-06-5": [47],  # Broad blue flash during a blink at Control.
     17: [43],  # Specular flash on the watch glass.
     27: [59],  # Bright red flash across one panel.

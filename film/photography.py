@@ -309,17 +309,8 @@ action[255] = (
 action[276] = (
     "Silence. The engineer in orange looks straight at the camera with quiet intensity, brow gathered in concentration. Her lips are sealed and her face stays centered as she breathes softly. One slow blink. The two people at the sides work methodically, seen in soft focus. Locked camera, soft steady red cabin light."
 )
-action[280] = (
-    "The camera rests steadily on a pilot listening, absolutely still in his seat. He looks at us curiously, raises an eyebrow slightly and blinks, lips pressed together in silence. Soft cool cabin ambience and a slow-moving blue horizon outside the glass. Constant exposure and even lighting."
-)
-action[285] = (
-    "Fixed camera. A woman at a console in the control room is listening very attentively, eyes focused right on the lens as she gives a tiny nod. Her mouth stays closed and she blinks once. One blurred crew member walks along the mezzanine in soft focus. Warm steady light, calm quiet tension."
-)
 action[290] = (
     "Fixed cinematic portrait. The pilot is listening to important news. A small expression of joy in his eyes starts to turn to concern as he slightly raises his eyebrows and looks toward the lens. He blinks quietly and keeps his lips sealed. Blue clouds drift slowly past the window. Warm, even, steady sunlight."
-)
-action[296] = (
-    "Steady locked close-up. An engineer in orange leans over a row of soft blue lamps, gazing directly at us with enormous relief. She blinks and a very slight smile reaches her eyes. Her lips stay pressed together. She listens, silent. Two people work quietly in the background. Calm even light on her face."
 )
 action[305] = (
     "Very still close up. An intent flight director in a dark work shirt gazes directly at us. Her lips remain firmly pressed together. A natural blink and a tiny nod of reassurance, very subtle restrained emotion. The dimly visible team behind her stand up slowly, watching a monitor. Warm morning light in the room, steady exposure."
@@ -337,6 +328,17 @@ action[266] = (
 )
 action[275] = (
     "Cinematic locked-off portrait, the woman in navy stares into camera with her lips tightly closed, silent and thoughtful. A subtle compassionate expression in her eyes. A faint breeze moves the loose wisps of hair around her forehead. Behind her, a blurred technician works at a monitor. Constant soft lighting."
+)
+
+
+action[280] = (
+    "Steady medium close-up. A silent pilot with a dark moustache, jaw set and lips pressed together, sitting completely still and facing us. He concentrates, staring straight at the viewer. His eyes narrow slightly and he blinks just once. Slight breath. A soft blue horizon moving past the port on the left. Locked camera, even light."
+)
+action[285] = (
+    "Quiet, still medium close-up. An officer in navy waiting for a sign, silent. Her lips remain fully sealed. She keeps her thoughtful gaze on the camera, tilting her head very slightly, a gentle blink. Curls catching a rim light. A colleague crossing in the background in soft focus. Locked camera."
+)
+action[296] = (
+    "Quiet, tired woman in an orange pressure suit looking into the lens intently. She remains absolutely silent, lips sealed and held together, a deep breath as her expression softens, a little moisture in the eyes. Calm. Subtle movement in the corridor behind. Constant glow of the lamps. Locked-off close-up."
 )
 
 
