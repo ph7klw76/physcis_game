@@ -5,10 +5,12 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
+import av
 import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "film"))
+from camera_color import pixels
 from check_cues import lamps
 from indicators import Indicators
 from motion_review import measure
@@ -16,6 +18,15 @@ from showers import Shower
 
 
 class OpticalChecks(unittest.TestCase):
+    def test_red_from_tagged_and_untagged_yuv(self):
+        # Limited-range red in BT.709 and in BT.601 with unknown primaries.
+        for matrix, y, u in [(1, 63, 102), (2, 81, 90)]:
+            sample = np.empty((48, 32), "uint8")
+            sample[:32], sample[32:40], sample[40:] = y, u, 240
+            src = av.VideoFrame.from_ndarray(sample, format="yuv420p")
+            src.colorspace = matrix
+            np.testing.assert_allclose(pixels(src)[16, 16], [0, 0, 255, 255], atol=3)
+
     def test_arrival_array_is_counted_from_light(self):
         # All forty domes are visible, including at low exposure.
         path = Path(__file__).resolve().parents[1] / "film/cast/headcount.png"

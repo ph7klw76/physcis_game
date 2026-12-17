@@ -15,6 +15,7 @@ import cairo as ca
 import numpy as np
 from PIL import Image
 from edit_list import chapter, framing
+from camera_color import pixels as camera_pixels
 
 root = Path("../renders")
 out = Path("public/films")
@@ -308,7 +309,7 @@ class Reel:
         while self.idx < offset:
             raw = next(self.seq)
             self.idx += 1
-        data = raw.to_ndarray(format="bgra")
+        data = camera_pixels(raw)
         self.pixels = data
         return ca.ImageSurface.create_for_data(
             data, ca.FORMAT_RGB24, raw.width, raw.height

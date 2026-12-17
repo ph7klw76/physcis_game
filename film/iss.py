@@ -150,6 +150,56 @@ def verify(name, source_dir):
         src.release()
         out.release()
 
+    verify_color(name)
+
+
+def verify_color(name):
+    """Cross-check the compositor input against a separate FFmpeg decode."""
+    import av
+    from camera_color import pixels
+
+    path = negatives / (name + ".mp4")
+    cmd = [
+        os.environ.get("FFMPEG", "ffmpeg"),
+        "-v",
+        "error",
+        "-threads",
+        "2",
+        "-i",
+        str(path),
+        "-vf",
+        "scale=in_color_matrix=auto:flags=bilinear",
+        "-pix_fmt",
+        "bgra",
+        "-threads",
+        "2",
+        "-f",
+        "hash",
+        "-hash",
+        "sha256",
+        "pipe:1",
+    ]
+    expected = (
+        subprocess.run(
+            cmd,
+            stdout=subprocess.PIPE,
+            check=True,
+        )
+        .stdout.decode()
+        .strip()
+    )
+    digest = hashlib.sha256()
+    with av.open(str(path)) as source:
+        source.streams.video[0].thread_count = 2
+        for frame in source.decode(video=0):
+            digest.update(pixels(frame).tobytes())
+    assert expected == "SHA256=" + digest.hexdigest(), (
+        name,
+        expected,
+        digest.hexdigest(),
+    )
+    print(name, "camera color conversion matched FFmpeg", digest.hexdigest())
+
 
 def install(names=()):
     folder = studio / "wan"
