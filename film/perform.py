@@ -29,7 +29,7 @@ if sys.platform == "win32":
 ort.preload_dlls(directory="")
 import torch
 from review_speech import load as load_mesh
-from texture import transfer
+from texture import camera_transform, landmarks_rgb, take_matte, transfer
 
 src = Path("../actor")
 tmp = Path("../renders")
@@ -130,15 +130,7 @@ class Cast(source2info.Source2Info):
 
     def _crop(self, img, **kwargs):
         h, w = img.shape[:2]
-        scale = 0.985 * h / 512
-        matrix = np.array(
-            [
-                [scale, 0, 0.503 * w - 256 * scale],
-                [0, scale, 0.39 * h - 256 * scale],
-                [0, 0, 1],
-            ],
-            np.float32,
-        )
+        matrix = camera_transform(w, h)
         roi = cv2.warpAffine(
             img,
             matrix[:2],
@@ -163,13 +155,6 @@ pipeline.VideoWriterByImageIO = partial(
     pipeline.VideoWriterByImageIO, crf=10, pixelformat="yuv444p"
 )
 sdk = pipeline.StreamSDK(str(cfg), str(src / "ditto_onnx"))
-# Preserve the original eyes, hair, ears and background. The driving model
-# contributes expression only, centered on the lower face. A soft transition
-# across the cheeks avoids a hard border or the old square texture change.
-yy, xx = np.mgrid[:512, :512]
-radius = np.hypot((xx - 255) / 138, (yy - 332) / 121)
-weight = np.clip((1 - radius) / 0.47, 0, 1)
-sdk.putback.mask_ori_float = (weight**2 * (3 - 2 * weight)).astype(np.float32)
 timeline = json.loads(Path("film/timeline.json").read_text(encoding="utf8"))
 
 
@@ -227,6 +212,14 @@ def take(i, j):
     # A listening actor occasionally purses their lips. Subtract that
     # incidental motion from the driving target, leaving the original input
     # landmarks intact for the warp. Retain the real eyes, head and breathing.
+    crop = sdk.source_info["M_c2o_lst"][0]
+    poses = np.stack(
+        [
+            landmarks_rgb(mesh, image)
+            for image in sdk.source_info["img_rgb_lst"][: frames - 4]
+        ]
+    )
+    sdk.putback.mask_ori_float = take_matte(poses, crop)
     faces = sdk.source_info["x_s_info_lst"]
     resting = np.mean([frame["exp"] for frame in faces[:4]], axis=0)
     mouth = sdk.motion_stitch.fix_exp_a1

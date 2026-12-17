@@ -15,9 +15,52 @@ from check_cues import lamps
 from indicators import Indicators
 from motion_review import measure
 from showers import Shower
+from texture import LIDS, OUTER, camera_transform, speech_matte, take_matte
 
 
 class OpticalChecks(unittest.TestCase):
+    def test_closeup_matte_contains_both_corners_through_turn(self):
+        y, x = np.mgrid[:512, :512]
+        base = (np.hypot((x - 255) / 80, (y - 332) / 65) < 1).astype("float32")
+        transform = np.float32([[1.2, 0, 246], [0, 1.2, -60]])
+        poses = [np.float32([[197, 327], [253, 316], [299, 330], [254, 346]])]
+
+        def encode(positions):
+            return [cv2.transform(p[:, None], transform) for p in positions]
+
+        np.testing.assert_array_equal(
+            speech_matte(base, encode(poses), transform), base
+        )
+        poses.append(poses[0] + (59, 40))
+        matte = speech_matte(base, encode(poses), transform)
+        self.assertEqual(matte.dtype, np.float32)
+        self.assertEqual(matte[370, 358], 1)
+        self.assertTrue(0 < matte[371, 381] < 1)
+        self.assertEqual(matte[:250, :].max(), 0)
+        self.assertEqual(matte[446:, :].max(), 0)
+        np.testing.assert_array_equal(
+            matte, speech_matte(base, encode(poses[::-1]), transform)
+        )
+        with self.assertRaises(ValueError):
+            speech_matte(base, encode([poses[0] + (191, 0)]), transform)
+
+    def test_downward_glance_keeps_the_eyes_out_of_the_matte(self):
+        matrix = camera_transform(1088, 608)
+        phases = np.linspace(0, 2 * np.pi, len(OUTER), endpoint=False)
+        mouth = np.stack((540 + 51 * np.cos(phases), 327 + 20 * np.sin(phases)), axis=1)
+        poses = np.zeros((3, 478, 2), dtype="float32")
+        for n in range(3):
+            poses[n, OUTER] = mouth + [40 * n, 25 * n]
+            poses[n, LIDS] = [505 + 30 * n, 214 + 25 * n]
+        alpha = cv2.warpAffine(take_matte(poses, matrix), matrix[:2], (1088, 608))
+        self.assertEqual(alpha[:266].max(), 0)
+        for pose in poses:
+            x, y = np.rint(pose[OUTER]).astype("int32").T
+            self.assertGreater(alpha[y, x].min(), 0.995)
+        poses[-1, LIDS, 1] = 305
+        with self.assertRaises(ValueError):
+            take_matte(poses, matrix)
+
     def test_red_from_tagged_and_untagged_yuv(self):
         # Limited-range red in BT.709 and in BT.601 with unknown primaries.
         for matrix, y, u in [(1, 63, 102), (2, 81, 90)]:

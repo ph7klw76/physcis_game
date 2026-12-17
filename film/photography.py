@@ -290,13 +290,25 @@ for episode in range(11):
 action[216] = (
     "Fixed cinematic medium close-up. The engineer in a worn orange flight suit stares straight into the camera with a worried, urgent, slightly stern expression, a natural blink and a very slight tilt of her head. Her lips are pressed together in complete silence. A warm glint of light in the background, soft breathing."
 )
-action[210] = (
-    "In a locked-off medium close-up, this pilot stares straight ahead at us in complete silence. His eyes widen slightly in alarm. A brief blink, quiet breath and a tiny forward movement as the blue horizon glides outside the cabin window. His lips remain closed, serious intent gaze on the lens."
+action[246] = (
+    "Steady camera. The woman engineer in orange tilts her head slightly as if to catch the sound of a distant click, one eyebrow lifting. Her lips stay pressed together and her gaze returns to the camera. Quiet tension. Soft breathing, a quick blink. Warm constant light in the cabin."
 )
 
 
-action[246] = (
-    "Steady camera. The woman engineer in orange tilts her head slightly as if to catch the sound of a distant click, one eyebrow lifting. Her lips stay pressed together and her gaze returns to the camera. Quiet tension. Soft breathing, a quick blink. Warm constant light in the cabin."
+action[210] = (
+    "Camera fixed on the pilot only, alone in his seat. He keeps his gaze on the camera with a deepening frown, his eyes widen slightly with alarm and he takes a small breath. He blinks once. Lips pressed together in silence. Subtle motion of the blue horizon behind the window. His shoulders stay down and his hands remain out of view."
+)
+action[255] = (
+    "A steady medium close up of the flight director in navy, her face always towards the camera as she listens in silence. Her eyes shift up a little towards a voice above the lens. One eyebrow lifts in thought. Her lips are closed. A quick blink. One silhouette moves quietly beyond the partition. Soft, constant light from the screens."
+)
+action[261] = (
+    "Steady level medium close up. A woman in a navy work shirt holds eye contact with the camera, then glances to her right and back to camera. A subtle intake of breath, one quick blink. Lips pressed together in silence. A blurred colleague working at a desk, quiet in soft, steady amber light."
+)
+action[266] = (
+    "Steady centered medium close up. The engineer in orange stares at us, her lips closed in attentive silence. Her brow knits slightly in concentration, she blinks and gives the smallest tilt of her head. Gentle breath, calm and thoughtful, unchanging warm light from the lamp to the right. The steel cabin is still."
+)
+action[275] = (
+    "The flight director in a navy shirt is listening to a voice, her eyes moist with relief and lips pressed together. She glances to her left and returns to the camera, breathing steadily. A single natural blink. Very subtle movement of the technicians behind. Warm steady practical lighting, camera locked on her face."
 )
 
 

@@ -13,6 +13,7 @@ import cv2
 import numpy as np
 from edit_list import performance, studio
 from review_speech import landmarks, load
+from texture import LIDS, OUTER, base_matte, camera_transform, take_matte
 
 
 def metrics(pts):
@@ -73,6 +74,31 @@ def crop(frame, info, mouth):
     return cv2.resize(cut, (190, 63), interpolation=cv2.INTER_AREA)
 
 
+def inspect_matte(poses, width, height):
+    """Measure coverage back in the camera frame, after resampling."""
+    matrix = camera_transform(width, height)
+
+    def check(mask):
+        alpha = cv2.warpAffine(mask, matrix[:2], (width, height))
+
+        def at(ids):
+            x, y = np.rint(poses[:, ids]).astype("int32").transpose(2, 0, 1)
+            return alpha[y, x]
+
+        return round(float(at(OUTER).min()), 5), round(float(at(LIDS).max()), 5)
+
+    before = check(base_matte())
+    lip, eye = check(take_matte(poses, matrix))
+    if lip < 0.995 or eye > 0:
+        raise ValueError(f"Review lip and lid coverage {lip} {eye}")
+    return {
+        "frames": len(poses),
+        "lipWeight": lip,
+        "eyeWeight": eye,
+        "uncorrected": before,
+    }
+
+
 def take(session, i, j, stage, output, explicit):
     name = f"{i:02}-{j}"
     roll, length = performance(i, j)
@@ -87,22 +113,29 @@ def take(session, i, j, stage, output, explicit):
     sheet = output / (name + ".jpg")
     if cache.exists() and sheet.exists():
         record = json.loads(cache.read_text())
-        if record.get("sha256") == digest:
+        if record.get("sha256") == digest and (
+            stage != "wan" or "matte" in record["metrics"]
+        ):
             return record["metrics"]
     count = (length * 25 + 29) // 30
     cam = cv2.VideoCapture(str(path), cv2.CAP_FFMPEG, [cv2.CAP_PROP_N_THREADS, 2])
     frames = []
     info = []
+    poses = []
     try:
         for n in range(count):
             ok, frame = cam.read()
             assert ok, (name, n)
-            row = metrics(landmarks(session, frame, 0.5, 1.0))
+            pose = landmarks(session, frame, 0.5, 1.0)
+            poses.append(pose)
+            row = metrics(pose)
             frames.append((crop(frame, row, False), crop(frame, row, True)))
             info.append(row)
     finally:
         cam.release()
     sample = rank(info)
+    if stage == "wan":
+        sample["matte"] = inspect_matte(np.stack(poses), frame.shape[1], frame.shape[0])
     marks = ("asymmetryAt", "headAt", "widestAt" if stage == "wan" else "lipAt")
     rows = []
     for num, key in enumerate(marks):
@@ -150,6 +183,16 @@ def main():
             records[k] = line
     assert records
     print(len(records), "shots")
+    if args.stage == "wan":
+        masks = [line["matte"] for line in records.values()]
+        print(
+            "Matte",
+            sum(m["frames"] for m in masks),
+            "exposures. Minimum lip weight",
+            min(m["lipWeight"] for m in masks),
+            "maximum eye weight",
+            max(m["eyeWeight"] for m in masks),
+        )
     for col in ["asymmetry", "longestClosure", "headStep", "lipStep", "widest"]:
         highest = sorted(records, key=lambda k: -records[k][col])[:8]
         print(col, " ".join(f"{k}={records[k][col]}" for k in highest))
