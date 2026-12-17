@@ -45,6 +45,10 @@ In the earlier release, **1,599 of 18,082** adjacent frame pairs in the inspecte
 
 The [same test](continuity.py) decodes at the file's own frame rate. It compares an interior crop, avoiding the station label, the title belt and most edges. An interval with mean absolute brightness change below 0.12 on a 0–255 scale qualifies as an isolated hold if both neighboring intervals exceed 0.5. It omits the diagram chapters and edges for this measure. It checks for black frames throughout, allowing the final 18 frames of the opening and briefings to fade out. A nearly still expression can legitimately register as a hold. A moving image can still have quite visible errors.
 
+The [restored files](continuity.json) contain **0 isolated holds in 19,429 tested frame pairs**. The scan found no unexpected black frames or full-frame flashes in 28,135 decoded frames. A [separate check](shot-checks.json) compared 3,650 points across 187 shots with the intended camera material. The 31 films run for 16 minutes 6 seconds in total. The longest runs for 80.77 seconds.
+
+The first web export of 09 registered 15 isolated holds. Most occurred in the finely textured panel of forty lamps, with the rest on the rotating station. Both shots moved smoothly before compression. After comparing seven compression settings on the same 290 frames, we set a separate quality level for each of those shots. The [cue check](check_cues.py) still detects five rows of eight lamps throughout the 144-frame roll call.
+
 ### What a frame count would have missed
 
 - In projections of the opening frames for 03, 05, 06, 07 and 10, the longer titles ran across the speaker's chin. The titles now use separate widths for close-ups and scenic shots. The light falls off behind the lettering while the rest of the image stays exposed. The name and mission cards clear shortly before the cut.

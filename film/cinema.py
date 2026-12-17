@@ -723,6 +723,26 @@ def encode(i, sample=False):
         "threads": "4",
         "x264-params": "colorprim=bt709:transfer=bt709:colormatrix=bt709:range=tv:keyint=45:vbv-maxrate=5300:vbv-bufsize=8000",
     }
+    # The fine texture of the lamp panel and station competes with their
+    # slow camera movements. Budget extra bits only within those two shots.
+    if i == 9:
+        zones = [
+            f"{ev['start'] + shot.start},{ev['start'] + shot.stop - 1},q=24"
+            for ev in tl["events"]
+            for shot in chapter(i, ev["slot"])
+            if shot.source in (21, 33)
+        ]
+        assert len(zones) == 2
+        stream.options = {
+            "preset": "veryfast",
+            "crf": "21",
+            "threads": "6",
+            "x264-params": (
+                "colorprim=bt709:transfer=bt709:colormatrix=bt709:range=tv:"
+                "keyint=45:bframes=0:fast-pskip=0:vbv-maxrate=9600:"
+                "vbv-bufsize=48000:zones=" + "/".join(zones)
+            ),
+        }
     for event in tl["events"]:
         j = event["slot"]
         bg = background(i, j)

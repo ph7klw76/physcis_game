@@ -1,0 +1,2205 @@
+[
+  {
+    "id": "last-light-00",
+    "sha256": "aea033738f352d88f1e941c6807ef60acd30e9545699a2989112887147585b5a",
+    "poster": 0.99677,
+    "shots": [
+      {
+        "shot": "ep00-s7-0",
+        "roll": "again-012",
+        "at": 0,
+        "frames": 102,
+        "first": 1.0,
+        "last": 99.0,
+        "samples": 18,
+        "match": 0.99606
+      },
+      {
+        "shot": "ep00-s7-1",
+        "roll": "cam-058",
+        "at": 102,
+        "frames": 71,
+        "first": 2.0,
+        "last": 42.0,
+        "samples": 13,
+        "match": 0.98902
+      },
+      {
+        "shot": "ep00-s7-2",
+        "roll": "cam-035",
+        "at": 173,
+        "frames": 118,
+        "first": 23.0,
+        "last": 90.0,
+        "samples": 21,
+        "match": 0.99941
+      },
+      {
+        "shot": "ep00-s6-0",
+        "roll": "cast-102",
+        "at": 291,
+        "frames": 122,
+        "first": 0.0,
+        "last": 100.833,
+        "samples": 22,
+        "match": 0.97295
+      },
+      {
+        "shot": "ep00-s6-1",
+        "roll": "cam-108",
+        "at": 413,
+        "frames": 132,
+        "first": 4.0,
+        "last": 55.0,
+        "samples": 23,
+        "match": 0.97643,
+        "treatment": "blackout"
+      },
+      {
+        "shot": "ep00-s0-0",
+        "roll": "cast-100",
+        "at": 545,
+        "frames": 136,
+        "first": 0.0,
+        "last": 112.5,
+        "samples": 24,
+        "match": 0.99758,
+        "treatment": "steady-panel"
+      },
+      {
+        "shot": "ep00-s0-1",
+        "roll": "cam-000",
+        "at": 681,
+        "frames": 82,
+        "first": 2.0,
+        "last": 53.0,
+        "samples": 15,
+        "match": 0.99689,
+        "window": [
+          8,
+          10,
+          113
+        ]
+      },
+      {
+        "shot": "ep00-s0-2",
+        "roll": "cam-172",
+        "at": 763,
+        "frames": 90,
+        "first": 1.0,
+        "last": 75.0,
+        "samples": 16,
+        "match": 0.99887
+      },
+      {
+        "shot": "ep00-s1-0",
+        "roll": "cast-101",
+        "at": 853,
+        "frames": 127,
+        "first": 0.0,
+        "last": 105.0,
+        "samples": 22,
+        "match": 0.99045
+      },
+      {
+        "shot": "ep00-s1-1",
+        "roll": "cam-065",
+        "at": 980,
+        "frames": 90,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 16,
+        "match": 0.99865
+      },
+      {
+        "shot": "ep00-s2-0",
+        "roll": "cam-011",
+        "at": 1070,
+        "frames": 233,
+        "first": 1.0,
+        "last": 99.0,
+        "samples": 40,
+        "match": 0.97909
+      },
+      {
+        "shot": "ep00-s8-0",
+        "roll": "cam-024",
+        "at": 1797,
+        "frames": 116,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 21,
+        "match": 0.99923,
+        "omitted": [
+          36,
+          37,
+          78
+        ]
+      },
+      {
+        "shot": "ep00-s8-1",
+        "roll": "cam-023",
+        "at": 1913,
+        "frames": 92,
+        "first": 1.0,
+        "last": 99.0,
+        "samples": 17,
+        "match": 0.99857
+      },
+      {
+        "shot": "ep00-s5-0",
+        "roll": "cast-205",
+        "at": 2005,
+        "frames": 134,
+        "first": 0.0,
+        "last": 110.833,
+        "samples": 24,
+        "match": 0.99799
+      },
+      {
+        "shot": "ep00-s5-1",
+        "roll": "cam-025",
+        "at": 2139,
+        "frames": 98,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 15,
+        "match": 0.99734
+      }
+    ]
+  },
+  {
+    "id": "last-light-01",
+    "sha256": "3f4b9bdedce8600346dd8aac9fbc4f4df7212a2cfd01185db60162ddc0eb67ef",
+    "poster": 0.99866,
+    "shots": [
+      {
+        "shot": "ep01-s0-0",
+        "roll": "cast-210",
+        "at": 0,
+        "frames": 121,
+        "first": 0.0,
+        "last": 100.0,
+        "samples": 21,
+        "match": 0.99375,
+        "treatment": "low-panel"
+      },
+      {
+        "shot": "ep01-s0-1",
+        "roll": "again-091",
+        "at": 121,
+        "frames": 146,
+        "first": 2.0,
+        "last": 61.0,
+        "samples": 26,
+        "match": 0.99812
+      },
+      {
+        "shot": "ep01-s7-0",
+        "roll": "cam-013",
+        "at": 267,
+        "frames": 119,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 21,
+        "match": 0.99966
+      },
+      {
+        "shot": "ep01-s7-1",
+        "roll": "again-107",
+        "at": 386,
+        "frames": 101,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 18,
+        "match": 0.99916
+      },
+      {
+        "shot": "ep01-s1-0",
+        "roll": "cast-211",
+        "at": 487,
+        "frames": 104,
+        "first": 0.0,
+        "last": 85.833,
+        "samples": 19,
+        "match": 0.99062
+      },
+      {
+        "shot": "ep01-s1-1",
+        "roll": "cam-110",
+        "at": 591,
+        "frames": 71,
+        "first": 2.0,
+        "last": 36.0,
+        "samples": 13,
+        "match": 0.99972
+      },
+      {
+        "shot": "ep01-s6-0",
+        "roll": "cast-216",
+        "at": 662,
+        "frames": 114,
+        "first": 0.0,
+        "last": 94.167,
+        "samples": 20,
+        "match": 0.98997
+      },
+      {
+        "shot": "ep01-s6-1",
+        "roll": "again-109",
+        "at": 776,
+        "frames": 118,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 21,
+        "match": 0.9994
+      },
+      {
+        "shot": "ep01-s8-0",
+        "roll": "cam-111",
+        "at": 1577,
+        "frames": 134,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 24,
+        "match": 0.99891
+      },
+      {
+        "shot": "ep01-s8-1",
+        "roll": "cam-144",
+        "at": 1711,
+        "frames": 105,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 19,
+        "match": 0.99935
+      },
+      {
+        "shot": "ep01-s5-0",
+        "roll": "cast-215",
+        "at": 1816,
+        "frames": 139,
+        "first": 0.0,
+        "last": 115.0,
+        "samples": 24,
+        "match": 0.9985
+      },
+      {
+        "shot": "ep01-s5-1",
+        "roll": "cam-092",
+        "at": 1955,
+        "frames": 78,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 14,
+        "match": 0.99804
+      },
+      {
+        "shot": "ep01-s5-2",
+        "roll": "again-145",
+        "at": 2033,
+        "frames": 79,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 11,
+        "match": 0.99547
+      }
+    ]
+  },
+  {
+    "id": "last-light-02",
+    "sha256": "1856fd15796d576381d5bd77ff20dc96c0fdb5a8ee141367e033dbc5a01a1e66",
+    "poster": 0.99858,
+    "shots": [
+      {
+        "shot": "ep02-s7-0",
+        "roll": "cam-014",
+        "at": 0,
+        "frames": 147,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 26,
+        "match": 0.99025
+      },
+      {
+        "shot": "ep02-s7-1",
+        "roll": "cam-160",
+        "at": 147,
+        "frames": 155,
+        "first": 1.0,
+        "last": 87.0,
+        "samples": 27,
+        "match": 0.99927
+      },
+      {
+        "shot": "ep02-s0-0",
+        "roll": "cast-220",
+        "at": 302,
+        "frames": 137,
+        "first": 0.0,
+        "last": 113.333,
+        "samples": 24,
+        "match": 0.99757
+      },
+      {
+        "shot": "ep02-s0-1",
+        "roll": "cam-026",
+        "at": 439,
+        "frames": 64,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 12,
+        "match": 0.99744
+      },
+      {
+        "shot": "ep02-s0-2",
+        "roll": "cam-112",
+        "at": 503,
+        "frames": 64,
+        "first": 46.0,
+        "last": 71.0,
+        "samples": 12,
+        "match": 0.99828
+      },
+      {
+        "shot": "ep02-s6-0",
+        "roll": "cast-226",
+        "at": 567,
+        "frames": 123,
+        "first": 0.0,
+        "last": 101.667,
+        "samples": 22,
+        "match": 0.98904
+      },
+      {
+        "shot": "ep02-s6-1",
+        "roll": "cam-113",
+        "at": 690,
+        "frames": 116,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 21,
+        "match": 0.99938
+      },
+      {
+        "shot": "ep02-s1-0",
+        "roll": "cast-221",
+        "at": 806,
+        "frames": 139,
+        "first": 0.0,
+        "last": 115.0,
+        "samples": 24,
+        "match": 0.99292
+      },
+      {
+        "shot": "ep02-s1-1",
+        "roll": "close-114",
+        "at": 945,
+        "frames": 137,
+        "first": 6.0,
+        "last": 47.0,
+        "samples": 24,
+        "match": 0.99817
+      },
+      {
+        "shot": "ep02-s8-0",
+        "roll": "cam-115",
+        "at": 1772,
+        "frames": 127,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 22,
+        "match": 0.99907
+      },
+      {
+        "shot": "ep02-s8-1",
+        "roll": "again-064",
+        "at": 1899,
+        "frames": 122,
+        "first": 1.0,
+        "last": 95.0,
+        "samples": 22,
+        "match": 0.99782
+      },
+      {
+        "shot": "ep02-s5-0",
+        "roll": "cast-225",
+        "at": 2021,
+        "frames": 138,
+        "first": 0.0,
+        "last": 114.167,
+        "samples": 24,
+        "match": 0.99802
+      },
+      {
+        "shot": "ep02-s5-1",
+        "roll": "cam-093",
+        "at": 2159,
+        "frames": 137,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 21,
+        "match": 0.99786
+      }
+    ]
+  },
+  {
+    "id": "last-light-03",
+    "sha256": "29a1290bd86c831ec6d36a76d6671435a77ac7caa3ad0faff21acc35b1fbf7cc",
+    "poster": 0.99901,
+    "shots": [
+      {
+        "shot": "ep03-s6-0",
+        "roll": "cast-236",
+        "at": 0,
+        "frames": 135,
+        "first": 0.0,
+        "last": 111.667,
+        "samples": 24,
+        "match": 0.98478
+      },
+      {
+        "shot": "ep03-s6-1",
+        "roll": "cam-117",
+        "at": 135,
+        "frames": 177,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 31,
+        "match": 0.99716,
+        "treatment": "reserve"
+      },
+      {
+        "shot": "ep03-s0-0",
+        "roll": "cast-230",
+        "at": 312,
+        "frames": 132,
+        "first": 0.0,
+        "last": 109.167,
+        "samples": 23,
+        "match": 0.9939,
+        "treatment": "cloud-panel"
+      },
+      {
+        "shot": "ep03-s0-1",
+        "roll": "again-003",
+        "at": 444,
+        "frames": 164,
+        "first": 1.0,
+        "last": 95.0,
+        "samples": 29,
+        "match": 0.99749
+      },
+      {
+        "shot": "ep03-s7-0",
+        "roll": "cam-015",
+        "at": 608,
+        "frames": 135,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 24,
+        "match": 0.99947
+      },
+      {
+        "shot": "ep03-s7-1",
+        "roll": "cam-161",
+        "at": 743,
+        "frames": 115,
+        "first": 1.0,
+        "last": 83.0,
+        "samples": 20,
+        "match": 0.999
+      },
+      {
+        "shot": "ep03-s1-0",
+        "roll": "cast-231",
+        "at": 858,
+        "frames": 127,
+        "first": 0.0,
+        "last": 105.0,
+        "samples": 22,
+        "match": 0.99169
+      },
+      {
+        "shot": "ep03-s1-1",
+        "roll": "cam-118",
+        "at": 985,
+        "frames": 90,
+        "first": 2.0,
+        "last": 38.0,
+        "samples": 16,
+        "match": 0.99932
+      },
+      {
+        "shot": "ep03-s8-0",
+        "roll": "again-119",
+        "at": 1687,
+        "frames": 102,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 18,
+        "match": 0.99964
+      },
+      {
+        "shot": "ep03-s8-1",
+        "roll": "cam-027",
+        "at": 1789,
+        "frames": 142,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 25,
+        "match": 0.99949,
+        "omitted": [
+          59
+        ]
+      },
+      {
+        "shot": "ep03-s5-0",
+        "roll": "cast-235",
+        "at": 1931,
+        "frames": 129,
+        "first": 0.0,
+        "last": 106.667,
+        "samples": 23,
+        "match": 0.99867
+      },
+      {
+        "shot": "ep03-s5-1",
+        "roll": "cam-094",
+        "at": 2060,
+        "frames": 101,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 15,
+        "match": 0.99888
+      }
+    ]
+  },
+  {
+    "id": "last-light-04",
+    "sha256": "435eeb60173a2062f3285e9c2587236eb2de89f473f20eec517709102f79a303",
+    "poster": 0.999,
+    "shots": [
+      {
+        "shot": "ep04-s7-0",
+        "roll": "again-016",
+        "at": 0,
+        "frames": 147,
+        "first": 1.0,
+        "last": 95.0,
+        "samples": 26,
+        "match": 0.99609
+      },
+      {
+        "shot": "ep04-s7-1",
+        "roll": "cam-162",
+        "at": 147,
+        "frames": 136,
+        "first": 1.0,
+        "last": 83.0,
+        "samples": 24,
+        "match": 0.99749
+      },
+      {
+        "shot": "ep04-s0-0",
+        "roll": "cast-240",
+        "at": 283,
+        "frames": 139,
+        "first": 0.0,
+        "last": 115.0,
+        "samples": 24,
+        "match": 0.99545
+      },
+      {
+        "shot": "ep04-s0-1",
+        "roll": "cam-004",
+        "at": 422,
+        "frames": 145,
+        "first": 2.0,
+        "last": 50.0,
+        "samples": 25,
+        "match": 0.99815
+      },
+      {
+        "shot": "ep04-s1-0",
+        "roll": "cast-241",
+        "at": 567,
+        "frames": 135,
+        "first": 0.0,
+        "last": 111.667,
+        "samples": 24,
+        "match": 0.99157
+      },
+      {
+        "shot": "ep04-s1-1",
+        "roll": "cam-121",
+        "at": 702,
+        "frames": 107,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 19,
+        "match": 0.99862
+      },
+      {
+        "shot": "ep04-s6-0",
+        "roll": "cast-246",
+        "at": 809,
+        "frames": 132,
+        "first": 0.0,
+        "last": 109.167,
+        "samples": 23,
+        "match": 0.98947
+      },
+      {
+        "shot": "ep04-s6-1",
+        "roll": "cam-120",
+        "at": 941,
+        "frames": 136,
+        "first": 1.0,
+        "last": 59.0,
+        "samples": 24,
+        "match": 0.99456,
+        "omitted": [
+          30,
+          31,
+          32,
+          46
+        ]
+      },
+      {
+        "shot": "ep04-s8-0",
+        "roll": "cam-122",
+        "at": 1745,
+        "frames": 128,
+        "first": 24.0,
+        "last": 56.0,
+        "samples": 23,
+        "match": 0.99969
+      },
+      {
+        "shot": "ep04-s8-1",
+        "roll": "cam-028",
+        "at": 1873,
+        "frames": 151,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 26,
+        "match": 0.99759
+      },
+      {
+        "shot": "ep04-s5-0",
+        "roll": "cast-245",
+        "at": 2024,
+        "frames": 140,
+        "first": 0.0,
+        "last": 115.833,
+        "samples": 25,
+        "match": 0.99876
+      },
+      {
+        "shot": "ep04-s5-1",
+        "roll": "cam-095",
+        "at": 2164,
+        "frames": 146,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 23,
+        "match": 0.98947,
+        "omitted": [
+          49,
+          50,
+          51,
+          52,
+          53
+        ]
+      }
+    ]
+  },
+  {
+    "id": "last-light-05",
+    "sha256": "3a4afb05f4f7940ba565cdda498d56699edc58778563ee4e3fab5bf68bfc0509",
+    "poster": 0.99871,
+    "shots": [
+      {
+        "shot": "ep05-s6-0",
+        "roll": "cast-256",
+        "at": 0,
+        "frames": 135,
+        "first": 0.0,
+        "last": 111.667,
+        "samples": 24,
+        "match": 0.98662
+      },
+      {
+        "shot": "ep05-s6-1",
+        "roll": "again-123",
+        "at": 135,
+        "frames": 144,
+        "first": 1.0,
+        "last": 87.0,
+        "samples": 25,
+        "match": 0.99888
+      },
+      {
+        "shot": "ep05-s0-0",
+        "roll": "cast-250",
+        "at": 279,
+        "frames": 135,
+        "first": 0.0,
+        "last": 111.667,
+        "samples": 24,
+        "match": 0.99763
+      },
+      {
+        "shot": "ep05-s0-1",
+        "roll": "cam-005",
+        "at": 414,
+        "frames": 162,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 28,
+        "match": 0.9981
+      },
+      {
+        "shot": "ep05-s1-0",
+        "roll": "cast-251",
+        "at": 576,
+        "frames": 136,
+        "first": 0.0,
+        "last": 112.5,
+        "samples": 24,
+        "match": 0.9854
+      },
+      {
+        "shot": "ep05-s1-1",
+        "roll": "cam-076",
+        "at": 712,
+        "frames": 113,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 20,
+        "match": 0.99908
+      },
+      {
+        "shot": "ep05-s7-0",
+        "roll": "cam-124",
+        "at": 825,
+        "frames": 129,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 23,
+        "match": 0.99908
+      },
+      {
+        "shot": "ep05-s7-1",
+        "roll": "close-163",
+        "at": 954,
+        "frames": 109,
+        "first": 1.0,
+        "last": 83.0,
+        "samples": 19,
+        "match": 0.99906
+      },
+      {
+        "shot": "ep05-s8-0",
+        "roll": "again-077",
+        "at": 1756,
+        "frames": 110,
+        "first": 1.0,
+        "last": 53.0,
+        "samples": 20,
+        "match": 0.99836
+      },
+      {
+        "shot": "ep05-s8-1",
+        "roll": "cam-017",
+        "at": 1866,
+        "frames": 134,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 24,
+        "match": 0.99846,
+        "omitted": [
+          43
+        ]
+      },
+      {
+        "shot": "ep05-s5-0",
+        "roll": "cast-255",
+        "at": 2000,
+        "frames": 135,
+        "first": 0.0,
+        "last": 111.667,
+        "samples": 24,
+        "match": 0.99781
+      },
+      {
+        "shot": "ep05-s5-1",
+        "roll": "again-096",
+        "at": 2135,
+        "frames": 107,
+        "first": 2.0,
+        "last": 66.0,
+        "samples": 16,
+        "match": 0.99658
+      }
+    ]
+  },
+  {
+    "id": "last-light-06",
+    "sha256": "b8f9862b38559494672db2d02f2196e67166272a645ed259e666ab4ecce56640",
+    "poster": 0.9987,
+    "shots": [
+      {
+        "shot": "ep06-s0-0",
+        "roll": "cast-260",
+        "at": 0,
+        "frames": 134,
+        "first": 0.0,
+        "last": 110.833,
+        "samples": 24,
+        "match": 0.99294
+      },
+      {
+        "shot": "ep06-s0-1",
+        "roll": "cam-125",
+        "at": 134,
+        "frames": 156,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 27,
+        "match": 0.99569
+      },
+      {
+        "shot": "ep06-s6-0",
+        "roll": "cast-266",
+        "at": 290,
+        "frames": 127,
+        "first": 0.0,
+        "last": 105.0,
+        "samples": 22,
+        "match": 0.99039
+      },
+      {
+        "shot": "ep06-s6-1",
+        "roll": "cam-126",
+        "at": 417,
+        "frames": 126,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 22,
+        "match": 0.99854
+      },
+      {
+        "shot": "ep06-s7-0",
+        "roll": "cam-164",
+        "at": 543,
+        "frames": 131,
+        "first": 23.0,
+        "last": 65.0,
+        "samples": 23,
+        "match": 0.99711
+      },
+      {
+        "shot": "ep06-s7-1",
+        "roll": "iss-018",
+        "at": 674,
+        "frames": 147,
+        "first": 0,
+        "last": 146,
+        "samples": 26,
+        "match": 0.99805,
+        "treatment": "NASA / ISS"
+      },
+      {
+        "shot": "ep06-s1-0",
+        "roll": "cast-261",
+        "at": 821,
+        "frames": 138,
+        "first": 0.0,
+        "last": 114.167,
+        "samples": 24,
+        "match": 0.99219,
+        "treatment": "control-displays"
+      },
+      {
+        "shot": "ep06-s1-1",
+        "roll": "cam-127",
+        "at": 959,
+        "frames": 66,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 12,
+        "match": 0.99795
+      },
+      {
+        "shot": "ep06-s8-0",
+        "roll": "cam-128",
+        "at": 1726,
+        "frames": 126,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 22,
+        "match": 0.99828
+      },
+      {
+        "shot": "ep06-s8-1",
+        "roll": "cam-129",
+        "at": 1852,
+        "frames": 127,
+        "first": 1.0,
+        "last": 49.0,
+        "samples": 22,
+        "match": 0.99897
+      },
+      {
+        "shot": "ep06-s5-0",
+        "roll": "cast-265",
+        "at": 1979,
+        "frames": 136,
+        "first": 0.0,
+        "last": 112.5,
+        "samples": 24,
+        "match": 0.99863,
+        "omitted": [
+          47
+        ]
+      },
+      {
+        "shot": "ep06-s5-1",
+        "roll": "close-097",
+        "at": 2115,
+        "frames": 105,
+        "first": 1.0,
+        "last": 75.0,
+        "samples": 16,
+        "match": 0.9929
+      }
+    ]
+  },
+  {
+    "id": "last-light-07",
+    "sha256": "04f7f0f9558fd6e1575fb7cfb4d1fb43758b324921086da8807f37ba53ce0ec5",
+    "poster": 0.99685,
+    "shots": [
+      {
+        "shot": "ep07-s6-0",
+        "roll": "cast-276",
+        "at": 0,
+        "frames": 135,
+        "first": 0.0,
+        "last": 111.667,
+        "samples": 24,
+        "match": 0.96162
+      },
+      {
+        "shot": "ep07-s6-1",
+        "roll": "again-106",
+        "at": 135,
+        "frames": 146,
+        "first": 21.0,
+        "last": 62.0,
+        "samples": 26,
+        "match": 0.99622,
+        "treatment": "radio"
+      },
+      {
+        "shot": "ep07-s7-0",
+        "roll": "cam-019",
+        "at": 281,
+        "frames": 139,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 24,
+        "match": 0.99886
+      },
+      {
+        "shot": "ep07-s7-1",
+        "roll": "cam-165",
+        "at": 420,
+        "frames": 118,
+        "first": 26.0,
+        "last": 83.0,
+        "samples": 21,
+        "match": 0.99925
+      },
+      {
+        "shot": "ep07-s0-0",
+        "roll": "cast-270",
+        "at": 538,
+        "frames": 132,
+        "first": 0.0,
+        "last": 109.167,
+        "samples": 23,
+        "match": 0.99781
+      },
+      {
+        "shot": "ep07-s0-1",
+        "roll": "cam-007",
+        "at": 670,
+        "frames": 139,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 24,
+        "match": 0.99643
+      },
+      {
+        "shot": "ep07-s1-0",
+        "roll": "cast-271",
+        "at": 809,
+        "frames": 140,
+        "first": 0.0,
+        "last": 115.833,
+        "samples": 25,
+        "match": 0.99468
+      },
+      {
+        "shot": "ep07-s1-1",
+        "roll": "cam-130",
+        "at": 949,
+        "frames": 99,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 18,
+        "match": 0.99714
+      },
+      {
+        "shot": "ep07-s8-0",
+        "roll": "again-131",
+        "at": 1806,
+        "frames": 115,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 20,
+        "match": 0.99922,
+        "window": [
+          756,
+          0,
+          63
+        ]
+      },
+      {
+        "shot": "ep07-s8-1",
+        "roll": "cam-031",
+        "at": 1921,
+        "frames": 158,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 28,
+        "match": 0.9991
+      },
+      {
+        "shot": "ep07-s5-0",
+        "roll": "cast-275",
+        "at": 2079,
+        "frames": 138,
+        "first": 0.0,
+        "last": 114.167,
+        "samples": 24,
+        "match": 0.99852
+      },
+      {
+        "shot": "ep07-s5-1",
+        "roll": "cam-098",
+        "at": 2217,
+        "frames": 104,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 16,
+        "match": 0.99777
+      }
+    ]
+  },
+  {
+    "id": "last-light-08",
+    "sha256": "b368d1ff8a7381127c50c33f8fd0e1018ea89378877fe6d9d195e410a5ce4660",
+    "poster": 0.99719,
+    "shots": [
+      {
+        "shot": "ep08-s7-0",
+        "roll": "cam-020",
+        "at": 0,
+        "frames": 147,
+        "first": 1.0,
+        "last": 61.0,
+        "samples": 26,
+        "match": 0.99328
+      },
+      {
+        "shot": "ep08-s7-1",
+        "roll": "cam-166",
+        "at": 147,
+        "frames": 154,
+        "first": 2.0,
+        "last": 69.0,
+        "samples": 27,
+        "match": 0.99893,
+        "omitted": [
+          48
+        ]
+      },
+      {
+        "shot": "ep08-s6-0",
+        "roll": "cast-286",
+        "at": 301,
+        "frames": 131,
+        "first": 0.0,
+        "last": 108.333,
+        "samples": 23,
+        "match": 0.97196
+      },
+      {
+        "shot": "ep08-s6-1",
+        "roll": "cam-132",
+        "at": 432,
+        "frames": 127,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 22,
+        "match": 0.9992
+      },
+      {
+        "shot": "ep08-s0-0",
+        "roll": "cast-280",
+        "at": 559,
+        "frames": 137,
+        "first": 0.0,
+        "last": 113.333,
+        "samples": 24,
+        "match": 0.99412
+      },
+      {
+        "shot": "ep08-s0-1",
+        "roll": "cam-008",
+        "at": 696,
+        "frames": 121,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 21,
+        "match": 0.99482
+      },
+      {
+        "shot": "ep08-s1-0",
+        "roll": "cast-281",
+        "at": 817,
+        "frames": 134,
+        "first": 0.0,
+        "last": 110.833,
+        "samples": 24,
+        "match": 0.99274
+      },
+      {
+        "shot": "ep08-s1-1",
+        "roll": "cam-133",
+        "at": 951,
+        "frames": 84,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 15,
+        "match": 0.99731
+      },
+      {
+        "shot": "ep08-s8-0",
+        "roll": "cam-134",
+        "at": 1734,
+        "frames": 101,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 18,
+        "match": 0.99793,
+        "window": [
+          8,
+          86,
+          104
+        ]
+      },
+      {
+        "shot": "ep08-s8-1",
+        "roll": "cam-135",
+        "at": 1835,
+        "frames": 119,
+        "first": 2.0,
+        "last": 45.0,
+        "samples": 21,
+        "match": 0.99892
+      },
+      {
+        "shot": "ep08-s5-0",
+        "roll": "cast-285",
+        "at": 1954,
+        "frames": 136,
+        "first": 0.0,
+        "last": 112.5,
+        "samples": 24,
+        "match": 0.99779
+      },
+      {
+        "shot": "ep08-s5-1",
+        "roll": "cam-099",
+        "at": 2090,
+        "frames": 95,
+        "first": 5.0,
+        "last": 59.0,
+        "samples": 14,
+        "match": 0.99844
+      }
+    ]
+  },
+  {
+    "id": "last-light-09",
+    "sha256": "49d2827995978cb0ada4060cc90c8e33d828c475339c610fe64042df29d59c14",
+    "poster": 0.99638,
+    "shots": [
+      {
+        "shot": "ep09-s6-0",
+        "roll": "cast-296",
+        "at": 0,
+        "frames": 130,
+        "first": 0.0,
+        "last": 107.5,
+        "samples": 23,
+        "match": 0.97317
+      },
+      {
+        "shot": "ep09-s6-1",
+        "roll": "again-021",
+        "at": 130,
+        "frames": 144,
+        "first": 2.0,
+        "last": 72.0,
+        "samples": 25,
+        "match": 0.99545,
+        "treatment": "forty"
+      },
+      {
+        "shot": "ep09-s0-0",
+        "roll": "cast-290",
+        "at": 274,
+        "frames": 126,
+        "first": 0.0,
+        "last": 104.167,
+        "samples": 22,
+        "match": 0.99631,
+        "omitted": [
+          84
+        ]
+      },
+      {
+        "shot": "ep09-s0-1",
+        "roll": "cam-136",
+        "at": 400,
+        "frames": 118,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 21,
+        "match": 0.993,
+        "window": [
+          1,
+          34,
+          112
+        ],
+        "treatment": "dimming"
+      },
+      {
+        "shot": "ep09-s7-0",
+        "roll": "cam-137",
+        "at": 518,
+        "frames": 147,
+        "first": 2.0,
+        "last": 42.0,
+        "samples": 26,
+        "match": 0.99671
+      },
+      {
+        "shot": "ep09-s7-1",
+        "roll": "cam-167",
+        "at": 665,
+        "frames": 144,
+        "first": 2.0,
+        "last": 69.0,
+        "samples": 25,
+        "match": 0.99915,
+        "omitted": [
+          35
+        ]
+      },
+      {
+        "shot": "ep09-s1-0",
+        "roll": "cast-291",
+        "at": 809,
+        "frames": 139,
+        "first": 0.0,
+        "last": 115.0,
+        "samples": 24,
+        "match": 0.99149
+      },
+      {
+        "shot": "ep09-s1-1",
+        "roll": "cam-138",
+        "at": 948,
+        "frames": 58,
+        "first": 3.0,
+        "last": 55.0,
+        "samples": 11,
+        "match": 0.99808,
+        "window": [
+          82,
+          197,
+          97
+        ]
+      },
+      {
+        "shot": "ep09-s1-2",
+        "roll": "cam-147",
+        "at": 1006,
+        "frames": 59,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 11,
+        "match": 0.99703
+      },
+      {
+        "shot": "ep09-s8-0",
+        "roll": "cam-139",
+        "at": 1742,
+        "frames": 119,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 21,
+        "match": 0.99729
+      },
+      {
+        "shot": "ep09-s8-1",
+        "roll": "again-033",
+        "at": 1861,
+        "frames": 146,
+        "first": 1.0,
+        "last": 99.0,
+        "samples": 26,
+        "match": 0.99965
+      },
+      {
+        "shot": "ep09-s5-0",
+        "roll": "cast-295",
+        "at": 2007,
+        "frames": 132,
+        "first": 0.0,
+        "last": 109.167,
+        "samples": 23,
+        "match": 0.99803
+      },
+      {
+        "shot": "ep09-s5-1",
+        "roll": "again-104",
+        "at": 2139,
+        "frames": 108,
+        "first": 1.0,
+        "last": 35.0,
+        "samples": 16,
+        "match": 0.99866
+      }
+    ]
+  },
+  {
+    "id": "last-light-10",
+    "sha256": "cb23fc48e9746fe3f85d1d2d3221b3c1bd466eb28ac8bb3bd14ec95e87febf5f",
+    "poster": 0.99891,
+    "shots": [
+      {
+        "shot": "ep10-s6-0",
+        "roll": "cast-103",
+        "at": 0,
+        "frames": 130,
+        "first": 0.0,
+        "last": 107.5,
+        "samples": 23,
+        "match": 0.98878,
+        "treatment": "steady-panel"
+      },
+      {
+        "shot": "ep10-s6-1",
+        "roll": "cam-140",
+        "at": 130,
+        "frames": 115,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 20,
+        "match": 0.9994
+      },
+      {
+        "shot": "ep10-s0-0",
+        "roll": "cast-300",
+        "at": 245,
+        "frames": 121,
+        "first": 0.0,
+        "last": 100.0,
+        "samples": 21,
+        "match": 0.99672
+      },
+      {
+        "shot": "ep10-s0-1",
+        "roll": "cam-010",
+        "at": 366,
+        "frames": 147,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 26,
+        "match": 0.99678
+      },
+      {
+        "shot": "ep10-s7-0",
+        "roll": "cam-022",
+        "at": 513,
+        "frames": 147,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 26,
+        "match": 0.99975
+      },
+      {
+        "shot": "ep10-s7-1",
+        "roll": "cam-168",
+        "at": 660,
+        "frames": 133,
+        "first": 1.0,
+        "last": 87.0,
+        "samples": 23,
+        "match": 0.99934,
+        "omitted": [
+          32
+        ]
+      },
+      {
+        "shot": "ep10-s1-0",
+        "roll": "cast-301",
+        "at": 793,
+        "frames": 137,
+        "first": 0.0,
+        "last": 113.333,
+        "samples": 24,
+        "match": 0.99218
+      },
+      {
+        "shot": "ep10-s1-1",
+        "roll": "cam-034",
+        "at": 930,
+        "frames": 115,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 20,
+        "match": 0.99947
+      },
+      {
+        "shot": "ep10-s8-0",
+        "roll": "again-142",
+        "at": 1799,
+        "frames": 141,
+        "first": 1.0,
+        "last": 95.0,
+        "samples": 25,
+        "match": 0.99958
+      },
+      {
+        "shot": "ep10-s8-1",
+        "roll": "again-141",
+        "at": 1940,
+        "frames": 166,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 29,
+        "match": 0.99932
+      },
+      {
+        "shot": "ep10-s5-0",
+        "roll": "cast-305",
+        "at": 2106,
+        "frames": 140,
+        "first": 0.0,
+        "last": 115.833,
+        "samples": 25,
+        "match": 0.99776
+      },
+      {
+        "shot": "ep10-s5-1",
+        "roll": "cam-105",
+        "at": 2246,
+        "frames": 88,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 16,
+        "match": 0.9959
+      },
+      {
+        "shot": "ep10-s5-2",
+        "roll": "iss-146",
+        "at": 2334,
+        "frames": 89,
+        "first": 0,
+        "last": 88,
+        "samples": 13,
+        "match": 0.99912,
+        "treatment": "NASA / ISS"
+      }
+    ]
+  },
+  {
+    "id": "end-01-hold",
+    "sha256": "fa9b4af9ffa4fcb8f85ef54a31669fb3a139daa8e299a9e7e997c182bd1c438a",
+    "poster": 0.99986,
+    "shots": [
+      {
+        "shot": "end-01-hold-0",
+        "roll": "cam-048",
+        "at": 0,
+        "frames": 40,
+        "first": 8.0,
+        "last": 52.0,
+        "samples": 8,
+        "match": 0.99969
+      },
+      {
+        "shot": "end-01-hold-1",
+        "roll": "cam-155",
+        "at": 40,
+        "frames": 43,
+        "first": 8.0,
+        "last": 62.0,
+        "samples": 8,
+        "match": 0.99974
+      },
+      {
+        "shot": "end-01-hold-2",
+        "roll": "b-060",
+        "at": 83,
+        "frames": 80,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 15,
+        "match": 0.99953
+      }
+    ]
+  },
+  {
+    "id": "end-01-clear",
+    "sha256": "ad4d24cdd40ce0b6d7efe73683f1325a52d9f92b5cee84a972b106a9f83ef24d",
+    "poster": 0.9999,
+    "shots": [
+      {
+        "shot": "end-01-clear-0",
+        "roll": "cam-080",
+        "at": 0,
+        "frames": 32,
+        "first": 2.0,
+        "last": 36.0,
+        "samples": 7,
+        "match": 0.99948
+      },
+      {
+        "shot": "end-01-clear-1",
+        "roll": "cam-154",
+        "at": 32,
+        "frames": 31,
+        "first": 2.0,
+        "last": 23.0,
+        "samples": 6,
+        "match": 0.99899
+      },
+      {
+        "shot": "end-01-clear-2",
+        "roll": "cam-152",
+        "at": 63,
+        "frames": 106,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 19,
+        "match": 0.99939
+      }
+    ]
+  },
+  {
+    "id": "end-02-hold",
+    "sha256": "580eecf416f48e24a537e532210621e0166724ffe860c73104ece1ea00a68cb5",
+    "poster": 0.99988,
+    "shots": [
+      {
+        "shot": "end-02-hold-0",
+        "roll": "cam-049",
+        "at": 0,
+        "frames": 73,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 13,
+        "match": 0.99979
+      },
+      {
+        "shot": "end-02-hold-1",
+        "roll": "again-116",
+        "at": 73,
+        "frames": 65,
+        "first": 2.0,
+        "last": 69.0,
+        "samples": 12,
+        "match": 0.99919
+      }
+    ]
+  },
+  {
+    "id": "end-02-clear",
+    "sha256": "8642a0211cd37ace765487fff123c2d359c2de94f40be47c0c6e54883293323a",
+    "poster": 0.99979,
+    "shots": [
+      {
+        "shot": "end-02-clear-0",
+        "roll": "close-081",
+        "at": 0,
+        "frames": 75,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 14,
+        "match": 0.99803
+      },
+      {
+        "shot": "end-02-clear-1",
+        "roll": "again-153",
+        "at": 75,
+        "frames": 70,
+        "first": 1.0,
+        "last": 83.0,
+        "samples": 13,
+        "match": 0.99808
+      }
+    ]
+  },
+  {
+    "id": "end-03-hold",
+    "sha256": "b054354c9e6b0ddce198e64752ddae24278cd0be1bbf223cda78934df7506be6",
+    "poster": 0.99983,
+    "shots": [
+      {
+        "shot": "end-03-hold-0",
+        "roll": "again-050",
+        "at": 0,
+        "frames": 90,
+        "first": 38.0,
+        "last": 75.0,
+        "samples": 16,
+        "match": 0.99925
+      },
+      {
+        "shot": "end-03-hold-1",
+        "roll": "cam-061",
+        "at": 90,
+        "frames": 65,
+        "first": 1.0,
+        "last": 62.0,
+        "samples": 12,
+        "match": 0.99794
+      }
+    ]
+  },
+  {
+    "id": "end-03-clear",
+    "sha256": "5771984869c7d1211f84e5a6efc6b33ab045e54d0ceca30e72c9d4edc0a45d5b",
+    "poster": 0.99982,
+    "shots": [
+      {
+        "shot": "end-03-clear-0",
+        "roll": "cam-082",
+        "at": 0,
+        "frames": 102,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 18,
+        "match": 0.99924
+      },
+      {
+        "shot": "end-03-clear-1",
+        "roll": "cam-143",
+        "at": 102,
+        "frames": 56,
+        "first": 31.0,
+        "last": 71.0,
+        "samples": 11,
+        "match": 0.99948
+      }
+    ]
+  },
+  {
+    "id": "end-04-hold",
+    "sha256": "366f9482c7202ad704219194fa67997760b1aebb0e91ed753a942f39ec34ec0f",
+    "poster": 0.99982,
+    "shots": [
+      {
+        "shot": "end-04-hold-0",
+        "roll": "pilot-051",
+        "at": 0,
+        "frames": 72,
+        "first": 1.0,
+        "last": 58.0,
+        "samples": 13,
+        "match": 0.99854
+      },
+      {
+        "shot": "end-04-hold-1",
+        "roll": "cam-070",
+        "at": 72,
+        "frames": 73,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 13,
+        "match": 0.99496
+      }
+    ]
+  },
+  {
+    "id": "end-04-clear",
+    "sha256": "0e384eab6b6640b1b60d80bd607576ad6c6bf1ea59f23954c82b443c054fbc0a",
+    "poster": 0.99978,
+    "shots": [
+      {
+        "shot": "end-04-clear-0",
+        "roll": "cam-083",
+        "at": 0,
+        "frames": 78,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 14,
+        "match": 0.99952
+      },
+      {
+        "shot": "end-04-clear-1",
+        "roll": "cam-171",
+        "at": 78,
+        "frames": 96,
+        "first": 1.0,
+        "last": 91.0,
+        "samples": 17,
+        "match": 0.99929
+      }
+    ]
+  },
+  {
+    "id": "end-05-hold",
+    "sha256": "ac6fba069378bbb2fbc0330164f6064c1f5f5ebc783d9b53b1a7501d4a7ed39e",
+    "poster": 0.99972,
+    "shots": [
+      {
+        "shot": "end-05-hold-0",
+        "roll": "again-052",
+        "at": 0,
+        "frames": 68,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 13,
+        "match": 0.99953
+      },
+      {
+        "shot": "end-05-hold-1",
+        "roll": "cam-157",
+        "at": 68,
+        "frames": 79,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 14,
+        "match": 0.99894
+      }
+    ]
+  },
+  {
+    "id": "end-05-clear",
+    "sha256": "f7c75f0c69d94eae4b7f92283eec39bd04b532eaa5ad7efffc768be0ae8194a4",
+    "poster": 0.99977,
+    "shots": [
+      {
+        "shot": "end-05-clear-0",
+        "roll": "cam-151",
+        "at": 0,
+        "frames": 70,
+        "first": 32.7,
+        "last": 75.481,
+        "samples": 13,
+        "match": 0.99962,
+        "treatment": "three-notes"
+      },
+      {
+        "shot": "end-05-clear-1",
+        "roll": "cam-040",
+        "at": 70,
+        "frames": 93,
+        "first": 1.0,
+        "last": 62.0,
+        "samples": 17,
+        "match": 0.99922,
+        "window": [
+          16,
+          0,
+          107
+        ]
+      }
+    ]
+  },
+  {
+    "id": "end-06-hold",
+    "sha256": "29830b00943e9cf047b44bf12d36892046b50701f03bfe89ef244286327dee59",
+    "poster": 0.99976,
+    "shots": [
+      {
+        "shot": "end-06-hold-0",
+        "roll": "close-053",
+        "at": 0,
+        "frames": 76,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 14,
+        "match": 0.99677
+      },
+      {
+        "shot": "end-06-hold-1",
+        "roll": "cam-062",
+        "at": 76,
+        "frames": 68,
+        "first": 7.0,
+        "last": 71.0,
+        "samples": 13,
+        "match": 0.99838
+      }
+    ]
+  },
+  {
+    "id": "end-06-clear",
+    "sha256": "e4ae3dc35872378a15d3aa326b5614cbf53e57b48ef153b42de521e2ec8be112",
+    "poster": 0.99969,
+    "shots": [
+      {
+        "shot": "end-06-clear-0",
+        "roll": "again-169",
+        "at": 0,
+        "frames": 58,
+        "first": 1.0,
+        "last": 67.0,
+        "samples": 11,
+        "match": 0.99784
+      },
+      {
+        "shot": "end-06-clear-1",
+        "roll": "again-041",
+        "at": 58,
+        "frames": 68,
+        "first": 1.0,
+        "last": 63.0,
+        "samples": 13,
+        "match": 0.99698
+      }
+    ]
+  },
+  {
+    "id": "end-07-hold",
+    "sha256": "a71a9fd6dd70bb1aa88fd30cbb16ebe9a0e39e93c38f10ae50de091ec3c0e2a6",
+    "poster": 0.99953,
+    "shots": [
+      {
+        "shot": "end-07-hold-0",
+        "roll": "cam-054",
+        "at": 0,
+        "frames": 67,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 12,
+        "match": 0.99902
+      },
+      {
+        "shot": "end-07-hold-1",
+        "roll": "cam-068",
+        "at": 67,
+        "frames": 78,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 14,
+        "match": 0.99865
+      }
+    ]
+  },
+  {
+    "id": "end-07-clear",
+    "sha256": "04d33ace1a173de5ff91c9807ffac716b1ef389611d2b357e9102d15cb307788",
+    "poster": 0.99983,
+    "shots": [
+      {
+        "shot": "end-07-clear-0",
+        "roll": "cam-086",
+        "at": 0,
+        "frames": 47,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 9,
+        "match": 0.99775
+      },
+      {
+        "shot": "end-07-clear-1",
+        "roll": "cam-156",
+        "at": 47,
+        "frames": 105,
+        "first": 1.0,
+        "last": 82.0,
+        "samples": 19,
+        "match": 0.99873,
+        "omitted": [
+          27,
+          28,
+          56,
+          57
+        ]
+      },
+      {
+        "shot": "end-07-clear-2",
+        "roll": "cam-042",
+        "at": 152,
+        "frames": 60,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 11,
+        "match": 0.9989
+      }
+    ]
+  },
+  {
+    "id": "end-08-hold",
+    "sha256": "eac91d460f59449e311cb17475cdf92d18b5de3873bd2909190bd08bffedb394",
+    "poster": 0.99899,
+    "shots": [
+      {
+        "shot": "end-08-hold-0",
+        "roll": "b-055",
+        "at": 0,
+        "frames": 73,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 13,
+        "match": 0.99764,
+        "omitted": [
+          30,
+          31,
+          38,
+          39,
+          40,
+          41
+        ]
+      },
+      {
+        "shot": "end-08-hold-1",
+        "roll": "cam-158",
+        "at": 73,
+        "frames": 82,
+        "first": 2.0,
+        "last": 54.0,
+        "samples": 15,
+        "match": 0.99835,
+        "omitted": [
+          30,
+          31,
+          32
+        ]
+      }
+    ]
+  },
+  {
+    "id": "end-08-clear",
+    "sha256": "7b2decf3e0ea3ae7734c87edef4919ba2af8f2d18797d2761cf6da66273c4b2d",
+    "poster": 0.9997,
+    "shots": [
+      {
+        "shot": "end-08-clear-0",
+        "roll": "cam-043",
+        "at": 0,
+        "frames": 99,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 18,
+        "match": 0.99661,
+        "treatment": "single-pulse"
+      },
+      {
+        "shot": "end-08-clear-1",
+        "roll": "again-170",
+        "at": 99,
+        "frames": 96,
+        "first": 5.0,
+        "last": 91.0,
+        "samples": 17,
+        "match": 0.99853,
+        "omitted": [
+          53,
+          78,
+          79
+        ]
+      }
+    ]
+  },
+  {
+    "id": "end-09-hold",
+    "sha256": "5f5fa2f8916db75c494d6db7d93f79d1e138856b4e8a262c047d6211b08f7b30",
+    "poster": 0.99973,
+    "shots": [
+      {
+        "shot": "end-09-hold-0",
+        "roll": "cam-056",
+        "at": 0,
+        "frames": 67,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 12,
+        "match": 0.9987,
+        "treatment": "passengers"
+      },
+      {
+        "shot": "end-09-hold-1",
+        "roll": "again-069",
+        "at": 67,
+        "frames": 69,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 13,
+        "match": 0.99885
+      }
+    ]
+  },
+  {
+    "id": "end-09-clear",
+    "sha256": "4b8112002d5ad8411fa1aa898888042c74aff24eae26695cb3491e9245af48fc",
+    "poster": 0.99971,
+    "shots": [
+      {
+        "shot": "end-09-clear-0",
+        "roll": "again-088",
+        "at": 0,
+        "frames": 69,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 13,
+        "match": 0.99949
+      },
+      {
+        "shot": "end-09-clear-1",
+        "roll": "cam-150",
+        "at": 69,
+        "frames": 95,
+        "first": 1.0,
+        "last": 79.0,
+        "samples": 17,
+        "match": 0.99893
+      }
+    ]
+  },
+  {
+    "id": "end-10-hold",
+    "sha256": "c618879b93ef4d5287df1fc60c0cb46ab73063817a7ec35a0081830c54d512cb",
+    "poster": 0.99972,
+    "shots": [
+      {
+        "shot": "end-10-hold-0",
+        "roll": "cam-057",
+        "at": 0,
+        "frames": 75,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 14,
+        "match": 0.99967
+      },
+      {
+        "shot": "end-10-hold-1",
+        "roll": "cam-063",
+        "at": 75,
+        "frames": 73,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 13,
+        "match": 0.99911
+      }
+    ]
+  },
+  {
+    "id": "end-10-clear",
+    "sha256": "6b070781de77f3e5ef68285aba71b5f3c1bc0b34d406f4cba191471551ecbb0f",
+    "poster": 0.99987,
+    "shots": [
+      {
+        "shot": "end-10-clear-0",
+        "roll": "cam-148",
+        "at": 0,
+        "frames": 44,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 9,
+        "match": 0.99924
+      },
+      {
+        "shot": "end-10-clear-1",
+        "roll": "cam-149",
+        "at": 44,
+        "frames": 52,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 10,
+        "match": 0.99869
+      },
+      {
+        "shot": "end-10-clear-2",
+        "roll": "cam-059",
+        "at": 96,
+        "frames": 40,
+        "first": 1.0,
+        "last": 71.0,
+        "samples": 8,
+        "match": 0.9995
+      },
+      {
+        "shot": "end-10-clear-3",
+        "roll": "cam-073",
+        "at": 136,
+        "frames": 78,
+        "first": 8.0,
+        "last": 66.0,
+        "samples": 14,
+        "match": 0.95551,
+        "omitted": [
+          17,
+          22,
+          24,
+          26
+        ],
+        "treatment": "rain-elias"
+      },
+      {
+        "shot": "end-10-clear-4",
+        "roll": "b-072",
+        "at": 214,
+        "frames": 44,
+        "first": 15.0,
+        "last": 51.0,
+        "samples": 9,
+        "match": 0.96512,
+        "treatment": "rain-lena"
+      },
+      {
+        "shot": "end-10-clear-5",
+        "roll": "again-075",
+        "at": 258,
+        "frames": 55,
+        "first": 1.0,
+        "last": 59.0,
+        "samples": 10,
+        "match": 0.99871
+      },
+      {
+        "shot": "end-10-clear-6",
+        "roll": "again-074",
+        "at": 313,
+        "frames": 86,
+        "first": 1.0,
+        "last": 87.0,
+        "samples": 16,
+        "match": 0.99933
+      }
+    ]
+  }
+]
