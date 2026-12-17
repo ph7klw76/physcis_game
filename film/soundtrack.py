@@ -338,6 +338,16 @@ def feature(i, n, voices, events):
                 board.note(at + 0.18, 880, 0.027, 1)
         if j == 1:
             board.room(t, d, 0.005, 120, 3100, 0.85)
+            if i == 2:
+                # Two actuators start in succession. Cut to the experiment
+                # while the gap is still open. No latch or verdict yet.
+                at = t + first[j][i] / 30
+                for delay, pan in ((0.18, -0.52), (1.25, 0.52)):
+                    start = at + delay
+                    board.tap(start, 0.047, pan, 114, True)
+                    board.hull(start + 0.09, 0.042, pan)
+                    board.hiss(start + 0.04, t + d - start, 0.014, 74, 480, pan)
+                    board.hiss(start + 0.07, 0.53, 0.009, 540, 3300, pan)
         if j == 8:
             board.hull(t, 0.052)
             for k, when in enumerate(np.arange(t + 0.19, t + d - 0.5, 0.69)):

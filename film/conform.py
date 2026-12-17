@@ -300,6 +300,7 @@ weather = {3, 18, 27, 59, 72, 73, 74, 75, 118, 148, 149}
 # Exact source in/out marks recorded in 24p camera frames, inclusive.
 # Positive frame positions are 0-based. -1 denotes the final source frame.
 marks = {
+    114: (6, 47),
     104: (1, 35),
     21: (2, 72),
     106: (21, 62),
