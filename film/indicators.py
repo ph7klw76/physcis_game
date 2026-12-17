@@ -1,4 +1,4 @@
-"""Restore two erratic cockpit indicators in selected shots aboard Dawn.
+"""Restore cockpit indicators on Dawn and blue displays at Control.
 
 Track the instrument housing around the lamps, excluding their changing
 light from registration. Only replace the lamps and spill, using the first
@@ -27,8 +27,9 @@ def peak(scores):
 class Indicators:
     clean = None
 
-    def __init__(self, cloud=False):
+    def __init__(self, cloud=False, drop=0):
         self.cloud = cloud
+        self.drop = drop
 
     def setup(self, frame):
         h, w, _ = frame.shape
@@ -36,8 +37,9 @@ class Indicators:
         self.margin = m = 8 if self.cloud else 26
         self.left = left = 9 if self.cloud else 34
         self.y, self.x = np.mgrid[320:480, left:218].astype(np.float32)
-        self.patch = np.s_[320:480, left:218]
-        self.search = np.s_[320 - m : 480 + m, left - m : 218 + m]
+        top = 320 + self.drop
+        self.patch = np.s_[top : top + 160, left:218]
+        self.search = np.s_[top - m : top + 160 + m, left - m : 218 + m]
         self.clean = frame[self.search].astype(np.float32)
         self.radius = np.hypot(
             (self.x - 125) / 69, (self.y - 403 + 0.16 * (self.x - 125)) / 46
@@ -100,4 +102,40 @@ class Indicators:
             channel[mask] = np.rint(
                 channel[mask] * (1 - weight[mask]) + value * weight[mask]
             ).astype(np.uint8)
+        return frame
+
+
+class Monitors:
+    """Reduce rapid changes on the two distant blue displays at Control.
+
+    The silhouette of the operator passes in front of the displays. Compute
+    a normalized temporal convolution only over exposures where the display
+    color is visible. Use the current exposure as the holdout for the
+    operator so their moving wrist and head never leave a trail.
+    """
+
+    region = np.s_[252:442, :278]
+
+    def __init__(self, frames):
+        from scipy.ndimage import gaussian_filter1d
+
+        stack = np.stack([frame[self.region].copy() for frame in frames]).astype("f")
+        _, h, w, c = stack.shape
+        assert (h, w, c) == (190, 278, 3)
+        y, x = np.mgrid[:h, :w]
+        edge = np.clip(np.minimum.reduce([w - 1 - x, h - 1 - y, y]) / 18, 0, 1)
+        confidence = np.clip((stack[..., 2] - stack[..., 0] - 12) / 35, 0, 1)
+        alpha = confidence**2 * (3 - 2 * confidence)
+
+        def smooth(data):
+            return gaussian_filter1d(data, 2.4, axis=0, mode="reflect")
+
+        weight = smooth(alpha)
+        blend = (edge[None] * alpha * np.minimum(1, weight * 2))[..., None].astype("f")
+        avg = smooth(stack * alpha[..., None]) / np.maximum(weight[..., None], 1e-5)
+        fixed = np.rint(stack + (avg - stack) * blend).clip(0, 255).astype("uint8")
+        self.frames = iter(fixed)
+
+    def __call__(self, frame):
+        frame[self.region] = next(self.frames)
         return frame

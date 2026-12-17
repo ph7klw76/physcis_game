@@ -12,7 +12,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "film"))
 from camera_color import pixels
 from check_cues import engines, lamps, ring
-from indicators import Indicators
+from indicators import Indicators, Monitors
 from motion_review import measure
 from showers import Shower
 from texture import LIDS, OUTER, camera_transform, speech_matte, take_matte
@@ -160,6 +160,29 @@ class OpticalChecks(unittest.TestCase):
             fixed[396:411, 101:137], [12, 240, 125] * np.ones((15, 36, 3)), atol=1
         )
         np.testing.assert_array_equal(fixed[:, 218:], bad[:, 218:])
+
+    def test_display_filter_holds_out_operator_and_foreground(self):
+        def exposures():
+            for i in range(25):
+                frame = np.full((608, 1088, 3), [27, 23, 18], np.uint8)
+                frame[290:430, :250] = [23, 73, 205 if i % 2 else 90]
+                frame[300:320, :250] = [23, 73, 146]
+                frame[290:410, 5 * i : 5 * i + 20] = [115, 60, 46]
+                frame[:, 340:] = [12, 60, 245 if i % 2 else 60]
+                yield frame
+
+        filter_screen = Monitors(exposures())
+        readout = []
+        for i, frame in enumerate(exposures()):
+            fixed = filter_screen(frame.copy())
+            readout.append(int(fixed[331, 175, 2]))
+            np.testing.assert_array_equal(fixed[:, 278:], frame[:, 278:])
+            occluder = np.s_[290:410, 5 * i : 5 * i + 20]
+            np.testing.assert_array_equal(fixed[occluder], frame[occluder])
+            self.assertGreaterEqual(int(fixed[331, 5 * i + 21, 2]), 90)
+            np.testing.assert_array_equal(fixed[300:320, :250], frame[300:320, :250])
+        self.assertLess(np.ptp(readout), 26)
+        self.assertLess(np.ptp(readout[6:-6]), 3)
 
     def test_panel_tracks_mist_shot_and_removes_green_spill(self):
         rng = np.random.default_rng(230)

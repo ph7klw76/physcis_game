@@ -192,10 +192,21 @@ def encode(
             "x264-params": "keyint=30",
         }
         repair = None
-        if treatment in ("steady-panel", "cloud-panel"):
+        if treatment in ("steady-panel", "cloud-panel", "low-panel"):
             from indicators import Indicators
 
-            repair = Indicators(cloud=treatment == "cloud-panel")
+            repair = Indicators(
+                cloud=treatment == "cloud-panel",
+                drop=41 if treatment == "low-panel" else 0,
+            )
+        if treatment == "control-displays":
+            from indicators import Monitors
+
+            assert not omit
+            with av.open(movie.name) as plate:
+                repair = Monitors(
+                    f.to_ndarray(format="rgb24") for f in plate.decode(video=0)
+                )
         for n, pic in enumerate(inbetweens(movie, times, rife, omit, repair)):
             if proof and n == 2:
                 from PIL import Image
@@ -471,6 +482,8 @@ def expose(shot, rife, net):
         treatment = {
             "take-10-6": "steady-panel",
             "take-00-0": "steady-panel",
+            "take-01-0": "low-panel",
+            "take-06-1": "control-displays",
             "take-03-0": "cloud-panel",
             117: "reserve",  # Put the red sector at the low end of the dial.
             136: "dimming",
