@@ -125,11 +125,23 @@ def ring(frame):
 def field():
     event = next(e for e in timeline[6]["events"] if e["slot"] == 5)
     insert = next(s for s in chapter(6, 5) if s.source == 97)
-    for n, frame in enumerate(
-        images("last-light-06", event["start"] + insert.start, insert.frames)
-    ):
-        assert ring(frame), ("field apparatus", n)
-    print("Continuous circular trace in", insert.frames, "frames")
+    start = event["start"] + insert.start
+    assert start + insert.frames == timeline[6]["frames"]
+    # The closing fade attenuates the green band below the detector's
+    # color threshold. Check geometry at full exposure and independently
+    # verify the complete fade, including its final black frame.
+    full = insert.frames - 18
+    fade = []
+    for n, frame in enumerate(images("last-light-06", start, insert.frames)):
+        if n < full:
+            assert ring(frame), ("field apparatus", n)
+        if n >= full - 1:
+            fade.append(float(frame.mean()))
+    assert len(fade) == 19 and fade[0] > 10 and fade[-1] < 0.5, fade
+    assert np.all(np.diff(fade) < 0), fade
+    print(
+        "Continuous circular trace in", full, "full exposures and clean 18-frame fade"
+    )
 
 
 def endings():
