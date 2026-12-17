@@ -178,7 +178,7 @@ action = {
     160: "The camera pans slowly a few inches closer to the black glass eye, steady in its steel bracket. A cool wash of light moves across the glass and the blue exhaust from a launch grows dimmer beyond the window.",
     161: "Locked close-up. Storm clouds ripple very slowly in the curved reflection as the darkened cockpit vibrates intensely for a moment. A few drops of moisture roll down the outer metal ring. Focus on the glass.",
     162: "Short dolly sideways past the worn red blast door, the camera eye firmly fixed to the steel assembly and the point of blue light glinting at its center. Glowing amber reflections from the control lights move over the bolts.",
-    163: "A slow measured dolly in towards the intricate mechanism of the old gold pocket watch. The watch remains mounted in the little stand. Its tiny inner escapement is moving. The large dark glass objective behind it is stationary. A steady, small, dim blue center dot is visible in the black optical glass. Gentle reflections. Locked white balance, constant illumination. The workshop is quiet, calm and still.",
+    163: "Slow dolly shot of a museum exhibit inside a sealed glass case. A delicate gold watch is fixed to its solid stand beside a large dark lens with a dim blue pinpoint reflection. Only the small brass escapement inside the watch moves, ticking rhythmically. The camera arcs gently to the right. Constant, warm golden lighting, vacant room, quiet artifact seen alone.",
     164: "The gentle movement of the green aurora in an aircraft window and the shifting, slightly curved luminous reflection of it tracked over the glass of the dark blue lens. Slow steady glide.",
     165: "A slow track toward a slightly vibrating analog radio console, light alternating between the blue camera lens and an amber pilot lamp in the metal casing. The small toggle switches are stationary.",
     166: "A quiet, still glass prism on an optics bench. Focus pulls from the edge of the bevel to the stationary blue mechanical iris above it. Pinpoint dust specks float slowly through shafts of light.",
@@ -309,6 +309,26 @@ action[266] = (
 )
 action[275] = (
     "The flight director in a navy shirt is listening to a voice, her eyes moist with relief and lips pressed together. She glances to her left and returns to the camera, breathing steadily. A single natural blink. Very subtle movement of the technicians behind. Warm steady practical lighting, camera locked on her face."
+)
+
+
+action[276] = (
+    "Silence. The engineer in orange looks straight at the camera with quiet intensity, brow gathered in concentration. Her lips are sealed and her face stays centered as she breathes softly. One slow blink. The two people at the sides work methodically, seen in soft focus. Locked camera, soft steady red cabin light."
+)
+action[280] = (
+    "The camera rests steadily on a pilot listening, absolutely still in his seat. He looks at us curiously, raises an eyebrow slightly and blinks, lips pressed together in silence. Soft cool cabin ambience and a slow-moving blue horizon outside the glass. Constant exposure and even lighting."
+)
+action[285] = (
+    "Fixed camera. A woman at a console in the control room is listening very attentively, eyes focused right on the lens as she gives a tiny nod. Her mouth stays closed and she blinks once. One blurred crew member walks along the mezzanine in soft focus. Warm steady light, calm quiet tension."
+)
+action[290] = (
+    "Fixed cinematic portrait. The pilot is listening to important news. A small expression of joy in his eyes starts to turn to concern as he slightly raises his eyebrows and looks toward the lens. He blinks quietly and keeps his lips sealed. Blue clouds drift slowly past the window. Warm, even, steady sunlight."
+)
+action[296] = (
+    "Steady locked close-up. An engineer in orange leans over a row of soft blue lamps, gazing directly at us with enormous relief. She blinks and a very slight smile reaches her eyes. Her lips stay pressed together. She listens, silent. Two people work quietly in the background. Calm even light on her face."
+)
+action[305] = (
+    "Very still close up. An intent flight director in a dark work shirt gazes directly at us. Her lips remain firmly pressed together. A natural blink and a tiny nod of reassurance, very subtle restrained emotion. The dimly visible team behind her stand up slowly, watching a monitor. Warm morning light in the room, steady exposure."
 )
 
 
