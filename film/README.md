@@ -64,6 +64,8 @@ For a full, uninterrupted screening, run `pnpm preview` in one terminal and `pnp
 
 To verify a release after deployment, run `node tests/live-release.mjs` at the published commit. It checks the revision and every deployed file against the Pages manifest. It downloads the player URLs for all 31 films, posters and caption tracks, then checks a separate byte range in the middle of each movie. A successful run writes `test-results/release.json`. Run this check separately from Playwright, which clears its output directory before each suite.
 
+The Pages workflow runs the optical unit tests and measures cues directly in the compressed films before deployment. The [pinned CPU packages](requirements-review.txt) specify Linux x86-64 wheels for CPython 3.12 on the runner. In a fresh environment on that platform, run `python -m pip install --only-binary=:all: --require-hashes -r film/requirements-review.txt`, `python -m unittest discover -s tests -p "test_*.py"` and `python film/check_cues.py` from the project root. On other systems use the editing environment below. Both checks work without camera recordings, model downloads or a GPU.
+
 ### Screening without a network
 
 Run `node film/export.mjs`, `python film/archive.py` and `node tests/portable.mjs` in order. The export uses the same React player and checks the SHA-256 digest of every published film, poster and caption file. The archive command creates `../finish/Last-Light-Restored.zip` by default. It also accepts a destination ZIP path. The final command tests the staged copy in an offline browser. To test another extraction, set `PORTABLE_DIR` to the directory containing `screening.html`.

@@ -25,8 +25,14 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: film/requirements-review.txt
       - run: pnpm install --frozen-lockfile
-      - run: python -m unittest discover -s tests -p test_exposure.py
+      - name: Check camera timing, color, dialogue and optical cues
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r film/requirements-review.txt
+          python -m unittest discover -s tests -p "test_*.py"
+          python film/check_cues.py
       - run: node film/audit.mjs
       - run: pnpm test
       - run: pnpm pilot
