@@ -663,9 +663,22 @@ def draw(n, j, event, take):
             fit(image, 0, 0, 1280, 720)
         if j == 5:
             orders(q)
+            if scene.source == 146:
+                text("Earth from the ISS   /   NASA", 61, 582, 20, L, False, 414)
         elif mode in ("view", "dialogue"):
             opener = event["start"] == 0 and scene.start == 0
             dateline(t, j, opener)
+            if scene.source == 18:
+                box(53, 90, 364, 37, "040b10", 0.82)
+                text(
+                    "Aurora australis    /    NASA · ISS",
+                    67,
+                    116,
+                    20,
+                    white,
+                    False,
+                    340,
+                )
             # Give the performance a quiet beat before the insert.
             q *= min(1.0, max(0.0, (scene.stop - offset - 9) / 16))
             if opener:

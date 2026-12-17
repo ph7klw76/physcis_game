@@ -89,9 +89,12 @@ For a projector or media player, use the files in the films folder. Each
 MP4 has an English SRT, a WebVTT caption file and a matching JPEG. If two
 subtitle tracks appear, enable only one.
 
-All actors, voices and events are fictional or synthesized. These are
-computer-generated films. The simulated demonstrations use the game
-physics. The story images are dramatizations and do not supply test data.
+The cast and voice performances are synthetic. The films include two real
+orbital views, courtesy of NASA and the ISS crew. See the aurora time-lapse
+in 06 and the final Earth view in 10. Sources and editing details are at
+https://github.com/ph7klw76/physcis_game/blob/main/film/README.md#orbital-photography
+
+The simulated demonstrations use the game physics. The story images are dramatizations and do not supply test data.
 
 Flight order
 """

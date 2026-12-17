@@ -8,6 +8,7 @@ pass, keeping the low frequencies and natural skin tone of the negative.
 
 import hashlib
 import json
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -143,6 +144,7 @@ def grade(base):
 # The clock needs room above the lamps. Keep the right edge of the set,
 # where an observer briefly walks into the shot, outside the composition.
 windows = {
+    138: [82, 197, 97],  # Keep the focus on the copper windings.
     136: [1, 34, 112],  # Keep the out-of-focus observer outside the gate.
     134: [8, 86, 104],  # Isolate the observer from the light at the right edge.
     0: [8, 10, 113],
@@ -294,6 +296,7 @@ weather = {3, 18, 27, 59, 72, 73, 74, 75, 118, 148, 149}
 # Exact source in/out marks recorded in 24p camera frames, inclusive.
 # Positive frame positions are 0-based. -1 denotes the final source frame.
 marks = {
+    138: (3, 55),
     20: (1, 61),
     99: (5, 59),
     129: (1, 49),
@@ -402,6 +405,31 @@ def expose(shot, rife, net):
         fingerprint = hashlib.file_digest(f, "sha256").hexdigest()
     with av.open(str(path)) as movie:
         stream = movie.streams.video[0]
+        if path.stem.startswith("iss-"):
+            # Each native exposure in these consecutive ISS sequences
+            # plays exactly once. Use the prepared unaltered plate here.
+            assert (
+                stream.frames,
+                stream.average_rate,
+                stream.width,
+                stream.height,
+            ) == (shot.frames, shot.hz, 1920, 1080)
+            shot.path.parent.mkdir(exist_ok=True, parents=True)
+            shutil.copyfile(path, shot.path)
+            metadata = dict(
+                process=2,
+                negative=path.name,
+                sha256=fingerprint,
+                start=0,
+                end=shot.frames - 1,
+                duration=shot.frames,
+                rate=shot.hz,
+                treatment="NASA / ISS",
+            )
+            shot.path.with_suffix(".json").write_text(
+                json.dumps(metadata, indent=2) + "\n"
+            )
+            return
         assert stream.average_rate == (25 if shot.mode == "dialogue" else 24)
         times = positions(shot, stream.frames)
         mix = mix_for(shot)

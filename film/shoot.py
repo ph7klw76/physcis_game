@@ -7,6 +7,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from iss import install
 from photography import Camera, action, index, mm, text, torch
 
 
@@ -26,13 +27,18 @@ def rolls():
     # Exposure duration belongs to the camera, not the eventual film edit.
     # Changes to a voice or cut must never change the latent dimensions.
     data = json.loads(Path("film/reels.json").read_text())
-    return {name: CameraSetup(**entry) for name, entry in data.items()}
+    return {
+        name: CameraSetup(**entry)
+        for name, entry in data.items()
+        if not entry.get("archive")
+    }
 
 
 def record(keys):
     if (index.parent / "pause").exists():
         print("Pausing before first shot.", flush=True)
         return
+    install(keys)
     setup = rolls()
     missing = {
         k: v
