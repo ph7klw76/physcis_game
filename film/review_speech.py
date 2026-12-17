@@ -8,16 +8,17 @@ Compare the whole ensemble with deliberately displaced or mismatched sound.
 Review the individual outliers by eye and ear before changing a performance.
 """
 
-from pathlib import Path
 import argparse
 import hashlib
 import json
 import wave
+from pathlib import Path
 
 import cv2
 import numpy as np
 import onnxruntime as ort
-from edit_list import studio, timeline, performance, framing
+from articulation import groups
+from edit_list import framing, performance, studio, timeline
 from recordings import recording
 
 
@@ -100,6 +101,30 @@ def measure(session, i, slot, source):
     return opening, voice
 
 
+def closures(line, opening, hz):
+    """Read the closest delivered exposures to the marked lip contacts.
+
+    The measured separation is in units of the distance between outer
+    eye corners. The peak is from the short interval around each target.
+    A landmark model can err by several pixels. Review the crops as well.
+    """
+    out = []
+    margin = round(hz * 0.16)
+    for first, last in groups(line):
+        a, b = round(first * hz / 25), round(last * hz / 25)
+        assert 0 <= a <= b < len(opening), (line, a, b, len(opening))
+        nearby = opening[max(0, a - margin) : b + 1 + margin]
+        out.append(
+            {
+                "first": a,
+                "last": b,
+                "gap": round(float(np.min(opening[a : b + 1])), 4),
+                "peak": round(float(np.max(nearby)), 4),
+            }
+        )
+    return out
+
+
 def review(series, hz):
     # Use the same central window for all clips, offsets and comparisons.
     # Skip the leading silence to avoid a spurious alignment at t=0.
@@ -110,7 +135,7 @@ def review(series, hz):
     result = []
     for key, (picture, voice) in series.items():
 
-        def corr(lag, sound):
+        def corr(lag, sound, picture=picture):
             return float(
                 np.corrcoef(picture[start + lag : end + lag], sound[start:end])[0, 1]
             )
@@ -119,15 +144,16 @@ def review(series, hz):
         others = [corr(0, v) for other, (_, v) in series.items() if other != key]
         span = np.diff(np.percentile(picture, [10, 95]))[0]
         jump = int(np.argmax(np.abs(np.diff(picture)))) + 1
-        row = dict(
-            line=key,
-            motionRange=round(float(span), 4),
-            largestStepFrame=jump,
-            largestStep=round(abs(float(picture[jump] - picture[jump - 1])), 4),
-            sameLine=round(profile[radius], 4),
-            otherLines=round(float(np.mean(others)), 4),
-            lagScan=[round(x, 4) for x in profile],
-        )
+        row = {
+            "line": key,
+            "contacts": closures(key, picture, hz),
+            "motionRange": round(float(span), 4),
+            "largestStepFrame": jump,
+            "largestStep": round(abs(float(picture[jump] - picture[jump - 1])), 4),
+            "sameLine": round(profile[radius], 4),
+            "otherLines": round(float(np.mean(others)), 4),
+            "lagScan": [round(x, 4) for x in profile],
+        }
         print(
             key,
             row["motionRange"],
@@ -138,17 +164,17 @@ def review(series, hz):
         )
         result.append(row)
     mean = np.mean([r["lagScan"] for r in result], axis=0)
-    return dict(
-        hz=hz,
-        first=start,
-        stop=end,
-        zero=radius,
-        peakLagFrames=int(np.argmax(mean)) - radius,
-        meanCorrelation=round(float(mean[radius]), 4),
-        meanMismatch=round(float(np.mean([r["otherLines"] for r in result])), 4),
-        lagScan=[round(float(n), 4) for n in mean],
-        shots=result,
-    )
+    return {
+        "hz": hz,
+        "first": start,
+        "stop": end,
+        "zero": radius,
+        "peakLagFrames": int(np.argmax(mean)) - radius,
+        "meanCorrelation": round(float(mean[radius]), 4),
+        "meanMismatch": round(float(np.mean([r["otherLines"] for r in result])), 4),
+        "lagScan": [round(float(n), 4) for n in mean],
+        "shots": result,
+    }
 
 
 def main():
@@ -167,6 +193,17 @@ def main():
     assert len(set(names)) >= 2
     series = {s: measure(session, *map(int, s.split("-")), args.source) for s in names}
     data = review(series, 25 if args.source else 30)
+    cues = [
+        (m["gap"], r["line"], m["first"]) for r in data["shots"] for m in r["contacts"]
+    ]
+    if cues:
+        print(
+            "Lip contacts",
+            len(cues),
+            "median gap",
+            round(float(np.median([v[0] for v in cues])), 4),
+        )
+        print("Inspect largest gaps", sorted(cues, reverse=True)[:6])
     print({k: v for k, v in data.items() if k != "shots"})
     if args.out:
         args.out.write_text(

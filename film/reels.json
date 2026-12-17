@@ -129,7 +129,7 @@
   "cast-240": {"shot": 240, "width": 1088, "height": 608, "frames": 121, "seed": 792738, "steps": 7, "power": 0.87, "shift": 6.2},
   "cast-241": {"shot": 241, "width": 1088, "height": 608, "frames": 117, "seed": 792805, "steps": 7, "power": 0.87, "shift": 6.2},
   "cast-245": {"shot": 245, "width": 1088, "height": 608, "frames": 121, "seed": 793073, "steps": 7, "power": 0.87, "shift": 6.2},
-  "cast-246": {"shot": 246, "width": 1088, "height": 608, "frames": 117, "seed": 793140, "steps": 7, "power": 0.87, "shift": 6.2},
+  "cast-246": {"shot": 246, "width": 1088, "height": 608, "frames": 117, "seed": 631279, "steps": 7, "power": 0.87, "shift": 6.2},
   "cast-250": {"shot": 250, "width": 1088, "height": 608, "frames": 117, "seed": 793408, "steps": 7, "power": 0.87, "shift": 6.2},
   "cast-251": {"shot": 251, "width": 1088, "height": 608, "frames": 121, "seed": 793475, "steps": 7, "power": 0.87, "shift": 6.2},
   "cast-255": {"shot": 255, "width": 1088, "height": 608, "frames": 117, "seed": 793743, "steps": 7, "power": 0.87, "shift": 6.2},

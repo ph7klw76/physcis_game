@@ -295,6 +295,11 @@ action[210] = (
 )
 
 
+action[246] = (
+    "Steady camera. The woman engineer in orange tilts her head slightly as if to catch the sound of a distant click, one eyebrow lifting. Her lips stay pressed together and her gaze returns to the camera. Quiet tension. Soft breathing, a quick blink. Warm constant light in the cabin."
+)
+
+
 def prompt(k):
     if k == -1:
         return negative

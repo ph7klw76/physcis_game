@@ -16,6 +16,7 @@ import numpy as np
 import onnxruntime as ort
 from scipy.io import wavfile
 from recordings import recording
+from articulation import drive, transition
 from scipy.signal import resample_poly
 
 sys.path.insert(0, str(Path("../ditto").resolve()))
@@ -230,11 +231,20 @@ def take(i, j):
     resting = np.mean([frame["exp"] for frame in faces[:4]], axis=0)
     mouth = sdk.motion_stitch.fix_exp_a1
     controls = {
-        n: {"delta_exp": (resting - f["exp"]) * mouth} for n, f in enumerate(faces)
+        n: {"delta_exp": (resting - f["exp"]) * mouth, "vad_alpha": drive(name, n)}
+        for n, f in enumerate(faces)
     }
     sdk.setup_Nd(N_d=frames, fade_in=4, fade_out=3, ctrl_info=controls)
-    sdk.audio2motion_queue.put(sdk.wav2feat.wav2feat(speech))
-    sdk.close()
+    # The offline motion model produces a whole phrase at once. Shape
+    # the expression on the way to and from each lip contact before the
+    # model applies the per-frame speaking contribution.
+    as_poses = sdk.audio2motion.cvt_fmt
+    sdk.audio2motion.cvt_fmt = lambda x: transition(name, as_poses(x))
+    try:
+        sdk.audio2motion_queue.put(sdk.wav2feat.wav2feat(speech))
+        sdk.close()
+    finally:
+        sdk.audio2motion.cvt_fmt = as_poses
     video = cv2.VideoCapture(sdk.tmp_output_path)
     count = int(video.get(cv2.CAP_PROP_FRAME_COUNT))
     video.release()
