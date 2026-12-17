@@ -718,9 +718,9 @@ def encode(i, sample=False):
     stream.height = H
     stream.pix_fmt = "yuv420p"
     stream.options = {
-        "preset": "medium",
+        "preset": "veryfast",
         "crf": "18",
-        "threads": "5",
+        "threads": "4",
         "x264-params": "colorprim=bt709:transfer=bt709:colormatrix=bt709:range=tv:keyint=45:vbv-maxrate=5300:vbv-bufsize=8000",
     }
     for event in tl["events"]:

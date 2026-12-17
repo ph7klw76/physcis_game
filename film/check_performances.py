@@ -12,14 +12,14 @@ import numpy as np
 from edit_list import framing, performance, studio
 
 events = json.loads(Path("film/timeline.json").read_text(encoding="utf8"))
-metrics = []
 
 
 def luminance(frame, width, height):
     return frame.reformat(width, height, format="gray").to_ndarray().astype(np.float32)
 
 
-for i, film in enumerate(events):
+def inspect(i, film):
+    metrics = []
     key = film["id"]
     video = f"public/films/{key}.mp4"
     with open(video, "rb") as f:
@@ -103,7 +103,13 @@ for i, film in enumerate(events):
                     round(float(a.mean()), 1),
                     flush=True,
                 )
-assert len(metrics) == 44
-Path("film/performances.json").write_text(
-    json.dumps(metrics, indent=2) + "\n", encoding="utf8"
-)
+    assert len(metrics) == 4
+    return metrics
+
+
+if __name__ == "__main__":
+    metrics = [r for i, film in enumerate(events) for r in inspect(i, film)]
+    assert len(metrics) == 44
+    Path("film/performances.json").write_text(
+        json.dumps(metrics, indent=2) + "\n", encoding="utf8"
+    )

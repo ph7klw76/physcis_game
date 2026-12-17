@@ -337,12 +337,10 @@ action[296] = (
 
 
 action[280] = (
-    "Portrait in a spaceship cabin. The man sits in silence and inhales, his lips sealed as he looks the viewer in the eye. He raises his eyebrows very slightly in surprise. Even unchanging light from the window at camera left. Earth drifts slowly past. Stationary camera."
+    "The camera rests steadily on a pilot listening, absolutely still in his seat. He looks at us curiously, raises an eyebrow slightly and blinks, lips pressed together in silence. Soft cool cabin ambience and a slow-moving blue horizon outside the glass. Constant exposure and even lighting."
 )
-
-
 action[285] = (
-    "A very still portrait in a flight control center. The woman with black curly hair in a navy shirt looks straight at us with her lips pressed together, listening in silence. Her head remains centered. Her brows lower in concentration. A single blink. Very soft breathing. The camera is still. Steady soft light. A technician walks along the upper floor behind her."
+    "Quiet, still medium close-up. An officer in navy waiting for a sign, silent. Her lips remain fully sealed. She keeps her thoughtful gaze on the camera, tilting her head very slightly, a gentle blink. Curls catching a rim light. A colleague crossing in the background in soft focus. Locked camera."
 )
 
 

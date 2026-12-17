@@ -98,9 +98,7 @@ def session(model_path, device="cuda", **kwargs):
             "cudnn_conv_use_max_workspace": "0",
         },
     )
-    gpu = not any(
-        s in model_path for s in ["blaze_face", "face_mesh", "stitch", "extractor"]
-    )
+    gpu = not any(s in model_path for s in ["blaze_face", "face_mesh", "stitch"])
     providers = ([cuda] if gpu else []) + ["CPUExecutionProvider"]
     m = ort.InferenceSession(model_path, sess_options=config, providers=providers)
     print(model_path, m.get_providers()[0], flush=True)

@@ -19,7 +19,7 @@ import torch.nn.functional as F
 from edit_list import negative, shots, studio
 from exposure import resample
 from fetch_restoration import folder, models, verify_interpolator
-from safetensors.torch import load_file
+
 from practicals import (
     lamp_time,
     lamp_cue,
@@ -33,8 +33,6 @@ from practicals import (
 
 torch.set_num_threads(4)
 sys.path.insert(0, str(Path("../ComfyUI").resolve()))
-sys.path.insert(0, str(verify_interpolator().resolve().parent))
-from ifnet import IFNet, detect_rife_config
 
 
 def weight(n):
@@ -42,6 +40,11 @@ def weight(n):
 
 
 def camera():
+    from safetensors.torch import load_file
+
+    sys.path.insert(0, str(verify_interpolator().resolve().parent))
+    from ifnet import IFNet, detect_rife_config
+
     d = load_file(str(weight(0)), device="cpu")
     interpolator = IFNet(*detect_rife_config(d), operations=torch.nn)
     interpolator.load_state_dict(d, strict=True)
@@ -498,6 +501,8 @@ def expose(shot, rife, net):
         }.get(shot.source)
         if treatment:
             info["treatment"] = treatment
+        if rife == "flow":
+            info["process"] = "optical-flow"
         cache = shot.path.with_suffix(".json")
         if (
             shot.path.exists()
@@ -505,7 +510,12 @@ def expose(shot, rife, net):
             and json.loads(cache.read_text()) == info
         ):
             return
-        encode(
+        encoder = encode
+        if rife == "flow":
+            from flow import finish
+
+            encoder = finish
+        encoder(
             movie,
             shot.path,
             shot.hz,
