@@ -7,11 +7,13 @@ and by the ending exporter.
 """
 
 import sys
+import wave
 from pathlib import Path
 
 import cv2
 import numpy as np
 from edit_list import chapter, timeline
+from recordings import recording
 
 
 def meter(name, start, count, centers, plane, radius=0.018):
@@ -91,6 +93,43 @@ def corridor():
     )
 
 
+def call():
+    """Check both bright intervals against the unscored radio recording."""
+    event = next(e for e in timeline[7]["events"] if e["slot"] == 6)
+    insert = next(s for s in chapter(7, 6) if s.source == 106)
+    with wave.open(str(recording("07-6")), "rb") as f:
+        assert (f.getframerate(), f.getnchannels(), f.getsampwidth()) == (24000, 1, 2)
+        offset = (event["start"] + insert.start - event["voice"]) * 800
+        f.setpos(offset)
+        samples = np.frombuffer(f.readframes(800 * insert.frames), "<i2").astype(float)
+    a = np.zeros(800 * insert.frames)
+    a[: len(samples)] = samples
+    audible = (np.mean(a.reshape(-1, 800) ** 2, axis=1) > 160**2).astype("uint8")
+    # Bridge a short unvoiced consonant, keeping the break before the question.
+    active = cv2.morphologyEx(
+        audible[:, None], cv2.MORPH_CLOSE, np.ones((5, 1), "uint8")
+    )[:, 0]
+    (light,) = meter(
+        "last-light-07",
+        event["start"] + insert.start,
+        insert.frames,
+        [(0.495, 0.862)],
+        2,
+        0.026,
+    )
+    bright = light > 0.5 * (light.max() + light.min())
+    assert light.max() - light.min() > 90, (light.min(), light.max())
+
+    # The insert begins on the tail of the previous word, during lamp decay.
+    def changes(signal):
+        return np.flatnonzero(signal[8:] != signal[7:-1]) + 8
+
+    sound, lamp = changes(active), changes(bright)
+    print("receiver voice", sound.tolist(), "light", lamp.tolist())
+    assert len(sound) == len(lamp) == 4 and np.max(np.abs(sound - lamp)) <= 3
+    assert not bright[7] and not bright[-1]
+
+
 def lamps(frame):
     """Find distinct blue-green lamps using the color of the emitted light.
 
@@ -152,4 +191,5 @@ if __name__ == "__main__":
     endings()
     if "--endings" not in sys.argv:
         corridor()
+        call()
         passengers()

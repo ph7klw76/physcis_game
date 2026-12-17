@@ -28,6 +28,7 @@ from practicals import (
     rain_light,
     emergency_light,
     array_light,
+    receiver_light,
 )
 
 torch.set_num_threads(4)
@@ -210,6 +211,8 @@ def encode(
                 developed = developed.flip(-1)
             if treatment in ("dimming", "forty"):
                 developed = array_light(developed, n, treatment == "forty")
+            if treatment == "radio":
+                developed = receiver_light(developed, n)
             if treatment == "blackout":
                 developed = emergency_light(developed, n)
             if treatment == "single-pulse":
@@ -296,6 +299,10 @@ weather = {3, 18, 27, 59, 72, 73, 74, 75, 118, 148, 149}
 # Exact source in/out marks recorded in 24p camera frames, inclusive.
 # Positive frame positions are 0-based. -1 denotes the final source frame.
 marks = {
+    106: (21, 62),
+    77: (1, 53),
+    96: (2, 66),
+    91: (2, 61),
     138: (3, 55),
     20: (1, 61),
     99: (5, 59),
@@ -319,11 +326,9 @@ marks = {
     170: (5, 91),
     61: (1, 62),
     116: (2, 69),
-    81: (2, 53),
     73: (8, 66),
     62: (7, 71),
     156: (1, 82),
-    53: (1, 64),
     40: (1, 62),
     51: (1, 58),
     50: (38, 75),
@@ -359,7 +364,12 @@ reject = {
         41,
     ],  # A stray colored reflection next to the dark detector.
     73: [17, 22, 24, 26],  # Low sun breaks through, abruptly bending the rain at 17.
-    156: [56, 57],  # Isolated patch of cyan just above the hair.
+    156: [
+        27,
+        28,
+        56,
+        57,
+    ],  # Brief white streak across a cheek and a bright cyan patch above the hair.
     158: [30, 31, 32],  # Brief intruding edge below the foreground chin.
     170: [
         53,
@@ -371,7 +381,7 @@ reject = {
 
 def mix_for(shot):
     k = shot.source
-    if k == 54:
+    if k in (54, 106):
         return 0.19  # Keep moving speaker mesh from aliasing.
     if k in weather:
         return 0.26
@@ -458,6 +468,7 @@ def expose(shot, rife, net):
             117: "reserve",  # Put the red sector at the low end of the dial.
             136: "dimming",
             21: "forty",
+            106: "radio",
             108: "blackout",
             151: "three-notes",
             43: "single-pulse",

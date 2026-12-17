@@ -172,3 +172,33 @@ def array_light(pic, n, wide=False):
     floor = pic.new_tensor([0.037, 0.065, 0.077])[None, :, None, None]
     dark = 0.086 * pic + floor
     return torch.lerp(pic, dark, mask * amount).clamp(0, 1)
+
+
+def receiver_light(pic, n):
+    """Key the return light to the two fragments after 'the channel is…'.
+
+    The break, the name and the second phrase are timed at 30 fps to
+    Lena's dry recording. The lamp holds across ordinary syllable gaps.
+    Only the glass and its own reflection on the enamel are affected.
+    """
+    opening = 1 - smooth((n + 0.4) / 4)
+    name = smooth((n - 25) / 4) * (1 - smooth((n - 48) / 5))
+    reply = smooth((n - 59) / 4) * (1 - smooth((n - 113) / 5))
+    amount = 1 - (opening + name + reply)
+    if amount == 0:
+        return pic
+    h, w = pic.shape[-2:]
+    x = torch.arange(w, device=pic.device).float()[None] / w
+    y = torch.arange(h, device=pic.device).float()[:, None] / h
+    r, g, b = pic.chunk(3, 1)
+    region = ((0.151 - abs(x - 0.47)) * 24).clamp(0, 1)
+    region = region * ((y - 0.62) * 9).clamp(0, 1)
+    red = ((r - torch.maximum(g, b) + 0.002) * 11).clamp(0, 1)
+    # Retain the bright specular highlight and some transmission in the lens.
+    glass = torch.cat([0.095 * r, 0.23 * g, 0.50 * b], 1)
+    glass = (
+        glass
+        + 0.28 * torch.minimum(g, b)
+        + pic.new_tensor([0.005, 0.015, 0.035])[None, :, None, None]
+    )
+    return torch.lerp(pic, glass, amount * red * region).clamp(0, 1)
