@@ -3,6 +3,7 @@
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { dirname } from "node:path";
 import { practiceFlight } from "../src/flight.ts";
 import { truth } from "../src/physics.ts";
 
@@ -19,12 +20,10 @@ assert.equal(
   "Use film IDs, for example last-light-03 or end-03-hold.",
 );
 const report = { url, started: new Date().toISOString(), screenings: [] };
-mkdirSync("test-results", { recursive: true });
+const output = process.env.SCREENING_REPORT || "test-results/screening.json";
+mkdirSync(dirname(output), { recursive: true });
 const save = () =>
-  writeFileSync(
-    "test-results/screening.json",
-    JSON.stringify(report, null, 2) + "\n",
-  );
+  writeFileSync(output, JSON.stringify(report, null, 2) + "\n");
 
 // Observe from document creation. A mission video is removed in the same
 // event that opens its lab, so capture the event before React handles it.
