@@ -63,7 +63,12 @@ def reference(i, j, shot):
     def map_onto(x, y):
         return np.stack([x * 0.3 - 0.5, y * 0.3 - 0.5], axis=-1).astype(np.float32)
 
-    return map_onto((cols - dx) / zoom, (rows - dy) / zoom), map_onto(cols, rows)
+    source = map_onto((cols - dx) / zoom, (rows - dy) / zoom)
+    if shot.mode == "training":
+        # The training insert lives inside the photographed console bezel.
+        # Its drawing coordinates exclude the housing on all four sides.
+        return source, map_onto(47 + 0.93 * cols, 54 + 0.85 * rows)
+    return source, map_onto(cols, rows)
 
 
 def sample(frame, points=None):
