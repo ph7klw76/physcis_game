@@ -12,33 +12,38 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from edit_list import chapter, timeline
+from edit_list import chapter, ending, timeline
 from recordings import recording
 
 
-def meter(name, start, count, centers, plane, radius=0.018):
+def images(name, start, count):
     path = Path("public/films") / (name + ".mp4")
     movie = cv2.VideoCapture(str(path))
     try:
         assert movie.isOpened(), path
         if start:
             assert movie.set(cv2.CAP_PROP_POS_FRAMES, start)
-        levels = []
         for index in range(count):
             ok, frame = movie.read()
             assert ok, (path, start + index)
-            h, w = frame.shape[:2]
-            assert (w, h) == (1920, 1080)
-            size = round(radius * w)
-            patches = []
-            for cx, cy in centers:
-                x, y = round(cx * w), round(cy * h)
-                roi = frame[y - size : y + size, x - size : x + size, plane]
-                patches.append(roi.mean())
-            levels.append(patches)
-        return np.array(levels).T
+            assert frame.shape[:2] == (1080, 1920)
+            yield frame
     finally:
         movie.release()
+
+
+def meter(name, start, count, centers, plane, radius=0.018):
+    levels = []
+    for frame in images(name, start, count):
+        h, w = frame.shape[:2]
+        size = round(radius * w)
+        patches = []
+        for cx, cy in centers:
+            x, y = round(cx * w), round(cy * h)
+            roi = frame[y - size : y + size, x - size : x + size, plane]
+            patches.append(roi.mean())
+        levels.append(patches)
+    return np.array(levels).T
 
 
 def edges(name, tracks, frames, sign, minimum, tolerance=3):
@@ -59,7 +64,76 @@ def edges(name, tracks, frames, sign, minimum, tolerance=3):
     print(name, "transition frames", out)
 
 
+def engines(frame):
+    """Count blue exhaust cores above the horizon. Do not assume two ROIs."""
+    small = cv2.resize(frame, (960, 540), interpolation=cv2.INTER_AREA)
+    b, g, _ = cv2.split(small[:368].astype(np.float32))
+    # Suppress the green aurora, faint stars and the blue reflections
+    # on the hulls without using the predicted trajectories.
+    signal = np.minimum(b - 122, b - g - 18)
+    bright = (cv2.GaussianBlur(signal, (3, 3), 0.7) > 0).astype("uint8")
+    _, _, stats, centers = cv2.connectedComponentsWithStats(bright)
+    pts = centers[1:][stats[1:, cv2.CC_STAT_AREA] >= 24]
+    return pts[np.argsort(pts[:, 0])]
+
+
+def formation():
+    key, shots, _, _ = ending(2, "clear")
+    for shot in shots:
+        tracks = []
+        for n, frame in enumerate(images(key, shot.start, shot.frames)):
+            positions = engines(frame)
+            assert len(positions) == 2, (key, shot.name, n, positions)
+            tracks.append(positions)
+        tracks = np.stack(tracks)
+        closest = np.min(tracks[:, 1, 0] - tracks[:, 0, 0])
+        jump = np.max(np.linalg.norm(np.diff(tracks, axis=0), axis=2))
+        print(
+            shot.name,
+            "two engine cores in",
+            shot.frames,
+            "frames. Closest",
+            round(closest, 1),
+            "largest step",
+            round(jump, 1),
+        )
+        assert closest > 120 and jump < 14, (shot.name, closest, jump)
+
+
+def ring(frame):
+    """Check for a single full, narrow green band inside the glass."""
+    # Inspect the complete optical instrument, excluding the text panel.
+    small = cv2.resize(frame, (960, 540), interpolation=cv2.INTER_AREA)
+    b, g, r = cv2.split(small[:, 400:].astype(np.float32))
+    y, x = np.nonzero(g - np.maximum(b, r) > 23)
+    if len(x) < 400:
+        return False
+    pts = np.column_stack((x, y)).astype(np.float32)
+    (cx, cy), _, _ = cv2.fitEllipse(pts)
+    distance = np.hypot(x - cx, y - cy)
+    radius = np.median(distance)
+    if not (67 < radius < 85 and 236 < cx < 302 and 190 < cy < 278):
+        return False
+    # Allow a slightly brighter, wider spot at the source. A streak or a
+    # second ring violates the radial bound. Missing arcs fail coverage.
+    if np.mean(np.abs(distance - radius) > 11) > 0.01:
+        return False
+    counts, _ = np.histogram(np.arctan2(y - cy, x - cx), bins=24, range=(-np.pi, np.pi))
+    return bool(counts.min() >= 3)
+
+
+def field():
+    event = next(e for e in timeline[6]["events"] if e["slot"] == 5)
+    insert = next(s for s in chapter(6, 5) if s.source == 97)
+    for n, frame in enumerate(
+        images("last-light-06", event["start"] + insert.start, insert.frames)
+    ):
+        assert ring(frame), ("field apparatus", n)
+    print("Continuous circular trace in", insert.frames, "frames")
+
+
 def endings():
+    formation()
     clock = meter(
         "end-05-clear", 0, 51, [(0.175, 0.33), (0.50, 0.34), (0.816, 0.35)], 1
     )
@@ -169,27 +243,22 @@ def passengers():
     assert 0.22 * first < last < 0.70 * first
     wide = next(s for s in chapter(9, 6) if s.source == 21)
     event = next(e for e in timeline[9]["events"] if e["slot"] == 6)
-    movie = cv2.VideoCapture("public/films/last-light-09.mp4")
-    try:
-        assert movie.set(cv2.CAP_PROP_POS_FRAMES, event["start"] + wide.start)
-        for index in range(wide.frames):
-            ok, pic = movie.read()
-            assert ok
-            points = lamps(pic)
-            assert len(points) == 40, (index, len(points))
-            # Assess spacing as well as count. A row with one lamp
-            # missing must not be balanced by another row with nine.
-            rows = points[np.argsort(points[:, 1])].reshape(5, 8, 2)
-            assert np.max(np.ptp(rows[:, :, 1], axis=1)) < 24, index
-            assert np.min(np.diff(np.sort(rows[:, :, 0], axis=1), axis=1)) > 27, index
-        print("forty lamps in each of", wide.frames, "frames")
-    finally:
-        movie.release()
+    for index, pic in enumerate(
+        images("last-light-09", event["start"] + wide.start, wide.frames)
+    ):
+        points = lamps(pic)
+        assert len(points) == 40, (index, len(points))
+        # A missing lamp must not be balanced by another row with nine.
+        rows = points[np.argsort(points[:, 1])].reshape(5, 8, 2)
+        assert np.max(np.ptp(rows[:, :, 1], axis=1)) < 24, index
+        assert np.min(np.diff(np.sort(rows[:, :, 0], axis=1), axis=1)) > 27, index
+    print("forty lamps in each of", wide.frames, "frames")
 
 
 if __name__ == "__main__":
     endings()
     if "--endings" not in sys.argv:
         corridor()
+        field()
         call()
         passengers()

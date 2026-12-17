@@ -11,7 +11,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "film"))
 from camera_color import pixels
-from check_cues import lamps
+from check_cues import engines, lamps, ring
 from indicators import Indicators
 from motion_review import measure
 from showers import Shower
@@ -19,6 +19,38 @@ from texture import LIDS, OUTER, camera_transform, speech_matte, take_matte
 
 
 class OpticalChecks(unittest.TestCase):
+    def test_count_exhaust_without_prescribing_scout_positions(self):
+        image = np.zeros((540, 960, 3), "uint8")
+        # The aurora, limb of the planet and a star are not engines.
+        cv2.line(image, (0, 185), (959, 22), (154, 206, 8), 36)
+        cv2.circle(image, (450, 122), 1, (255, 120, 10), -1)
+        cv2.rectangle(image, (0, 410), (959, 539), (221, 141, 36), -1)
+        for n, x in enumerate([690, 310, 570]):
+            with self.subTest(number=n):
+                self.assertEqual(len(engines(image)), n)
+                cv2.circle(image, (x, 290), 7, (228, 162, 48), -1)
+        np.testing.assert_allclose(
+            engines(image), [[310, 290], [570, 290], [690, 290]], atol=0.5
+        )
+
+    def test_field_contains_one_unbroken_trace(self):
+        image = np.zeros((540, 960, 3), "uint8")
+        green = (23, 152, 99)
+        center = (670, 236)
+        self.assertFalse(ring(image))
+        cv2.circle(image, center, 76, green, 2, cv2.LINE_AA)
+        # Text in the left-hand panel must not interfere with the reading.
+        cv2.line(image, (25, 160), (333, 160), green, 8)
+        self.assertTrue(ring(image))
+        second = image.copy()
+        cv2.circle(second, center, 43, green, 2)
+        self.assertFalse(ring(second))
+        ray = image.copy()
+        cv2.line(ray, center, (891, 110), green, 2)
+        self.assertFalse(ring(ray))
+        cv2.rectangle(image, (650, 103), (697, 203), 0, -1)
+        self.assertFalse(ring(image))
+
     def test_closeup_matte_contains_both_corners_through_turn(self):
         y, x = np.mgrid[:512, :512]
         base = (np.hypot((x - 255) / 80, (y - 332) / 65) < 1).astype("float32")
