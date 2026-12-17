@@ -164,11 +164,10 @@ def array_light(pic, n, wide=False):
     fall = fall.square() * (3 - 2 * fall)
     amount = 0.67 * fall + 0.20 * math.exp(-(((n - 52) / 8) ** 2))
     if wide:
-        amount = (
-            0.67
-            - 0.21 * smooth(n / 30)
-            + 0.13 * torch.sin(0.103 * n - 3.4 * x + 1.7 * y) * smooth(n / 20)
-        )
+        # The roll call comes before the brownout. Let the lamps recover
+        # their full light in a wave across the grid as the signal arrives.
+        rise = ((n - 20 * x - 13 * y + 5) / 34).clamp(0, 1)
+        amount = 0.49 * (1 - rise.square() * (3 - 2 * rise))
     floor = pic.new_tensor([0.037, 0.065, 0.077])[None, :, None, None]
     dark = 0.086 * pic + floor
     return torch.lerp(pic, dark, mask * amount).clamp(0, 1)

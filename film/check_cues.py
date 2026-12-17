@@ -167,8 +167,8 @@ def passengers():
     first, last = energy[:24].mean(), energy[-24:].mean()
     print("front lamp, green channel", round(first, 1), round(last, 1))
     assert 0.22 * first < last < 0.70 * first
-    wide = next(s for s in chapter(9, 7) if s.source == 21)
-    event = next(e for e in timeline[9]["events"] if e["slot"] == 7)
+    wide = next(s for s in chapter(9, 6) if s.source == 21)
+    event = next(e for e in timeline[9]["events"] if e["slot"] == 6)
     movie = cv2.VideoCapture("public/films/last-light-09.mp4")
     try:
         assert movie.set(cv2.CAP_PROP_POS_FRAMES, event["start"] + wide.start)

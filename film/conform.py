@@ -145,6 +145,7 @@ def grade(base):
 # The clock needs room above the lamps. Keep the right edge of the set,
 # where an observer briefly walks into the shot, outside the composition.
 windows = {
+    131: [756, 0, 63],  # Stay on his eyes while we hear the decision in voice-over.
     138: [82, 197, 97],  # Keep the focus on the copper windings.
     136: [1, 34, 112],  # Keep the out-of-focus observer outside the gate.
     134: [8, 86, 104],  # Isolate the observer from the light at the right edge.
@@ -299,6 +300,8 @@ weather = {3, 18, 27, 59, 72, 73, 74, 75, 118, 148, 149}
 # Exact source in/out marks recorded in 24p camera frames, inclusive.
 # Positive frame positions are 0-based. -1 denotes the final source frame.
 marks = {
+    104: (1, 35),
+    21: (2, 72),
     106: (21, 62),
     77: (1, 53),
     96: (2, 66),
@@ -308,7 +311,7 @@ marks = {
     99: (5, 59),
     129: (1, 49),
     135: (2, 45),
-    137: (3, 63),
+    137: (2, 42),
     4: (2, 50),
     112: (46, 71),
     118: (2, 38),
